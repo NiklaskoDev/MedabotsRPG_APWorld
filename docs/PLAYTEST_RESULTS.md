@@ -63,6 +63,9 @@ endings (1902, 2070, 2073) that also set the story goal's event 147. Logic opens
 (chapter 6). With the story goal, whatever lies there can only be had once the goal is already complete. Needs a design
 decision (filler only, or no location, when the story is the goal).
 
+Fixed by plan 003: the check now needs events 2018 and 1971 (a finished tour), and the location requires Story Complete,
+so with the story goal it only holds filler. The BizHawk check of this (plan 003, Verification) is still pending.
+
 Location 20001 (event 230) is marked done by story scripts as well (132, 157, 208, 227, 229): a player who never took
 Nae's first medal would get that check later in the story. Read from the scripts, not seen (the check had been sent
 before).

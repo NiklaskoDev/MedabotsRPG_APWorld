@@ -76,7 +76,7 @@ and on a ROM patched by the world (flag set, no vanilla reward, script ends norm
 | 20007 | Rosewood medal room | 1317 | | | absent: a display, text only |
 | 20008 | Rubberobo medal room | 1548 | event 1548 | money (2000) | verified; renamed "Medal Room Chest", the room holds money, not a medal |
 | 20009-20012 | Fort Fiyun four chests | 1608-1611 | events 1608-1611 | a Medabot, 5000, 500, 500 money | verified |
-| 20013 | Ninja hide & seek prize | 1971 (Main Area) | event 1971 | $5 to $200, Repair Spring for the best result | verified |
+| 20013 | Ninja hide & seek prize | 1971 (Main Area; tour started by 2018) | events 2018 and 1971 (a finished tour) | $5 to $200, Repair Spring for the best result | verified; the ending's script 157 also marks 1971 done, hence 2018 as well (D3) |
 | 20101-20109 | Shop purchases | | | | absent: buying sets no flag |
 
 Money note: script money is ten times the script operand, in cents (chests give 500 to 5000, $5 to $50). The money
