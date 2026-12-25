@@ -72,7 +72,7 @@ and on a ROM patched by the world (flag set, no vanilla reward, script ends norm
 | 20003 | Squidguts | 368 | event 368 | 2 parts + medal | verified (run with its dialogue and battles blanked in a test copy, see below) |
 | 20004 | Arcade prize | 495 (win the $1 game) | event 494 value 2 | item `0x32` | verified (win forced through the result byte) |
 | 20005 | Surprise site left locker | none | | | absent: no reward on the map |
-| 20006 | Surprise site right locker | 606 (a part trade) | event 606 value 1 | the received part (the hand-in stays) | verified |
+| 20006 | Surprise site right locker | 606 (a part trade) | event 606 value 1 | the received part (needs a Spreader, which is taken) | verified |
 | 20007 | Rosewood medal room | 1317 | | | absent: a display, text only |
 | 20008 | Rubberobo medal room | 1548 | event 1548 | money (2000) | verified; renamed "Medal Room Chest", the room holds money, not a medal |
 | 20009-20012 | Fort Fiyun four chests | 1608-1611 | events 1608-1611 | a Medabot, 5000, 500, 500 money | verified |

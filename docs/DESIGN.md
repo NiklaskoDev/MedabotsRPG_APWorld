@@ -51,6 +51,8 @@ reward opcodes, because script positions differ between versions while their num
 Seven categories, each a YAML toggle: medal pickups, chests and pickups, gifts from characters, boss rewards,
 mini-game prizes, shop purchases and trainer Robattles. A category without known locations contributes nothing.
 Locations flagged `missable` only hold filler unless `include_missable_locations` is on.
+A location may `require` items (a rule expression); every item a location always needs is put in the pool as
+progression. The Medabot Island right locker trade needs a Spreader.
 
 ### Items
 * **Medaparts** (480): `Head: Psycho Missile (Noctobat)`, item ID `10000 + model * 4 + slot`.
@@ -62,7 +64,8 @@ Locations flagged `missable` only hold filler unless `include_missable_locations
   the player owns is not known at generation time, so the exclusives of both versions are excluded together.
 
 The pool builder splits the free slots between parts, medals and money by the configured weights (largest-remainder
-rounding, redistributing what a capped kind cannot take), reserves the items a collection goal needs first, and
+rounding, redistributing what a capped kind cannot take), reserves the items a collection goal needs first (after the
+items a location requires), and
 replaces `trap_percentage` percent of the money pouches with traps chosen by `trap_weights`. Excluded locations
 always receive enough filler.
 
