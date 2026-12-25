@@ -1,6 +1,6 @@
 # 003 — The Ninja Park prize: only a finished tour, and only filler when the story is the goal
 
-Status: approved (2026-12-25: all four decisions as recommended: generic `all`, a1 filler only, keep `verified`, order (i))
+Status: implemented (fix/ninja-park-check); approved (2026-12-25: all four decisions as recommended: generic `all`, a1 filler only, keep `verified`, order (i))
 Type: fix
 Version impact: none. A fix under `[Unreleased]`; the world stays `0.1.0` (no bump or tag without the programmer's
 word). `locations.json` changes, so `content_hash` changes: the client blocks old seeds on connect (`client.py`

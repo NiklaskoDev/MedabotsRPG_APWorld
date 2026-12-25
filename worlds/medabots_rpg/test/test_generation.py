@@ -32,6 +32,7 @@ ALL_LOCATIONS = {"shopsanity": True, "shuffle_minigame_prizes": True, "trainer_r
 
 SPREADER = "Head: Spreader (Churlybear)"
 SPREADER_LOCATION = "Medabot Island - Surprise Site Right Locker"
+NINJA = "Ninja Park - Hide & Seek House Tour Prize"
 
 
 def item_names(world_test):
@@ -212,6 +213,10 @@ class TestCollectMedalsGoal(MedabotsTestBase):
     def test_medals_are_progression(self):
         self.assertEqual(self.world.create_item("Medal: Kabuto").classification, ItemClassification.progression)
 
+    def test_the_ninja_park_prize_may_hold_anything(self):
+        prize = self.multiworld.get_location(NINJA, self.player)
+        self.assertIs(prize.progress_type, LocationProgressType.DEFAULT)
+
 
 class TestCollectPartsGoal(MedabotsTestBase):
     options = {**MedabotsTestBase.options, **ALL_LOCATIONS, "goal": "collect_medaparts", "goal_part_count": 8,
@@ -224,6 +229,10 @@ class TestCollectPartsGoal(MedabotsTestBase):
         self.assertBeatable(False)
         self.collect(self.get_items_by_name(parts[:8]))
         self.assertBeatable(True)
+
+    def test_the_ninja_park_prize_may_hold_anything(self):
+        prize = self.multiworld.get_location(NINJA, self.player)
+        self.assertIs(prize.progress_type, LocationProgressType.DEFAULT)
 
 
 class TestImpossibleCollectionGoalIsLowered(MedabotsTestBase):
@@ -313,6 +322,41 @@ class TestLocationProgressTypes(MedabotsTestBase):
         self.assertIs(progress_type(missable, cautious), LocationProgressType.EXCLUDED)
         self.assertIs(progress_type(missable, reckless), LocationProgressType.DEFAULT)
         self.assertIs(progress_type(self.world.data.locations[0], cautious), LocationProgressType.DEFAULT)
+
+    def test_after_the_goal_only_filler_with_the_story_goal(self):
+        after = dataclasses.replace(self.world.data.locations[0], after_goal=True)
+        self.assertIs(progress_type(after, make_options()), LocationProgressType.EXCLUDED)
+        for goal in ("collect_medals", "collect_medaparts"):
+            with self.subTest(goal=goal):
+                self.assertIs(progress_type(after, make_options(goal=goal)), LocationProgressType.DEFAULT)
+        both = dataclasses.replace(after, missable=True)
+        self.assertIs(progress_type(both, make_options(include_missable_locations=True)),
+                      LocationProgressType.EXCLUDED)
+
+
+class TestNinjaParkWithStoryGoal(MedabotsTestBase):
+    options = {**MedabotsTestBase.options, **ALL_LOCATIONS}
+
+    def test_the_prize_exists_but_only_holds_filler(self):
+        prize = self.multiworld.get_location(NINJA, self.player)
+        self.assertIs(prize.progress_type, LocationProgressType.EXCLUDED)
+        for seed in range(3):
+            with self.subTest(seed=seed):
+                self.world_setup(seed=seed)
+                distribute_items_restrictive(self.multiworld)
+                placed = self.multiworld.get_location(NINJA, self.player).item
+                self.assertIsNotNone(placed)
+                self.assertFalse(placed.advancement)
+                self.assertFalse(placed.useful)
+
+    def test_the_pool_has_filler_for_it(self):
+        excluded = [loc for loc in self.multiworld.get_locations(self.player)
+                    if loc.progress_type is LocationProgressType.EXCLUDED]
+        self.assertGreaterEqual(len(excluded), 1)
+        filler = sum(1 for name in self.world.pool.item_names
+                     if name in self.world.item_name_groups["Money Pouches"]
+                     or name in self.world.item_name_groups["Traps"])
+        self.assertGreaterEqual(filler, len(excluded))
 
 
 class TestWorldRegistration(MedabotsTestBase):

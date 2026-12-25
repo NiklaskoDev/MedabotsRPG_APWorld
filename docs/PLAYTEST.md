@@ -195,7 +195,7 @@ seconds in each state before leaving it.
 | DG-8 | P0 | Shop | Enter a shop menu. | Waits, then arrives once. | |
 | DG-9 | P0 | Title screen and file select | Soft reset (A+B+Start+Select), wait at the title, send the probe there. | Nothing is written at the title (a value written there would be wiped by loading the save); after loading the save and walking, it arrives once. | |
 | DG-10 | P1 | Scene fade | Walk through a door repeatedly while sending. | Never arrives mid-fade; no glitch. | |
-| DG-11 | P1 | Mini-games | Arcade game, Ninja Park hide and seek. | Waits, then arrives once. | |
+| DG-11 | P1 | Mini-games | Arcade game, Ninja Park hide and seek (after the ending). | Waits, then arrives once. | |
 | DG-12 | P1 | Save prompt and naming screens | Save the game; start a medal naming screen if one appears. | Waits, then arrives once. | |
 | DG-13 | P0 | Queue while unsafe | In a Robattle send 10 different items (parts, a medal, pouches). | After the battle all 10 arrive, once each, in order. | |
 | DG-14 | P1 | Burst | While walking `/send_multiple 20 Bee "Money Pouch (Small)"`. | Arrive a few per tick; wallet +$200 or clamped at $999.99; no crash. | |
@@ -247,7 +247,7 @@ Make a savestate right before each.
 | LC-6 | P0 | 20008 Rubberobo base, medal room chest | Open it. | No money received. | |
 | LC-7 | P0 | 20009 Fort Fiyun, chest 1 | Open it. | The Medabot it would give is not received. | |
 | LC-8 | P0 | 20010-20012 Fort Fiyun, chests 2 to 4 | Open each. | One check each, no money. | |
-| LC-9 | P0 | 20013 Ninja Park, hide and seek | Finish the tour. | Sent once whatever the result; neither money nor Repair Spring received. | |
+| LC-9 | P0 | 20013 Ninja Park, hide and seek | After the ending (chapter 9), start the tour and finish it. | Nothing sent on waking up in Ikki's room after the ending or when the tour starts; sent once at the end whatever the result; neither money nor Repair Spring received. | |
 | LC-10 | P1 | The absent rows | Look at the Rosewood medal-room display, the left surprise-site locker, buy something in each shop. | Nothing is sent and nothing odd happens. | |
 | LC-11 | P1 | Items from checks | Each check holds an item for someone; find items for `Bee` itself and for `Roku`. | Own items arrive as `Found …`; items for `Roku` do not appear in `Bee`'s game. | |
 

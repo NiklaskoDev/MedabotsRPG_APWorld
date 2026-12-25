@@ -33,7 +33,8 @@ the multiworld. The story, its order and its cutscenes are left exactly as they 
 
 **Locations** (each category can be switched on or off in the options): medal pickups, chests and ground pickups,
 gifts from characters, boss Robattles, mini-game prizes, shop purchases and trainer Robattles. Shop purchases cannot
-be checks yet (the game does not record them), so that option currently adds nothing.
+be checks yet (the game does not record them), so that option currently adds nothing. The Ninja Park prize only exists
+after the ending; with Story Complete it only holds filler.
 
 **Medals** you receive arrive in your medal case under their own name, at the level a newly found medal would have.
 

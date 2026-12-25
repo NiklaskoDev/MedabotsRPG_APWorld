@@ -33,7 +33,12 @@ def select_locations(data: WorldData, options: MedabotsOptions) -> list[Location
 
 
 def progress_type(location: LocationDef, options: MedabotsOptions) -> LocationProgressType:
-    """Missable locations may only hold filler unless the player opted in to losing items."""
+    """Missable locations, and with the story goal those after it, may only hold filler.
+
+    A missable location is released by ``include_missable_locations``; a spot after the ending never is, because
+    nothing placed there can be collected before the goal is reached."""
+    if location.after_goal and options.goal.value == options.goal.option_story_complete:
+        return LocationProgressType.EXCLUDED
     if location.missable and not options.include_missable_locations:
         return LocationProgressType.EXCLUDED
     return LocationProgressType.DEFAULT
