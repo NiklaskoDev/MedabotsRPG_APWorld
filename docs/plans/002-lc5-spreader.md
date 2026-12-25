@@ -1,6 +1,6 @@
 # 002 — LC-5 (right locker trade) needs a Spreader
 
-Status: draft
+Status: approved (2026-12-25; all five decisions as recommended: (a), generic guarantee, load-time check, OptionError, merge after 001)
 Type: fix
 Version impact: none. A logic fix under `[Unreleased]`; the world stays `0.1.0` (no bump or tag without the
 programmer's word). `locations.json` changes, so `content_hash` changes: seeds and patches made before it are
