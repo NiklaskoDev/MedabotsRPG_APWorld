@@ -64,7 +64,19 @@ endings (1902, 2070, 2073) that also set the story goal's event 147. Logic opens
 decision (filler only, or no location, when the story is the goal).
 
 Fixed by plan 003: the check now needs events 2018 and 1971 (a finished tour), and the location requires Story Complete,
-so with the story goal it only holds filler. The BizHawk check of this (plan 003, Verification) is still pending.
+so with the story goal it only holds filler. Checked in BizHawk on Metabee (USA) with a new seed and the fixed build, by
+starting the scripts from savestate `kodine` (it loads in the newly patched ROM):
+
+| Script started | Event 1971 | Event 2018 | Sent |
+|---|---|---|---|
+| none (checks made in the savestate) | not done | not done | the ten other checks, not 20013 |
+| 157, the scene after the ending | done | not done | nothing |
+| 2018, the start of the tour | cleared | done | nothing |
+| 1971, the prize | done | done | `Money Drain Trap to Bee (Ninja Park - Hide & Seek House Tour Prize)`, once |
+
+The spoiler had a trap in that spot for both players, which is filler as intended. Money only fell ($78.20 → $58.65, the
+trap); no prize money. The Repair Spring count was not read again. A tour played for real after the ending is still open
+(LC-9).
 
 Location 20001 (event 230) is marked done by story scripts as well (132, 157, 208, 227, 229): a player who never took
 Nae's first medal would get that check later in the story. Read from the scripts, not seen (the check had been sent
