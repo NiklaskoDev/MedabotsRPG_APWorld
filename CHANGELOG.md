@@ -26,6 +26,8 @@ Calibration against Medabots: Metabee Version (USA) in BizHawk; see `docs/CALIBR
   value that switches it on.
 - State entries in `memory_map.json` may list several conditions that must all hold.
 - `tools/analyze_rom.py` lists every reward script by number, with what it gives and the flags it sets.
+- AI coding guideline (`CLAUDE.md`, `AGENTS.md`, `docs/ai/`, `docs/plans/`, `.claude/agents/`), a secret scan and
+  dependency review workflow, Dependabot for GitHub Actions and the development requirements, and a PR template.
 - **Battle Logic counts only medaparts that fit Ikki's first Tinpet.** A part only fits a Tinpet of its own gender and
   his first one is male (found in the play-test). New item group *Usable Medaparts*; parts of the other gender stay in
   the pool but no longer open areas. The genders (`bot_genders` in `game_tables.json`) are read from a ROM by

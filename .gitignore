@@ -1,3 +1,14 @@
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+
 # Local development environment (created by tools/dev.sh)
 .ap-core/
 .venv/
@@ -23,3 +34,10 @@ Output/
 .idea/
 .vscode/
 .DS_Store
+Thumbs.db
+
+# Local data
+venv/
+coverage/
+.coverage
+*.log
