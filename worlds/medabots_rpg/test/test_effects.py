@@ -462,6 +462,36 @@ class TestCalibratedShapes(unittest.TestCase):
         self.set_event(memory, 606, value=1, done=False)
         self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), {20006})
 
+    def test_the_ninja_park_prize_needs_a_finished_tour(self):
+        memory = self.field_memory()
+        wanted = {20013}
+        self.set_event(memory, 1971)  # what the ending's script 157 leaves behind
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), set(), "ending only")
+        self.set_event(memory, 1971, done=False)
+        self.set_event(memory, 2018)  # the tour has started
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), set(), "tour under way")
+        self.set_event(memory, 1971)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), {20013}, "tour finished")
+
+    def test_the_ninja_park_prize_ignores_neighbouring_events(self):
+        memory = self.field_memory()
+        self.set_event(memory, 1970)  # shares 1971's byte
+        self.set_event(memory, 2019)  # shares 2018's byte
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), {20013}), set())
+
+    def test_all_detection_needs_every_part(self):
+        detect = {"type": "all", "of": [{"type": "event", "flag": 1608},
+                                        {"type": "event_value", "flag": 606, "value": 1}]}
+        memory = self.field_memory()
+        self.assertFalse(self.snapshot(memory).detected(detect), "neither")
+        self.set_event(memory, 1608)
+        self.assertFalse(self.snapshot(memory).detected(detect), "first part only")
+        self.set_event(memory, 1608, done=False)
+        self.set_event(memory, 606, value=1)
+        self.assertFalse(self.snapshot(memory).detected(detect), "second part only")
+        self.set_event(memory, 1608)
+        self.assertTrue(self.snapshot(memory).detected(detect), "both")
+
     def test_story_complete_is_the_ending_event(self):
         memory = self.field_memory()
         memory.set_byte(SHAPED_FLAGS + CHAPTER_BYTE, 9)

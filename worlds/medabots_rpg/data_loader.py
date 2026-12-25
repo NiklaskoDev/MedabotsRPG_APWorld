@@ -158,6 +158,9 @@ class LocationDef:
     category: str
     status: str
     missable: bool = False
+    after_goal: bool = False
+    """Always requires the goal event: the spot exists only after the ending, so with the story goal it may only hold
+    filler."""
     requires: Any = None
     detect: Mapping[str, Any] | None = None
     """How the client notices the check, e.g. ``{"type": "flag", "table": "game_flags", "bit": 12}``."""
@@ -476,6 +479,7 @@ def _build_locations(areas: tuple[Area, ...], raw: Mapping[str, Any]) -> tuple[L
             category=entry["category"],
             status=entry.get("status", STATUS_CANDIDATE),
             missable=entry.get("missable", False),
+            after_goal=areas[-1].clear_event in items_always_required(entry.get("requires")),
             requires=entry.get("requires"),
             detect=entry.get("detect"),
             neutralize=entry.get("neutralize"),
@@ -549,10 +553,16 @@ def _neutralize_problems(loc: LocationDef, tables: GameTables) -> list[str]:
 def detect_problems(detect: Mapping[str, Any] | None, memory_map: MemoryMap, where: str) -> list[str]:
     """Check a ``detect`` entry: ``flag`` (a raw bit of a table), ``event`` (an event's done flag),
     ``event_value`` (an event's 3-bit value reaching ``value``) or ``byte_at_least`` (one byte of a table reaching
-    ``value``, such as the chapter counter)."""
+    ``value``, such as the chapter counter) or ``all`` (every detection in ``of`` holds)."""
     if detect is None:
         return []
     kind = detect.get("type")
+    if kind == "all":
+        parts = detect.get("of")
+        if not isinstance(parts, list) or not parts or not all(isinstance(part, Mapping) for part in parts):
+            return [f"{where}: an 'all' detection needs a non-empty list 'of' of detections"]
+        return [problem for i, part in enumerate(parts, 1)
+                for problem in detect_problems(part, memory_map, f"{where}, part {i}")]
     if kind == "flag":
         if detect.get("table") not in memory_map.tables or not isinstance(detect.get("bit"), int):
             return [f"{where}: a 'flag' detection needs a known 'table' and an integer 'bit'"]

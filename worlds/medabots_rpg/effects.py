@@ -99,6 +99,8 @@ class Snapshot:
         if kind == "byte_at_least":
             raw = self.raw.get(f"tables.{detect['table']}")
             return raw is not None and detect["offset"] < len(raw) and raw[detect["offset"]] >= detect["value"]
+        if kind == "all":
+            return all(self.detected(part) for part in detect["of"])
         return False
 
     def game_is_running(self) -> bool:

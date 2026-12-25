@@ -71,6 +71,11 @@ Calibration against Medabots: Metabee Version (USA) in BizHawk; see `docs/CALIBR
   behind grinding random battles for one. The location now requires `Head: Spreader (Churlybear)`, which is always in
   the item pool when chests are shuffled and counts as progression. Items a location requires are now always placed in
   the pool. This changes the data, so seeds and patches made before it are refused: generate and patch them again.
+- **The Ninja Park prize waits for a finished tour.** The ending's script 157 marks the prize's event done, so the check
+  was sent on waking up after the ending (found in the play-test). It is now sent only once the hide-and-seek tour is
+  finished, whatever the result (new detection type `all`, here events 2018 and 1971). The park exists only after the
+  ending, so the location now requires Story Complete and holds only filler when that is the goal. This changes the
+  data, so seeds and patches made before it are refused: generate and patch them again.
 
 ### Removed
 

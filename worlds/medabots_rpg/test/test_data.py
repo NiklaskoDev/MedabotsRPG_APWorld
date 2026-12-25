@@ -27,6 +27,15 @@ class TestShippedData(unittest.TestCase):
         spreader = self.data.item_by_name[location.requires]
         self.assertEqual((spreader.data["model"], spreader.data["slot"]), (13, 0))
 
+    def test_the_ninja_park_prize_waits_for_a_finished_tour(self):
+        """Script 157 (the ending) marks event 1971 done, only a tour also sets 2018 (play-test D3)."""
+        prize = next(loc for loc in self.data.locations if loc.id == 20013)
+        self.assertEqual(prize.detect, {"type": "all", "of": [{"type": "event", "flag": 2018},
+                                                              {"type": "event", "flag": 1971}]})
+        self.assertEqual(prize.requires, "Story Complete")
+        self.assertTrue(prize.after_goal)
+        self.assertEqual([loc.id for loc in self.data.locations if loc.after_goal], [20013])
+
     def test_item_counts(self):
         kinds = [item.kind for item in self.data.items]
         self.assertEqual(kinds.count("part"), 480)
@@ -181,6 +190,30 @@ class TestValidation(unittest.TestCase):
         def mutate(raw):
             raw["locations"]["locations"][0]["detect"] = {"type": "event_value", "flag": 606}
         self.assertRejected(mutate, "needs a 'value'")
+
+    def test_all_detection_needs_parts(self):
+        for parts in ({"of": []}, {"of": "x"}, {}, {"of": ["event"]}):
+            with self.subTest(parts=parts):
+                def mutate(raw, parts=parts):
+                    raw["locations"]["locations"][0]["detect"] = {"type": "all", **parts}
+                self.assertRejected(mutate, "an 'all' detection needs a non-empty list")
+
+    def test_all_detection_checks_each_part(self):
+        def mutate(raw):
+            raw["locations"]["locations"][0]["detect"] = {
+                "type": "all", "of": [{"type": "event", "flag": 1}, {"type": "event", "flag": 5000}]}
+        self.assertRejected(mutate, "part 2: an 'event' detection needs an event 'flag'")
+
+    def test_after_goal_follows_the_requirement(self):
+        for requires, expected in (({"all": ["Story Complete", "Riverview Cleared"]}, True),
+                                   ("Story Complete", True),
+                                   ({"any": ["Story Complete", "Riverview Cleared"]}, False),
+                                   ("Riverview Cleared", False),
+                                   (None, False)):
+            with self.subTest(requires=requires):
+                def mutate(raw, requires=requires):
+                    raw["locations"]["locations"][0]["requires"] = requires
+                self.assertIs(self.load(mutate).locations[0].after_goal, expected)
 
     def test_verified_memory_map_must_be_complete(self):
         def mutate(raw):
