@@ -1,5 +1,210 @@
 # Play-test results (Step 5)
 
+## Seventh run: natural play from the Witch Castle to chapter 6 (same build as the fourth run)
+
+Resumed from `castle_f2_gate` (before any castle skip) and played with walking and Auto fights only (armor cheat, random
+encounters off); no script starts, warps or flag edits, except for one marked check of LC-9 at the very end. **Result:
+LC-6, LC-7 and LC-8 pass in natural play. LC-9 was not reached: it only exists after the ending, and its check is sent
+without the tour (new defect D3 below).** The sixth run's blockade was the missed fight, not a game or apworld defect. In
+order, each scene started by itself:
+
+1. Rubberobo #9 (script 701, "I am the 9th member of the Rubberobo Army!") at (16,11) in map 73, won.
+2. Walking on to the elevator starts 702, the elevator rides to the 1st floor (765). The way left in map 70 is row 10;
+   a walking character had hidden it in the sixth run.
+3. Dark Master (script 674) in map 71, won. The witch's scene (686) gives Ikki's clothes back.
+4. Outside: Erika's scene (628), the missing-girl scene (519), the queue (623, 625), second entry.
+5. Milky at the hidden stairs (687), the prison guards (641), Shrimplips' helper and Shrimplips (642), all won.
+6. Karin in map 71 (675) gives her Tinpet (not a location: nothing sent, as intended) and follows Ikki out; ferry home.
+
+7. Chapter 4 (counter `0x03005FDF` = 4 after Dr. Aki, script 208): Nae's test fight (227) and her free Medabot (Aquacrown
+   taken), Medaropolis, Karin's father (1174), Koji (1172, 1358), Hachiro (1211), Kirara's name tag (1456), the Monitor
+   parts (1469), the food thief (1412), the Rubberobo kid (1415) and the Select Corps (1420); every fight won.
+
+8. The Medalink: Nae (1005) and then Dr. Armond (1008, then the terminal again).
+9. The three Screws (945), Hachiro's house with Eggy and the photo (1390, 1385), Rosewood School and Hachiro's class
+   (1326), and the Select Corps headquarters (1046, then the guard 1040). The Knight Medal arrived as in the original.
+10. The siege of the school: Koji's trick (1181), the Select Three (1232), the Right Key (1325), Gillgirl (1342), Hachiro
+    in the principal's office (1301) and Seaslug (1310).
+11. Hachiro's third fight (1396), the captain's scene (1191), Karin's father (1364) and Erika's fight (171): chapter 5.
+12. Phantom Renegade at Dr. Aki's, Koji, the headquarters (the bulletin on the desk, 1052, is the fourth clue), the boy at
+    the statue (1086), Dr. Armond (1083), the sewers and the guard with the password (1510), the base's dormitory.
+13. **LC-6** in the base's medal room (map 144), see below.
+14. The loose children (1426, 1094, 951), the Select Corps (1108, 958, 1196), the Ghost Medal, the Manhole Key, the secret
+    meeting with its three duels and Seaslug (1571), the ant tunnels (1585, 1596, 1599, 1602).
+15. **LC-7 and LC-8** in the queen's chamber (map 148), see below.
+16. The ant queen's statue melted (needs a Melt head), the maze (map 149) with the Blasto (1617) and Arma-Head (1619)
+    chests and the two boulders those heads break, then the henchman and Gillgirl (1627), won: chapter 6.
+17. The room under the sea (map 150), the hero costume, the podium (1642): arrival in the Kodine Kingdom (map 152). The
+    natural play stops here, at savestate `kodine`.
+
+No location exists in steps 1 to 12, 14, 16 and 17, and none was sent there.
+
+| Test | Result | Observed in natural play |
+|---|---|---|
+| LC-6 | **Pass** | Crate at (3,2): flag 1548 set, `Right Arm: Anti-Missile (Landmotor)` sent once and received, money stays $14.20. The game shows no text at all for this crate, so only the client reports it. The other bright crates only say "The box is empty." |
+| LC-7 | **Pass** | Top left chest: `Hat Trick (Redlace)` sent once. The Medabots screen shows the same four bots before and after, so the chest's Tinpet is not given. |
+| LC-8 | **Pass** | Bottom left, top right, bottom right: one check each. Money stayed $8.20 for chests 2 and 3; chest 4 held the player's own Money Pouch (Small), $18.20. Examining an opened chest again says it is empty and sends nothing. |
+| LC-9 | **Fail** (D3), not reached in natural play | Sent on waking up in Ikki's room in chapter 9, without the tour. Seen by starting script 157 once on a throwaway state; the natural state and the server save were kept from before it. |
+| LC-10 | **Pass** (partial) | Shop of the lady in the ant tunnels: Scorpion Dog head bought ($14.20 → $8.20), nothing sent. |
+
+### D3 (P1): the Ninja Park prize is sent without the tour, and only exists after the ending
+
+*Sent too early.* Location 20013 is detected by event 1971. Script 157, which plays in Ikki's room after an ending and
+sets chapter 9, marks about 150 events as done, and 1971 is one of them. Starting script 157 in the running game: event
+1971 went from 0 to done, and the server logged `Bee sent Medal: Ninja to Roku (Ninja Park - Hide & Seek House Tour
+Prize)` with Ikki in his bedroom. The fifth run's shortcut started script 1971 itself, so it could not show this.
+
+Starting the tour (script 2018) clears 1971 again and sets event 2018. Nothing else in the ROM touches event 2018, so
+"2018 **and** 1971 done" would mean a finished tour, whatever its result. The client has no such combined detection yet.
+
+*Only after the ending.* The game's object table gives every object a mask of the chapters it exists in. Everything on
+the Ninja Park's main map, the prize included, has chapter 9 only; only script 157 sets chapter 9; and it runs after the
+endings (1902, 2070, 2073) that also set the story goal's event 147. Logic opens the Ninja Park after the Kodine Kingdom
+(chapter 6). With the story goal, whatever lies there can only be had once the goal is already complete. Needs a design
+decision (filler only, or no location, when the story is the goal).
+
+Location 20001 (event 230) is marked done by story scripts as well (132, 157, 208, 227, 229): a player who never took
+Nae's first medal would get that check later in the story. Read from the scripts, not seen (the check had been sent
+before).
+
+The scripts that set and clear events 147, 230, 1971 and 2018 and chapter 9 are the same in all four English ROMs. The
+object table's chapter masks were read on Metabee (USA) only.
+
+**Heads needed on the way, no logic problem.** The way out of the queen's chamber needs a Melt head (Scorpion Dog, $6.00
+in the shop of the same area), then Blasto and Arma-Head, both from original chests in the maze that still give them.
+
+**Location 20007 confirmed as absent in play.** The medals in the school's secret medal room are a display: examining one
+runs script 1317 ("It's the Principal's collection."), and nothing is given.
+
+**LC-1 finding extended: a third medal is lost too.** After her Medalink fight Nae (script 216) reopens the pedestals once
+more. Taking the Chameleon medal (script 239, Yes) said "Okay, that's the one!", emptied the pedestal and set event 230,
+but the medal case was the same before and after (Kabuto, Rabbit, Mermaid) and no check was sent. So a player loses two
+of the original game's medals (chapters 3 and 4), not one. The story still goes on, and the visit is optional.
+
+## Sixth run: natural play through the Witch Castle (same build as the fourth run)
+
+Goal: play from the chapter-3 Witch Castle on to LC-6 to LC-9 for real. **Result: stopped in chapter 3**, before the
+second castle visit. No new location was checked; LC-6 to LC-9 in natural play are still open.
+
+Played for real: both Rappy races on the third floor (a race only starts once three Medabots are built; before that
+"Yes" does nothing), the star maze, the elevator hijack and Rubberobos #1 to #8 on the second floor (fights on Auto with
+the armor cheat; race results held at "win" by freezing `0x03005349`).
+
+**Why it got stuck: Rubberobo #9 was missed (tester's mistake, not a game or apworld defect).** After the Moon Room
+fight (#8, script 723) the same Rubberobo waits further along the route for a second fight: script 701, which 723 brings
+back by clearing its event. A probe of map 73's right-hand part (entered through the Moon Room's lower exit) did report
+script 701 there and was wrongly dismissed. In `castle_f2_gate` event 701 is not done. Decoding the battle table settles
+who is who: 723 is a two-Medabot Magiclown party, 701 the three-Medabot one, and the Dark Master (Fligflag and two
+Crimson Kings, battle 0x63) is script **674** (678 uses the same party).
+
+The earlier explanation, an elevator waiting for event 730, was wrong: 742 is the first ride down from the third floor,
+and its reference to 730 is probably just the character who speaks. The ride to the 1st floor is most likely 765.
+
+Skips and state edits, in order (each recorded so the run can be judged):
+
+1. Script 702 started (removes the corridor blockers 697/703 and re-arms 704 "We're moving on"), without fight #9.
+2. Elevator dialog 766 and ride 767 started directly (floor value in events 766/767: 0 → map 70 "1F", 1 → 73,
+   2 → 76). No floor reaches the 1F left path; map 70 from the elevator is a closed corridor, Metabee (653) blocks
+   the right side.
+3. Script 701 started and won on Auto, taken for the Dark Master at the time but really Rubberobo #9. **The Dark Master
+   was never fought**, which is why Metabee kept saying "Go defeat the Dark Master first". Then scene 797 (warps to map
+   71), wrongly taken for the scene after that fight.
+4. Exit: map 72's guard Medabot (680, "Did you have fun?") is never removed, so the witch and the stairs down can't be
+   reached. Event 661's done flag ("I can't get out of here") set by hand, ride 767 to map 70, walked out to Castle
+   Square.
+5. Scene 679 started (the witch gives Ikki's clothes back).
+6. Scene 519 started ("Karin is missing"); Erika's event 625 done flag cleared by hand (normally scene 628 does it);
+   Erika's scene 625 started.
+7. Second entry failed: the front door says "You can't get in now" (618), the upper-right door "I can't get in from
+   here" (631, never removed); the warp part of the first-visit door (626) ran but did not change the map. Stopped.
+
+Mid-run reports first said #6 to #9 were missed, then that none were. Only #9 was: events 716, 717 and 723 are done in
+the savestates from before the 702 skip, event 701 is not.
+
+Confirmed in the seventh run. Everything after the 702 skip in this run is not valid evidence about the game.
+
+Harness changes in this run: `scenescan.py` lists every step-on scene with its script number; the current map's object
+script list is at `0x03005664` (u16 entries, 4 bytes apart); `0x0300646A` is the running script's byte offset.
+
+**Still open after the sixth run:** as after the fifth run.
+
+## Fifth run: chapter 3, Medabot Island (same build as the fourth run)
+
+| ID | Result | Notes |
+|---|---|---|
+| DG-8 | **Pass** | Island shop menu (main mode 2, sub-scene 11): a pouch sent from the server was held 600 frames, then arrived once after leaving ($11.20 → $21.20). |
+| LC-4 | **Pass** | A loss (result byte `0x03005349` = 2) sent nothing and left event 494 at value 1. A win (result byte held at 1 with a cheat) raised event 494 to value 2 and sent `Left Arm: Sweat Cloak (Banisher)` to Roku once; the item list is unchanged, so the prize is not given. |
+| LC-1, second medal | **New finding, low** | In chapter 3 Nae offers a second medal: event 230 is cleared and the pedestals reopen. Taking one sets event 230 again but gives no medal (the pedestal scripts' give-medal is patched out for LC-1) and sends nothing. The player loses the original game's second medal. Needs a design decision. |
+| LC-5 | **Pass**, with a logic finding | The trade partner (script 606, at (4,8) in map 66) swaps her Head Shutter for a **Spreader** (Churlybear head). Without one she only asks. With a Spreader sent from the server: `Bee found their Left Arm: Gato Ring (Ambiguous)`, Gato Ring arrived, event 606 value 1, Head Shutter count unchanged (1, owned before from a battle), the Spreader was taken. |
+| LC-10 | **Pass** (partial) | Bought a Hatchin head in the island shop ($19.20 → $14.20): nothing sent. The left locker room (absent location) was visited in the tournament with nothing sent. Rosewood's medal room and the other shops are later. |
+
+| LC-6 | **Pass** (script shortcut) | Script 1548 started directly (calibration recipe) from the chapter-3 Witch Castle: flag 1548 set, no money ($14.20 unchanged), `Bee found their Right Arm: Anti-Missile (Landmotor)` once. |
+| LC-7 | **Pass** (script shortcut) | Script 1608: flag set, `Hat Trick (Redlace)` sent to Roku; the Medabots screen shows the same three bots before and after, so no Medabot was given. |
+| LC-8 | **Pass** (script shortcut) | Scripts 1609-1611: one check each (Alien medal and Speartail legs to Roku, own Money Pouch (Small)). No chest money: $14.20 stayed until the own pouch added $10. |
+| LC-9 | **Pass** (script shortcut, one result only) | Script 1971: flag 1971 set, no money, no Repair Spring (count 0), `Medal: Ninja` sent to Roku once. Only the result branch the shortcut took was seen, not every tour result. |
+
+The shortcut runs each location's patched script for real but outside its story context (no chest animation, no
+walking there); it does not check that the places are reachable when `regions.json` says. Natural play stopped in the
+chapter-3 Witch Castle: the first Rappy accepts a race but none starts (not solved). Harness changes in this run:
+fights pick **Auto** on the action wheel (Status → Aim → Rotation → Auto, rotated with Right); a breadth-first warp
+search (`mazebfs.py`) solved the castle's star maze (exit to map 77).
+
+**Still open after the fifth run:** DG-11, LC-10 (Rosewood medal room, other shops), TR-2, TR-4, TR-6,
+GL-1/GL-2/GL-5 (need the real ending), NG-1, CN-3, and LC-6 to LC-9 in natural play (LC-6 to LC-8 done in the seventh
+run; LC-9 needs D3 fixed and the ending). The kit to resume (savestates,
+seed, server save, harness) is outside the repo in `metabeecal/`.
+
+**New finding (P1, logic): LC-5 needs a Spreader.** Nothing in the data or the rules models that the right-locker check
+needs a Churlybear head in the player's hands; logic treats it as open on reaching Medabot Island. In the original game a
+Spreader only comes from beating a Churlybear (random battles around Odoro) and getting its head as loot, or from the
+item pool by chance. A seed can put progression behind it, which a player may only reach by grinding. Options: require
+the Spreader item (or a "can win random battles in Odoro" rule) for the location, or exclude it from progression.
+
+Route notes: the chapter-3 exit to the docks is not past the construction worker (object 14, removed only by chapter-setup scripts 2061-2063); walk around him on row 25 to the west edge (0,25). The arcade game opens in the Cat Medal quest after B Block, the Sabotina fight, the Medacoaster Rubberobo and returning the girl's medal. The harness's full fight cheat (enemy leg stats 0) stalled the Medacoaster battle; the armor-only cheat (`cheat 1`) did not.
+
+## Fourth run: the rest of chapter 2 on the gendered build (`01cf3ab` + plan 001)
+
+Walkthroughs used: Emperor-Justinian-I's GameFAQs guide
+([24287](https://gamefaqs.gamespot.com/gba/915188-medabots-metabee/faqs/24287)) for the order of events, Kenshin
+Xtreme's guide (the Portuguese translation of the third run) where the two differ.
+
+Build: `01cf3ab` with plan 001 (part genders recorded in `game_tables.json`) applied, not yet committed. Seed A
+regenerated with Battle Logic *standard*; frozen Archipelago 0.6.8, BizHawk 2.9.1, Metabee USA. The savestates of the
+third run were lost, so the story was replayed from New Game with the client connected. Fights were won with the same
+cheat as before; random encounters off while walking.
+
+| ID | Result | Notes |
+|---|---|---|
+| IT-8 | **Pass** | `generate.log` has no genders warning. The spoiler heading reads "male medaparts (they fit Ikki's first Tinpet) needed to enter an area"; the largest number is 2, and the pool holds 6 male parts for Bee and 5 for Roku. In game, the male Metabee's head list offers Psycho Missile, Clay Flash, Cobrara, Missile, Tyranolaser and an empty slot, but not the female Brass head (Variablehair) Ikki owns. |
+| LC-1 | **Pass** (again) | Bat pedestal, Yes: `Bee found their Legs: Dreamer (Utopian)`, no medal added. The Yes/No prompt starts on No. |
+| LC-2 | **Pass** | The pile below (8,4) in the cave (map 39) after the Squidguts fight: Ikki's lines play, no "You got" box, `Bee sent Money Drain Trap to Roku (Odoro Marsh - Broken Parts Room Salvage)`, flag 384 set, the pile is gone. The other piles there are decoration ("The stolen Medaparts"). The two broken-part pickups before it (maps 36 and 38) are not checks and still give "Broken Parts" as in the original. |
+| LC-3 | **Pass** | Real fights (Koji, then Squidguts): `Bee found their Medal: Rabbit`. No Spider medal. The scripted part reward (Switching and Burly) is gone: replaying the scene from a savestate, exactly one Dashbutton part arrived each time, and a different one each time (the head, then the legs), at the end of the battle. That is the normal "winner takes a part" loot. Free control afterwards; the story went on into the cave. |
+| DG-3 | **Pass** (again) | Battle Rifle chest in Odoro Marsh: `/send Bee "Money Pouch (Small)"` with the text open, nothing for 600 frames, then +$10 once right after the box closed. |
+| LC-11 | **Pass** (partial) | Own items arrive as `Found …` (Dreamer legs, Rabbit medal); the Money Drain Trap for Roku did nothing in Bee's game. |
+| Chapter progress | End of chapter 2's checks | Mt. Odori → Kannie → Odoro Marsh → Squidguts → the broken-parts cave. Bee's three chapter-2 checks were sent once each; nothing else was sent. |
+
+### The third run's stopping point
+
+The river scene did start this time. After the Troop fight, Ikki talked to the three people in the house (the aide and the
+sleeping Captain as well as the Select Corps member). He then crossed the north bridge, read the water-taxi sign from
+(7,2), and stepped right to (8,2), where the Rubberobo fight started. Which of these steps the game requires was not
+isolated. The EJ guide's "lone guard" (south of the house, (6,13)) only ever says the area is closed and is not needed.
+
+### Observations
+
+- The map number read 52 ("Haunted House - Dark Room 2") for a few frames while the cave's penlight scene loaded, then
+  39. Nothing in the client keys on that moment, but anything that reads the map during a fade can see a stray value.
+- Kannie offers a big box (female Tinpet, Brass parts, $1) or a small one (male Tinpet). The big one was taken here, so
+  a female Tinpet is available from chapter 2 on.
+- The water taxi asks "Odoro Marsh?" and then "downstream?"; answering No to the first sends you downstream.
+
+### Still open
+
+DG-8, DG-11, LC-4 to LC-10, TR-2, TR-4, TR-6, GL-1/GL-2/GL-5, NG-1, CN-3. All but CN-3 need chapter 3 or later
+(Medabot Island is next). Savestates `lc2_done` (cave) and `after_squidguts` are kept in the session's scratchpad only.
+
+---
+
 ## Third run: story play with a walkthrough (`b518f89`)
 
 Walkthrough used: Kenshin Xtreme's Medabots RPG FAQ (GBA rev 3.50), a Portuguese translation hosted as the README of
