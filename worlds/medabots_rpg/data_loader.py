@@ -552,7 +552,7 @@ def _neutralize_problems(loc: LocationDef, tables: GameTables) -> list[str]:
 
 def detect_problems(detect: Mapping[str, Any] | None, memory_map: MemoryMap, where: str) -> list[str]:
     """Check a ``detect`` entry: ``flag`` (a raw bit of a table), ``event`` (an event's done flag),
-    ``event_value`` (an event's 3-bit value reaching ``value``) or ``byte_at_least`` (one byte of a table reaching
+    ``event_value`` (an event's 3-bit value reaching ``value``), ``byte_at_least`` (one byte of a table reaching
     ``value``, such as the chapter counter) or ``all`` (every detection in ``of`` holds)."""
     if detect is None:
         return []

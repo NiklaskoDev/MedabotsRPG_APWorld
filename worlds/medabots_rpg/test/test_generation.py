@@ -323,7 +323,6 @@ class TestLocationProgressTypes(MedabotsTestBase):
         self.assertIs(progress_type(missable, reckless), LocationProgressType.DEFAULT)
         self.assertIs(progress_type(self.world.data.locations[0], cautious), LocationProgressType.DEFAULT)
 
-
     def test_after_the_goal_only_filler_with_the_story_goal(self):
         after = dataclasses.replace(self.world.data.locations[0], after_goal=True)
         self.assertIs(progress_type(after, make_options()), LocationProgressType.EXCLUDED)
