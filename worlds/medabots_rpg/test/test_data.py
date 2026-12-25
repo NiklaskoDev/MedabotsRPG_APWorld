@@ -4,7 +4,7 @@ import unittest
 
 from ..data_loader import DataError, DictDataSource, get_world_data, load_world_data
 from ..items import item_name_groups
-from .support import LARGE_POUCH, MEDIUM_POUCH, SMALL_POUCH, gendered_data, raw_data
+from .support import LARGE_POUCH, MEDIUM_POUCH, SMALL_POUCH, genderless_data, raw_data
 
 
 class TestShippedData(unittest.TestCase):
@@ -88,13 +88,23 @@ class TestShippedData(unittest.TestCase):
         self.assertEqual(field.address, battle.address, "the same byte, where 0 means a Robattle or the B menu")
 
     def test_usable_parts_are_those_of_the_starting_tinpet_gender(self):
-        """Every part while the genders are unknown (the shipped data until extracted), else the matching ones."""
-        for data in (self.data, gendered_data()):
+        """Every part while the genders are unknown, else only those of the starting Tinpet's gender."""
+        for data in (self.data, genderless_data()):
             genders, tinpet = data.tables.bot_genders, data.tables.starting_tinpet_gender
             expected = {item.name for item in data.items if item.kind == "part"
                         and (genders is None or genders[item.data["model"]] == tinpet)}
             self.assertEqual(item_name_groups(data)["Usable Medaparts"], expected)
-        self.assertLess(len(item_name_groups(gendered_data())["Usable Medaparts"]), 480)
+        self.assertEqual(len(item_name_groups(self.data)["Usable Medaparts"]), 376)
+        self.assertEqual(len(item_name_groups(genderless_data())["Usable Medaparts"]), 480)
+
+    def test_shipped_genders_match_the_rom_and_the_play_test(self):
+        """Read from all four English ROMs: 26 of the 120 models are female; Metabee and Rokusho fit Ikki's Tinpet."""
+        bots, genders = self.data.tables.bots, self.data.tables.bot_genders
+        self.assertEqual(len(genders), len(bots))
+        self.assertEqual(genders.count("female"), 26)
+        self.assertEqual(genders[bots.index("Metabee")], "male")
+        self.assertEqual(genders[bots.index("Rokusho")], "male")
+        self.assertEqual(genders[bots.index("Aquacrown")], "female")
 
     def test_story_areas_form_one_chain(self):
         parents = [a.parent for a in self.data.areas]

@@ -29,8 +29,9 @@ Calibration against Medabots: Metabee Version (USA) in BizHawk; see `docs/CALIBR
 - **Battle Logic counts only medaparts that fit Ikki's first Tinpet.** A part only fits a Tinpet of its own gender and
   his first one is male (found in the play-test). New item group *Usable Medaparts*; parts of the other gender stay in
   the pool but no longer open areas. The genders (`bot_genders` in `game_tables.json`) are read from a ROM by
-  `tools/analyze_rom.py`, which works out the part table's record order on its own; until they are filled in, every
-  part counts and generation warns.
+  `tools/analyze_rom.py`, which works out the part table's record order on its own; they are now filled in from all
+  four English ROMs (94 male and 26 female models), so 376 of the 480 parts count. This changes the data, so seeds and
+  patches made before it are refused: generate and patch them again.
 - **An Ambush waits for random encounters.** Received in a town or indoors, it is now armed only once the player is on
   a map with random encounters (new optional memory-map entry `encounter_area`), instead of being lost on the next map
   load.

@@ -76,11 +76,10 @@ def unverified_data() -> WorldData:
     return load_world_data(DictDataSource(raw))
 
 
-def gendered_data() -> WorldData:
-    """The shipped data with invented part genders: a quarter of the models female, never Metabee (model 42)."""
+def genderless_data() -> WorldData:
+    """The shipped data with the genders unknown, as before they were extracted."""
     raw = copy.deepcopy(raw_data())
-    bots = raw["game_tables"]["bots"]
-    raw["game_tables"]["bot_genders"] = ["female" if model % 4 == 1 else "male" for model in range(len(bots))]
+    raw["game_tables"]["bot_genders"] = None
     return load_world_data(DictDataSource(raw))
 
 

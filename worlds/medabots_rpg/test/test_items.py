@@ -9,7 +9,7 @@ from ..constants import GROUP_PARTS
 from ..data_loader import DataError, DictDataSource, get_world_data, load_world_data
 from ..items import allocate, build_item_pool, eligible_parts_and_medals, item_classification, supported_traps
 from ..rules import compile_rule, part_gate_thresholds
-from .support import gendered_data, make_options, raw_data, verified_data
+from .support import make_options, raw_data, verified_data
 
 DATA = get_world_data()
 KINDS = {item.name: item.kind for item in DATA.items}
@@ -199,7 +199,7 @@ class TestRuleCompilation(unittest.TestCase):
 class TestPartGenders(unittest.TestCase):
     """Ikki's first Tinpet is male and cannot fit female parts (play-test), so only parts that fit drive the logic."""
 
-    data = gendered_data()
+    data = DATA
 
     def part(self, gender):
         return next(i for i in self.data.items if i.kind == "part" and i.data["gender"] == gender)

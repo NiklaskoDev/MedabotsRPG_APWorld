@@ -85,9 +85,9 @@ entries are unknown in a verified memory map is dropped from the pool at generat
 * `battle_logic` (off / relaxed / standard) additionally gates each area behind a growing share of the medaparts in the
   pool (0 in the first area up to 15 % / 30 % in the last), **capped at half the number of locations in the earlier
   areas**, so the parts a gate needs can always be found before it. Only *usable* medaparts count, the ones of the
-  gender of Ikki's first Tinpet (male), because a Tinpet cannot fit parts of the other gender; while `bot_genders` is
-  unknown every part counts. Parts are progression items only while they count for it (or while the goal is *Collect
-  Medaparts*, which counts every part).
+  gender of Ikki's first Tinpet (male), because a Tinpet cannot fit parts of the other gender; of the 480 parts, 376
+  count (a `null` `bot_genders` would make every part count). Parts are progression items only while they count for it
+  (or while the goal is *Collect Medaparts*, which counts every part).
 * Rules are JSON expressions (`rules.py`) compiled to Archipelago's rule builder, which gives serialization and
   human-readable explanations.
 

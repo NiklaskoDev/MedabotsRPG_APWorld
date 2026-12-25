@@ -19,7 +19,7 @@ from ..locations import progress_type
 from ..options import MedabotsOptions
 from ..rules import part_gate_thresholds
 from . import MedabotsTestBase
-from .support import gendered_data, make_options, unverified_data
+from .support import genderless_data, make_options, unverified_data
 
 NO_LOCATIONS = {
     "shuffle_medal_pickups": False, "shuffle_chests_and_pickups": False, "shuffle_npc_gifts": False,
@@ -67,7 +67,7 @@ class TestDefaults(MedabotsTestBase):
     def test_spoiler_lists_the_part_requirements(self):
         handle = io.StringIO()
         self.world.write_spoiler(handle)
-        self.assertIn("medaparts needed to enter an area", handle.getvalue())
+        self.assertIn("male medaparts (they fit Ikki's first Tinpet) needed to enter an area", handle.getvalue())
 
     def test_patch_file_is_written(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -135,16 +135,17 @@ class TestBattleLogicCountsOnlyUsableParts(MedabotsTestBase):
     options = {**MedabotsTestBase.options, **ALL_LOCATIONS, "battle_logic": "standard",
                "part_weight": 100, "medal_weight": 0, "money_weight": 0, "trap_percentage": 0}
 
-    def setUp(self):
-        data = gendered_data()
-        for name, value in (("data", data), ("item_name_groups", build_item_name_groups(data))):
-            patcher = mock.patch.object(MedabotsRPGWorld, name, value)
-            patcher.start()
-            self.addCleanup(patcher.stop)
-        super().setUp()
-
     def parts(self, gender):
         return [i for i in self.world.data.items if i.kind == "part" and i.data["gender"] == gender]
+
+    def test_no_genders_warning(self):
+        with self.assertNoLogs(level="WARNING"):
+            self.world_setup(seed=self.multiworld.seed)
+
+    def test_spoiler_names_the_male_parts(self):
+        handle = io.StringIO()
+        self.world.write_spoiler(handle)
+        self.assertIn("male medaparts (they fit Ikki's first Tinpet) needed to enter an area", handle.getvalue())
 
     def test_gates_are_sized_by_the_usable_parts_in_the_pool(self):
         usable = sum(1 for i in self.multiworld.itempool if i.name in self.world.item_name_groups["Usable Medaparts"])
@@ -162,6 +163,31 @@ class TestBattleLogicCountsOnlyUsableParts(MedabotsTestBase):
         for part in self.parts("male")[:needed]:
             self.multiworld.state.collect(self.world.create_item(part.name))
         self.assertTrue(self.can_reach_region(late))
+
+
+class TestBattleLogicWithoutKnownGenders(MedabotsTestBase):
+    """With the genders unknown (null in the data) every part counts, generation warns and the spoiler says so."""
+
+    options = {**MedabotsTestBase.options, "battle_logic": "standard"}
+
+    def setUp(self):
+        data = genderless_data()
+        for name, value in (("data", data), ("item_name_groups", build_item_name_groups(data))):
+            patcher = mock.patch.object(MedabotsRPGWorld, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        with self.assertLogs(level="WARNING") as logs:
+            super().setUp()
+        self.warnings = " ".join(logs.output)
+
+    def test_generation_warns_that_the_genders_are_missing(self):
+        self.assertIn("genders are not in the world's data", self.warnings)
+
+    def test_the_spoiler_says_every_part_counts(self):
+        handle = io.StringIO()
+        self.world.write_spoiler(handle)
+        self.assertIn("medaparts needed to enter an area", handle.getvalue())
+        self.assertNotIn("Tinpet", handle.getvalue())
 
 
 class TestCollectMedalsGoal(MedabotsTestBase):
