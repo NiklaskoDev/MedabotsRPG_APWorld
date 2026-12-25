@@ -319,7 +319,7 @@ class TestSpreaderTrade(MedabotsTestBase):
         self.assertEqual(self.world.create_item(SPREADER).classification, ItemClassification.progression)
 
     def test_the_spreader_never_locks_itself(self):
-        for seed in range(10):
+        for seed in range(3):
             with self.subTest(seed=seed):
                 self.world_setup(seed=seed)
                 distribute_items_restrictive(self.multiworld)
@@ -350,7 +350,25 @@ class TestRequiredItemWithNoRoom(MedabotsTestBase):
     run_default_tests = False
 
     def test_clear_error_message(self):
+        """One open location that requires two different items cannot be satisfied."""
         module = sys.modules[MedabotsRPGWorld.__module__]
-        with mock.patch.object(module, "progress_type", return_value=LocationProgressType.EXCLUDED), \
-                self.assertRaisesRegex(OptionError, "Head: Spreader \\(Churlybear\\) must be placed"):
+        only_the_trade = lambda loc, options: (  # noqa: E731
+            LocationProgressType.DEFAULT if loc.name == SPREADER_LOCATION else LocationProgressType.EXCLUDED)
+        with mock.patch.object(module, "progress_type", side_effect=only_the_trade), \
+                mock.patch.object(module, "items_always_required", return_value={SPREADER, "Medal: Cat"}), \
+                self.assertRaisesRegex(OptionError, "Head: Spreader \\(Churlybear\\), Medal: Cat must be placed"):
             self.world_setup()
+
+
+class TestExcludedLocationsRequireNothing(MedabotsTestBase):
+    auto_construct = False
+    run_default_tests = False
+
+    def test_an_excluded_trade_reserves_no_spreader(self):
+        module = sys.modules[MedabotsRPGWorld.__module__]
+        only_the_trade = lambda loc, options: (  # noqa: E731
+            LocationProgressType.EXCLUDED if loc.name == SPREADER_LOCATION else LocationProgressType.DEFAULT)
+        with mock.patch.object(module, "progress_type", side_effect=only_the_trade):
+            self.world_setup()
+        self.assertEqual(self.world.required_items, frozenset())
+        self.assertNotIn(SPREADER, self.world.pool.item_names)

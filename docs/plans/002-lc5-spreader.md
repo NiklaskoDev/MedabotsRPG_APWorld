@@ -78,6 +78,7 @@ Interactions of (a):
   (drops story events such as "Riverview Cleared"). If `len(self.required_items) > len(self.active_locations) - excluded`:
   `raise OptionError(f"Medabots RPG ({self.player_name}): {', '.join(sorted(self.required_items))} must be placed, but the other locations only take filler.")`.
   Pass `required=sorted(self.required_items)` (sorted for determinism) to `build_item_pool`.
+- Review follow-up: excluded (filler-only) locations are skipped when computing `required_items`, so an excluded 20006 reserves no Spreader.
 - `create_item`: pass `self.required_items` to `item_classification`.
 
 ## Steps

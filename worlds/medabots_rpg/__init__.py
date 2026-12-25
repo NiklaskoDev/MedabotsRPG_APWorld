@@ -95,14 +95,18 @@ class MedabotsRPGWorld(World):
             )
         self._enforce_verification_gate()
 
-        excluded = sum(1 for loc in self.active_locations if progress_type(loc, self.options) is
-                       LocationProgressType.EXCLUDED)
+        open_locations = [loc for loc in self.active_locations
+                          if progress_type(loc, self.options) is not LocationProgressType.EXCLUDED]
+        excluded = len(self.active_locations) - len(open_locations)
+        # Only open locations count: an excluded one only holds filler, so what it requires needs no place in the pool.
         # Story events (area clears) are not items, so only names in the item table count.
         self.required_items = frozenset(
-            name for loc in self.active_locations for name in items_always_required(loc.requires)
+            name for loc in open_locations for name in items_always_required(loc.requires)
             if name in self.data.item_by_name
         )
-        if len(self.required_items) > len(self.active_locations) - excluded:
+        # Counts every open location, so a lone open location that itself requires the item slips through here and is
+        # left to AP's fill (practically unreachable).
+        if len(self.required_items) > len(open_locations):
             raise OptionError(
                 f"Medabots RPG ({self.player_name}): {', '.join(sorted(self.required_items))} must be placed, "
                 "but the other locations only take filler."
