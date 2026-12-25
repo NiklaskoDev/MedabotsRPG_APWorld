@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import random
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -27,8 +27,14 @@ def item_name_groups(data: WorldData) -> dict[str, set[str]]:
     return groups
 
 
-def item_classification(item: ItemDef, options: MedabotsOptions) -> ItemClassification:
-    """Parts and medals only count as progression when the logic or the goal actually looks at them."""
+def item_classification(
+    item: ItemDef, options: MedabotsOptions, required: frozenset[str] = frozenset()
+) -> ItemClassification:
+    """Parts and medals only count as progression when the logic or the goal actually looks at them.
+
+    ``required`` are items a location needs: always progression, or a ``useful`` one would never reach the logic."""
+    if item.name in required:
+        return ItemClassification.progression
     if item.kind == KIND_PART:
         # Battle Logic only counts parts Ikki can fit; the Collect Medaparts goal counts every part.
         needed = options.battle_logic.value != options.battle_logic.option_off and GROUP_USABLE_PARTS in item.groups
@@ -113,16 +119,24 @@ class PoolPlan:
 
 
 def build_item_pool(
-    data: WorldData, options: MedabotsOptions, slots: int, filler_only_slots: int, rng: random.Random
+    data: WorldData,
+    options: MedabotsOptions,
+    slots: int,
+    filler_only_slots: int,
+    rng: random.Random,
+    required: Sequence[str] = (),
 ) -> PoolPlan:
     """Choose exactly ``slots`` items.
 
     ``filler_only_slots`` locations (excluded ones) can only take filler, so at least that many money pouches or traps
-    are always created. Items needed by a collection goal are placed first.
+    are always created. ``required`` items (needed by a location's rule) are placed first, then the items a collection
+    goal needs. The caller guarantees ``len(required) <= slots - filler_only_slots``.
     """
     parts, medals = eligible_parts_and_medals(data, options)
+    parts = [i for i in parts if i.name not in required]
+    medals = [i for i in medals if i.name not in required]
     notes: list[str] = []
-    free_slots = slots - filler_only_slots
+    free_slots = slots - filler_only_slots - len(required)
 
     goal_medals = goal_parts = 0
     asked_medals = options.goal_medal_count.value
@@ -146,7 +160,7 @@ def build_item_pool(
 
     chosen_parts = rng.sample(parts, goal_parts + counts["part"])
     chosen_medals = rng.sample(medals, goal_medals + counts["medal"])
-    names = [i.name for i in chosen_parts] + [i.name for i in chosen_medals]
+    names = [*required] + [i.name for i in chosen_parts] + [i.name for i in chosen_medals]
     names += _money_and_traps(data, options, money, rng, notes)
 
     assert len(names) == slots, f"item pool has {len(names)} items for {slots} slots"

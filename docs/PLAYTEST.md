@@ -243,7 +243,7 @@ Make a savestate right before each.
 | LC-2 | P0 | 20002 Odoro Marsh, broken parts room | Open the salvage. | No item received. | |
 | LC-3 | P0 | 20003 Odoro Marsh, Squidguts | Fight him for real. | Calibrated with its dialogue and battles blanked, so this is the first real run: no parts or medal, flag set, story continues. | |
 | LC-4 | P0 | 20004 Medabot Island, arcade | Play the $1 game until you win (play again after a loss if the game lets you). | The check is for a win only: a loss should send nothing (record it if it does). The win sends it once and the prize item is not received. The win was only forced before. | |
-| LC-5 | P0 | 20006 Surprise site, right locker | Do the part trade. | The trade's reward is not received; record whether the part you hand in is taken or kept. | |
+| LC-5 | P0 | 20006 Surprise site, right locker | With a Spreader (Churlybear head) from the server, do the part trade. | The trade's reward is not received; the Spreader is taken and comes back within a few seconds (ownership repair). | |
 | LC-6 | P0 | 20008 Rubberobo base, medal room chest | Open it. | No money received. | |
 | LC-7 | P0 | 20009 Fort Fiyun, chest 1 | Open it. | The Medabot it would give is not received. | |
 | LC-8 | P0 | 20010-20012 Fort Fiyun, chests 2 to 4 | Open each. | One check each, no money. | |

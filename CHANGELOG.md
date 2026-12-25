@@ -66,6 +66,11 @@ Calibration against Medabots: Metabee Version (USA) in BizHawk; see `docs/CALIBR
 - `tools/dev.sh` did not find a virtualenv made by a Windows Python (programs in `Scripts\`), so it would have created
   it again on every run in Git Bash.
 - `tools/analyze_rom.py` decoded the battle table's pointers as battle records.
+- **The right locker trade on Medabot Island needs a Spreader.** Its partner only trades for a Spreader (Churlybear
+  head) and takes it (found in the play-test), but logic treated the check as open, so a seed could hide progression
+  behind grinding random battles for one. The location now requires `Head: Spreader (Churlybear)`, which is always in
+  the item pool when chests are shuffled and counts as progression. Items a location requires are now always placed in
+  the pool. This changes the data, so seeds and patches made before it are refused: generate and patch them again.
 
 ### Removed
 

@@ -510,6 +510,22 @@ def rule_problems(expr: Any, known_names: set[str], known_groups: set[str], wher
     return [f"{where}: unknown rule keyword {key!r}"]
 
 
+def items_always_required(expr: Any) -> set[str]:
+    """Names every way of satisfying a rule expression needs (``any`` and ``group`` force no single item).
+
+    Malformed expressions give an empty set; ``rule_problems`` reports them."""
+    if isinstance(expr, str):
+        return {expr}
+    if not isinstance(expr, dict) or len(expr.keys() - {"count"}) != 1:
+        return set()
+    (key,) = expr.keys() - {"count"}
+    if key == "has" and isinstance(expr["has"], str):
+        return {expr["has"]}
+    if key == "all" and isinstance(expr["all"], list):
+        return set().union(*(items_always_required(child) for child in expr["all"]))
+    return set()
+
+
 MAX_EVENT_FLAG = 0xFFF
 """Event flags are 12-bit numbers (the game masks them with 0xFFF)."""
 
@@ -574,6 +590,17 @@ def _memory_map_problems(memory_map: MemoryMap) -> list[str]:
 
 def _duplicates(values: Iterable[Any]) -> list[Any]:
     return sorted((value for value, count in Counter(values).items() if count > 1), key=str)
+
+
+def _never_in_pool(data: WorldData, item: ItemDef) -> bool:
+    """True for an item the pool never contains: version-exclusive, or a part or medal on the pool exclusion lists."""
+    if item.version_exclusive is not None:
+        return True
+    if item.kind == KIND_PART:
+        return item.data["bot"] in data.pool_exclusions["bots"]
+    if item.kind == KIND_MEDAL:
+        return data.tables.medals[item.data["medal_id"]] in data.pool_exclusions["medals"]
+    return False
 
 
 def validate(data: WorldData) -> list[str]:
@@ -656,6 +683,9 @@ def validate(data: WorldData) -> list[str]:
     groups_for_rules = {group for item in data.items for group in item.groups}
     for loc in data.locations:
         problems += rule_problems(loc.requires, names_for_rules, groups_for_rules, f"location {loc.name!r}")
+        problems += [f"location {loc.name!r} requires {name!r}, which is never in the item pool"
+                     for name in sorted(items_always_required(loc.requires))
+                     if name in data.item_by_name and _never_in_pool(data, data.item_by_name[name])]
 
     # Traps must only require memory entries that exist in the memory map schema
     for item in data.items:
