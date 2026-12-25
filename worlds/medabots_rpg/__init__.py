@@ -13,7 +13,7 @@ from worlds.AutoWorld import WebWorld, World
 
 from .client import MedabotsRPGClient  # noqa: F401  (unused, but importing it registers the BizHawk client)
 from .constants import GAME_NAME, GROUP_USABLE_PARTS
-from .data_loader import LocationDef, WorldData, get_world_data
+from .data_loader import LocationDef, WorldData, get_world_data, items_always_required
 from .items import MedabotsItem, PoolPlan, build_item_pool, item_classification, pouch_name_for_filler
 from .items import item_name_groups as build_item_name_groups
 from .locations import location_name_groups as build_location_name_groups
@@ -82,6 +82,8 @@ class MedabotsRPGWorld(World):
     active_locations: list[LocationDef]
     pool: PoolPlan
     gates: dict[str, int]
+    # Items some location always needs. A class default, as AP's generic tests call create_item without generate_early.
+    required_items: frozenset[str] = frozenset()
 
     # --- generation -------------------------------------------------------------------------------------------------
     def generate_early(self) -> None:
@@ -95,7 +97,18 @@ class MedabotsRPGWorld(World):
 
         excluded = sum(1 for loc in self.active_locations if progress_type(loc, self.options) is
                        LocationProgressType.EXCLUDED)
-        self.pool = build_item_pool(self.data, self.options, len(self.active_locations), excluded, self.random)
+        # Story events (area clears) are not items, so only names in the item table count.
+        self.required_items = frozenset(
+            name for loc in self.active_locations for name in items_always_required(loc.requires)
+            if name in self.data.item_by_name
+        )
+        if len(self.required_items) > len(self.active_locations) - excluded:
+            raise OptionError(
+                f"Medabots RPG ({self.player_name}): {', '.join(sorted(self.required_items))} must be placed, "
+                "but the other locations only take filler."
+            )
+        self.pool = build_item_pool(self.data, self.options, len(self.active_locations), excluded, self.random,
+                                    required=sorted(self.required_items))
         for note in self.pool.notes:
             logging.warning("Medabots RPG (%s): %s", self.player_name, note)
 
@@ -134,7 +147,7 @@ class MedabotsRPGWorld(World):
 
     def create_item(self, name: str) -> MedabotsItem:
         item = self.data.item_by_name[name]
-        return MedabotsItem(name, item_classification(item, self.options), item.id, self.player)
+        return MedabotsItem(name, item_classification(item, self.options, self.required_items), item.id, self.player)
 
     def get_filler_item_name(self) -> str:
         return pouch_name_for_filler(self.data, self.random)

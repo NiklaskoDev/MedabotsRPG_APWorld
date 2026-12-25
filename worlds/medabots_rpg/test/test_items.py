@@ -6,13 +6,14 @@ from BaseClasses import ItemClassification
 from rule_builder.rules import And, Has, HasGroup, Or, True_
 
 from ..constants import GROUP_PARTS
-from ..data_loader import DataError, DictDataSource, get_world_data, load_world_data
+from ..data_loader import DataError, DictDataSource, get_world_data, items_always_required, load_world_data
 from ..items import allocate, build_item_pool, eligible_parts_and_medals, item_classification, supported_traps
 from ..rules import compile_rule, part_gate_thresholds
 from .support import gendered_data, make_options, raw_data, verified_data
 
 DATA = get_world_data()
 KINDS = {item.name: item.kind for item in DATA.items}
+SPREADER = "Head: Spreader (Churlybear)"
 
 
 def kinds_in(pool):
@@ -41,8 +42,8 @@ class TestAllocate(unittest.TestCase):
 
 
 class TestPool(unittest.TestCase):
-    def build(self, slots, filler_only=0, seed=1, **options):
-        return build_item_pool(DATA, make_options(**options), slots, filler_only, random.Random(seed))
+    def build(self, slots, filler_only=0, seed=1, required=(), **options):
+        return build_item_pool(DATA, make_options(**options), slots, filler_only, random.Random(seed), required)
 
     def test_the_pool_always_has_exactly_one_item_per_slot(self):
         rng = random.Random(7)
@@ -73,6 +74,28 @@ class TestPool(unittest.TestCase):
     def test_excluded_locations_get_enough_filler(self):
         pool = self.build(20, filler_only=9, part_weight=100, medal_weight=0, money_weight=0, trap_percentage=0)
         self.assertGreaterEqual(sum(k in ("consumable", "trap") for k in kinds_in(pool)), 9)
+
+    def test_required_items_are_always_in_the_pool(self):
+        pool = self.build(20, required=[SPREADER], part_weight=0, medal_weight=0, money_weight=100,
+                          trap_percentage=100)
+        self.assertEqual(pool.item_names.count(SPREADER), 1)
+        self.assertEqual(len(pool.item_names), 20)
+
+    def test_required_items_are_not_drawn_twice(self):
+        for seed in range(5):
+            pool = self.build(300, seed=seed, required=[SPREADER], part_weight=100, medal_weight=0, money_weight=0)
+            self.assertEqual(pool.item_names.count(SPREADER), 1)
+
+    def test_required_items_come_before_a_collection_goal(self):
+        pool = self.build(6, required=[SPREADER], goal="collect_medals", goal_medal_count=20)
+        self.assertEqual(pool.goal_medal_count, 5)
+        self.assertIn(SPREADER, pool.item_names)
+
+    def test_required_items_leave_room_for_filler_only_slots(self):
+        pool = self.build(10, filler_only=9, required=[SPREADER], part_weight=100, medal_weight=0, money_weight=0,
+                          trap_percentage=0)
+        self.assertIn(SPREADER, pool.item_names)
+        self.assertEqual(sum(k == "consumable" for k in kinds_in(pool)), 9)
 
     def test_collection_goal_reserves_its_items(self):
         pool = self.build(40, goal="collect_medals", goal_medal_count=12, medal_weight=0)
@@ -181,6 +204,17 @@ class TestGates(unittest.TestCase):
 
 
 class TestRuleCompilation(unittest.TestCase):
+    def test_items_always_required(self):
+        self.assertEqual(items_always_required(None), set())
+        self.assertEqual(items_always_required(SPREADER), {SPREADER})
+        self.assertEqual(items_always_required({"has": "Medal: Cat", "count": 2}), {"Medal: Cat"})
+        self.assertEqual(items_always_required({"all": ["A", {"any": ["B", "C"]}, {"group": "Medaparts"}]}), {"A"})
+        self.assertEqual(items_always_required({"all": ["A", {"all": ["B", {"has": "C"}]}]}), {"A", "B", "C"})
+
+    def test_malformed_expressions_force_nothing(self):
+        for expr in (42, {"all": "A"}, {"banana": 1}, {"has": 3}, {}):
+            self.assertEqual(items_always_required(expr), set(), expr)
+
     def test_every_expression_form(self):
         self.assertIsInstance(compile_rule(None), True_)
         self.assertIsInstance(compile_rule("Riverview Cleared"), Has)
@@ -212,3 +246,19 @@ class TestPartGenders(unittest.TestCase):
     def test_collect_medaparts_counts_every_part_whatever_its_gender(self):
         options = make_options(goal="collect_medaparts", battle_logic="standard")
         self.assertEqual(item_classification(self.part("female"), options), ItemClassification.progression)
+
+
+class TestRequiredItemsAreProgression(unittest.TestCase):
+    """A required part is progression whatever the options, or AP's state would never collect it."""
+
+    def test_the_spreader_is_progression_even_without_battle_logic(self):
+        options = make_options(battle_logic="off")
+        spreader = DATA.item_by_name[SPREADER]
+        self.assertEqual(item_classification(spreader, options), ItemClassification.useful)
+        self.assertEqual(item_classification(spreader, options, frozenset({SPREADER})),
+                         ItemClassification.progression)
+
+    def test_other_items_keep_their_classification(self):
+        options = make_options(battle_logic="off")
+        medal = next(i for i in DATA.items if i.kind == "medal")
+        self.assertEqual(item_classification(medal, options, frozenset({SPREADER})), ItemClassification.useful)

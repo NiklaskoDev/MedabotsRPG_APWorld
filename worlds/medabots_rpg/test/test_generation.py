@@ -3,12 +3,14 @@ import dataclasses
 import io
 import json
 import os
+import sys
 import tempfile
 import zipfile
 from collections import Counter
 from unittest import mock
 
 from BaseClasses import ItemClassification, LocationProgressType
+from Fill import distribute_items_restrictive
 from Options import OptionError
 
 from .. import MedabotsRPGWorld
@@ -26,6 +28,10 @@ NO_LOCATIONS = {
     "shuffle_boss_rewards": False,
 }
 ALL_LOCATIONS = {"shopsanity": True, "shuffle_minigame_prizes": True, "trainer_robattles": True}
+
+
+SPREADER = "Head: Spreader (Churlybear)"
+SPREADER_LOCATION = "Medabot Island - Surprise Site Right Locker"
 
 
 def item_names(world_test):
@@ -198,7 +204,7 @@ class TestImpossibleCollectionGoalIsLowered(MedabotsTestBase):
     options = {**MedabotsTestBase.options, "goal": "collect_medals", "goal_medal_count": 28}
 
     def test_goal_fits_the_pool(self):
-        self.assertEqual(self.world.pool.goal_medal_count, 9)
+        self.assertEqual(self.world.pool.goal_medal_count, 8)
         self.collect_all_but([])
         self.assertBeatable(True)
 
@@ -208,7 +214,9 @@ class TestTrapsEverywhere(MedabotsTestBase):
                "trap_percentage": 100}
 
     def test_all_filler_became_traps(self):
-        self.assertTrue(all(name.endswith("Trap") for name in item_names(self)))
+        # The one exception: the Spreader the right locker trade needs is always in the pool.
+        self.assertTrue(all(name.endswith("Trap") for name in item_names(self) if name != SPREADER))
+        self.assertEqual(item_names(self).count(SPREADER), 1)
 
 
 class TestMoneyOnlyPool(MedabotsTestBase):
@@ -295,3 +303,54 @@ class TestWorldRegistration(MedabotsTestBase):
 
     def test_options_dataclass(self):
         self.assertIs(self.world.options_dataclass, MedabotsOptions)
+
+
+class TestSpreaderTrade(MedabotsTestBase):
+    """The right locker trade only works for a player who owns a Spreader, so logic needs it and the pool has it."""
+
+    def test_the_trade_needs_a_spreader(self):
+        self.collect_all_but([SPREADER])
+        self.assertFalse(self.multiworld.state.can_reach_location(SPREADER_LOCATION, self.player))
+        self.collect_by_name(SPREADER)
+        self.assertTrue(self.multiworld.state.can_reach_location(SPREADER_LOCATION, self.player))
+
+    def test_the_spreader_is_in_the_pool_and_progression(self):
+        self.assertEqual(item_names(self).count(SPREADER), 1)
+        self.assertEqual(self.world.create_item(SPREADER).classification, ItemClassification.progression)
+
+    def test_the_spreader_never_locks_itself(self):
+        for seed in range(10):
+            with self.subTest(seed=seed):
+                self.world_setup(seed=seed)
+                distribute_items_restrictive(self.multiworld)
+                placed = self.multiworld.get_location(SPREADER_LOCATION, self.player).item
+                self.assertIsNotNone(placed)
+                self.assertNotEqual(placed.name, SPREADER)
+
+
+class TestSpreaderTradeWithoutBattleLogic(MedabotsTestBase):
+    options = {**MedabotsTestBase.options, "battle_logic": "off", "part_weight": 0, "money_weight": 100}
+
+    def test_the_spreader_is_still_in_the_pool_and_progression(self):
+        self.assertEqual(item_names(self).count(SPREADER), 1)
+        self.assertEqual(self.world.create_item(SPREADER).classification, ItemClassification.progression)
+        self.collect_all_but([SPREADER])
+        self.assertFalse(self.multiworld.state.can_reach_location(SPREADER_LOCATION, self.player))
+
+
+class TestNoChestsNoSpreader(MedabotsTestBase):
+    options = {**MedabotsTestBase.options, "shuffle_chests_and_pickups": False}
+
+    def test_nothing_is_required(self):
+        self.assertEqual(self.world.required_items, frozenset())
+
+
+class TestRequiredItemWithNoRoom(MedabotsTestBase):
+    auto_construct = False
+    run_default_tests = False
+
+    def test_clear_error_message(self):
+        module = sys.modules[MedabotsRPGWorld.__module__]
+        with mock.patch.object(module, "progress_type", return_value=LocationProgressType.EXCLUDED), \
+                self.assertRaisesRegex(OptionError, "Head: Spreader \\(Churlybear\\) must be placed"):
+            self.world_setup()

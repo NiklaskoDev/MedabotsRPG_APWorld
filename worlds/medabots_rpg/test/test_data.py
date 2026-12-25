@@ -20,6 +20,13 @@ class TestShippedData(unittest.TestCase):
         self.assertEqual(len(tables.opcode_lengths), 137)
         self.assertEqual(tables.opcode_lengths[0x3C], 2)  # "give medal"
 
+    def test_the_right_locker_trade_needs_a_spreader(self):
+        """Script 606 only trades for a Spreader (Churlybear head, model 13 slot 0) and takes it (play-test)."""
+        location = next(loc for loc in self.data.locations if loc.id == 20006)
+        self.assertEqual(location.requires, "Head: Spreader (Churlybear)")
+        spreader = self.data.item_by_name[location.requires]
+        self.assertEqual((spreader.data["model"], spreader.data["slot"]), (13, 0))
+
     def test_item_counts(self):
         kinds = [item.kind for item in self.data.items]
         self.assertEqual(kinds.count("part"), 480)
@@ -227,6 +234,13 @@ class TestValidation(unittest.TestCase):
         def mutate(raw):
             raw["locations"]["locations"][0]["requires"] = "No Such Item"
         self.assertRejected(mutate, "unknown item or event")
+
+    def test_a_location_cannot_require_an_item_that_is_never_in_the_pool(self):
+        for name in ("Head: Pan (Face Lantern)", "Medal: ?"):
+            with self.subTest(item=name):
+                def mutate(raw, name=name):
+                    raw["locations"]["locations"][0]["requires"] = {"all": [name]}
+                self.assertRejected(mutate, "never in the item pool")
 
     def test_malformed_rule(self):
         def mutate(raw):
