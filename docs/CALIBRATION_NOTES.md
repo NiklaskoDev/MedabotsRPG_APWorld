@@ -191,8 +191,10 @@ and medal used in a real Robattle, and checks made offline or during a server ou
 * **Parts only fit a Tinpet of their own gender.** Ikki's first Tinpet is male. A received *Sacrifice Head
   (Aquacrown)*, a female part (♀ in the Medaparts list), is never offered in the build screen; Rokusho's *Antenna* is.
   The ROM's 16-byte part records keep the gender in byte 3. Battle Logic now counts only parts of the starting Tinpet's
-  gender (item group *Usable Medaparts*); the item pool is unchanged. The genders themselves are still to be read from
-  a ROM with `tools/analyze_rom.py` (`bot_genders` in `game_tables.json` is `null` until then, and every part counts).
+  gender (item group *Usable Medaparts*); the item pool is unchanged. The genders were then read with `tools/analyze_rom.py` from
+  all four English ROMs: identical, 94 male and 26 female models, part table at `0x3B825C` in model-major order,
+  matching the references (Metabee and Rokusho male, Aquacrown female); they are in `bot_genders`. This changed
+  `game_tables.json`: generate and patch seeds again.
 * **An Ambush received away from random encounters was lost** (TR-5): the counter is armed with 32 at once and the game
   resets it to 0 on the next map load. An Ambush now waits, without a timeout, until the player is in the field on a map
   with encounters, and is taken back if the player leaves before it fires. The map test is the byte at script state +
