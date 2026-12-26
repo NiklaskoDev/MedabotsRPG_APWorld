@@ -7,6 +7,8 @@ a first multiworld play-test, but it has few checks so far.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
 ### Added
 
 - **BREAKING** (seeds and patches of an earlier version are refused, generate and patch again): 9 new checks, so the
