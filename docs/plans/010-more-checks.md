@@ -229,7 +229,18 @@ are missable). Stage 3 adds up to 17, stage 4 adds 6.
   on the other three. V3, live with the client on Metabee USA only: 20014, 20021 and 20030-20035 were collected by hand
   and sent exactly once with no vanilla reward; 20020, 20026, 20027, 20028 and 20036 were sent when the client
   connected or a later save was loaded (not opened by hand with the client connected). The other three versions were
-  not tried live. M3 and M7 are still open.
+  not tried live. M7 is still open.
+- **M3 done for the stage-1 rows.** Measured on Metabee USA, from chapter 9 saves (after the credits, the latest
+  chapter) with the
+  patched ROM of build a744a95, BizHawk 2.9.1, no client: walked from Riverview, 20014 (267) and 20021 (349, back
+  entrance of the cave) were reachable and taken; the seven castle chests (20030-20036) were reachable by the Periscope
+  from the Riverview docks to Medabot Island (no ship in chapter 9), through the castle, both cellar floors, both arrow
+  floors and the treasure room, and taken; the three Fort Fiyun spots (20026-20028) were reachable by Wings of Wind
+  (factory and both mazes open) and taken. The save had already emptied the castle chests and the Fort Fiyun spots, so
+  their event flags (and the castle box flags 2240-2245) were cleared in RAM before entering the maps, to see that the
+  closed objects are present in chapter 9; the way itself was walked with the unmodified save for six castle chests
+  (20030-20035). Limits: Metabee USA only (the chapter masks are the same in all four ROMs, V1); going back in the
+  middle of chapter 8 was not walked. 20020 stays missable, so no missable flag changes and nine rows stay missable.
 - **Counts.** Stage 1 is the missable fix (eight existing rows) plus **13 new locations**: 20014, 20020 (missable),
   20021 and the ten late-game rows (20026-20028 region Fort Fiyun Return, 20030-20036 region Castle Finale). That
   gives **24 checks in total** (22 in the default categories). Stage 2 is the rest: 20024, 20025, 20038-20044 and what
@@ -250,7 +261,8 @@ are missable). Stage 3 adds up to 17, stage 4 adds 6.
 - **M2 (answered, see "Measured after approval"):** the part-test opcode, read from door scripts 868/870 (they test
   Plate Beam, model `0x6C`). Then run `analyze_rom.py --opcode 0xNN` on all four ROMs and list every part id that a
   script tests. A part reward whose part is on that list is excluded. Assumption to check: `0x39` takes a part.
-- **M3 (each stage, open for stage 1):** returning to an area in later chapters. One walk per area from a later
+- **M3 (answered for the stage-1 rows, see "Measured after approval"; open for stage 2):** returning to an area in later
+  chapters. One walk per area from a later
   savestate (V3).
 - **M4 (stage 3):** what scripts 104, 400, 43, 144, 207, 208, 226, 227, 233 and 305 do, and whether anything reachable
   starts them before the player takes the reward.
@@ -331,7 +343,7 @@ None. Never commit ROMs, saves or savestates, and never put local paths or user 
    table in CALIBRATION_NOTES.
 5. V2 (BizHawk, start by number) on the patched ROM of all four versions and the original; V3 (client connected, Metabee
    USA): spots opened in natural play, each check sent once, no vanilla reward. A spot becomes a check only after
-   someone reached it in the game. M3 and M7 stay open.
+   someone reached it in the game. M7 stays open.
 6. Rows 20014, 20020, 20021, 20026-20028 and 20030-20036 as `verified` with `detect: event`, one `neutralize` opcode and
    a
    `_note`; `region` where the object exists only from chapter 7 or 8; 20020 `missable`.
@@ -412,7 +424,8 @@ missable
 - Money: blanking more money chests lowers income before the $6 Melt head in chapter 5 (M7). If income is too thin,
   move money chests before chapter 5 to stage 3 or keep them vanilla.
 - Masks were read on Metabee USA, and the object lists match in all four ROMs. V1 repeats the check per ROM.
-- "Persistent" by mask still needs the map to be reachable (M3). A failed walk makes the spot missable, not absent.
+- "Persistent" by mask still needs the map to be reachable (M3, answered for the stage-1 rows). A failed walk makes the
+  spot missable, not absent.
 - Start-by-number runs can stall in dialogue in synthetic saves. Fall back to text-blanked test copies (the Squidguts
   method) and never commit them.
 - The vanilla "You got …" text still names the removed reward. Known and accepted.

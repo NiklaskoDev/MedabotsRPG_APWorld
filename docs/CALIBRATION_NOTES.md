@@ -317,9 +317,19 @@ in a natural playthrough). The chapter mask alone was wrong for most of the firs
   gave nothing from the vanilla game. 20014 and 20021 had been walked to in chapter 4 before (349 through the back
   entrance of the cave, map 34 (2,16), map 38, map 36: the water taxi is closed after chapter 2). Sent when the client
   connected or a later save was loaded, from saves of the story playthrough: 20020, 20026, 20027, 20028 and 20036;
-  these were not opened by hand with the client connected. The three other versions were not tried live (V2 only). M3
-  (walking back to Riverview, Mt. Odori, Medabot Island and the Rubberobo base in chapter 8) and M7 (where money comes
-  from before the $6 Melt head in chapter 5; the two money rows before it blank $11) are still open.
+  these were not opened by hand with the client connected. The three other versions were not tried live (V2 only).
+  M3 was measured afterwards on Metabee USA, from chapter 9 saves (after the credits, the latest chapter) with the
+  patched ROM of build a744a95, BizHawk 2.9.1, no client: walked from Riverview, 20014 (267) and 20021 (349, back
+  entrance of the cave) were reachable and taken; the seven castle chests (20030-20036) were reachable by the Periscope
+  from the Riverview docks to Medabot Island (no ship in chapter 9), through the castle, both cellar floors, both arrow
+  floors and the treasure room, and taken; the three Fort Fiyun spots (20026-20028) were reachable by Wings of Wind
+  (factory and both mazes open) and taken. The save had already emptied the castle chests and the Fort Fiyun spots, so
+  their event flags (and the castle box flags 2240-2245) were cleared in RAM before entering the maps, to see that the
+  closed objects are present in chapter 9; the way itself was walked with the unmodified save for six castle chests
+  (20030-20035). Limits: Metabee USA only (the chapter masks are the same in all four ROMs, V1); going back in the
+  middle of chapter 8 was not walked. 20020 stays missable, so no missable flag changes and nine rows stay missable.
+  M7 (where money comes from before the $6 Melt head in chapter 5; the two money rows before it blank $11) is still
+  open.
 * **Not taken on purpose.** 303 and 358 (parts that other scripts test), 534 (a trade), the Docks Warehouse pickups
   (blocked until chapter 9), 1509 (the Periscope) and the Rubberobo pickup 1503 (chapter 7 onward, stage 2). Script 1549
   (Rubberobo medal room chest 2, $100) needs a closer look first: the step scene 1552 takes the $100 back.

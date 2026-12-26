@@ -258,9 +258,10 @@ Make a savestate right before each.
 | LC-14 | P1 | A missable spot holds filler | Generate with the default options; check the spoiler for 20002, 20004, 20006, 20008 to 20012 and 20020 (20004 needs mini-game prizes on). | Each of the nine holds a money pouch or a trap, never a part, medal or the Spreader. With `include_missable_locations` on they may hold anything. | |
 
 Open points of the first run (stage 1): 20020 and 20026-20028 and 20036 were only seen sent on connecting or loading a
-story save, not opened by hand with the client connected; the live test was on Metabee USA only; M3 (walking back to
-the early areas in chapter 8) and M7 (the blanked money chests before chapter 5 lower the income before the Melt head)
-are not done.
+story save, not opened by hand with the client connected; the live test was on Metabee USA only. M3 is answered for
+the stage-1 rows: from chapter 9 saves each spot was reachable from Riverview and its object present (see
+`docs/CALIBRATION_NOTES.md`); going back in the middle of chapter 8 was not walked. M7 (the blanked money chests before
+chapter 5 lower the income before the Melt head) is not done.
 
 ## 8. Traps
 
