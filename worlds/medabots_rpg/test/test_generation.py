@@ -487,7 +487,7 @@ class TestSpotsAfterTheEnding(MedabotsTestBase):
                     self.multiworld.fulfills_accessibility()
                     self.assertTrue(self.multiworld.can_beat_game(CollectionState(self.multiworld)))
 
-    def test_the_default_options_create_the_five_chest_spots_among_the_excluded(self):
+    def test_with_the_default_options_missable_and_after_ending_spots_are_excluded(self):
         self.options = {}
         self.world_setup(seed=1)
         excluded = {loc.address for loc in self.multiworld.get_locations(self.player)
