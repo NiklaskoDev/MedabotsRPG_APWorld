@@ -101,8 +101,8 @@ Useful for trying a reward without playing to it (all addresses Metabee USA, sam
 ## What is left
 
 1. **Rusty Armor and Medal Nap** need client code that edits the battle part records; no single address exists.
-2. **More locations.** `analyze_rom.py` lists 180 reward scripts; the world uses 44 rows (33 verified, 11 absent). The
-   fourth pass below added thirteen and the fifth nine; plan 010 (`docs/plans/010-more-checks.md`) lists the next ones.
+2. **More locations.** `analyze_rom.py` lists 180 reward scripts; the world uses 59 rows (48 verified, 11 absent). The
+   fourth pass below added thirteen, the fifth nine and the sixth fifteen; plan 010 (`docs/plans/010-more-checks.md`) lists the next ones.
 3. **Step 5**, the two-player play-test, including a real playthrough to the ending.
 
 The goal and the money pouches, listed here before, were done in the third pass.
@@ -407,3 +407,77 @@ encounters off), in BizHawk 2.9.1.
   collected by hand, each sent exactly once and nothing received from the game. After 1549 the step scene 1552 left the
   wallet alone, and 893 opened no medal name entry. 1736 was opened in chapter 6 on a fresh server, because a later save
   had already reported it. The other three versions were not tried live.
+
+## Sixth pass: stage 3 of plan 010
+
+Fifteen more locations (20015-20018, 20051, 20053-20062), which makes 48 verified rows: medal 5, chest 34, boss 4,
+mini-game 2, gift 3. 16 of them are missable and 14 exist only after the ending. V1 was run on all four original ROMs
+(`analyze_rom.py --scripts 284,285,286,287,1779,1705,1994,1992,1627,780,877,402,403,218,219,220,221,2101`, plus a scan
+of every script that writes event 171, 399, 402 or 403). The walks on the original Metabee USA ROM and the measurements
+behind the rows are in the plan (`docs/plans/010-more-checks.md`, "Stage 3, measured").
+
+* **V1, static.** All 18 scripts parse. Their map objects (map, position, step bit, chapter mask) are the same in all
+  four ROMs. Their instructions are too, except the part, medal or Medabot that a script gives (780 Death Grin in
+  Metabee, another part in Rokusho; likewise 1627, 1705 Devil in Metabee, 2101 Jellyfish in Metabee) and the 218 and
+  219 givers below. No script tests anything before its reward, except 1705, which tests item 0x1D (the Fiyun Stone,
+  `4B`) and takes it (`37`). Nothing else sets or clears the done flag of 284-287, 780, 877, 1627, 1779, 1992 and 1994.
+  No reward part is on the M2 list.
+* **Docks Warehouse (284-287).** One part each (model 0x27), own done flag, and no other setter or clearer. The sailor
+  leaves in chapter 9, so all four are after the ending.
+* **Kannie's boxes (402, 403).** The only scripts that write the done bits of 402 or 403 are 104, 397 and the box
+  itself. The scan also lists 400 and the other box: they write only the 3-bit value (`17`), never the done bit. That
+  is expected. Event 399 gets its value from 330 (4), 393 (2) and 397 (3), so the
+  rows detect `all` of the box's done bit and event 399 at value 3 or more. 402 holds `3D`, `38` and `3A`, 403 only
+  `3D` and `3A`.
+* **Nae's givers (218-221).** Each giver sets event 171 to its own value (218: 1, 219: 2, 220: 3, 221: 4) and no other
+  script writes it (the others touching 171 are 171 and 208, which set the done bit, and 1192, which clears it).
+  218 holds no `38` in Rokusho and 219 none in Metabee, in all four ROMs, so the patch could not list them as plain
+  scripts: it stops on a listed script without a reward. The row carries `"by_version": {"metabee": [218], "rokusho":
+  [219]}` next to `"scripts": [220, 221]`.
+* **1705 (Ball Room medal)** trades the Fiyun Stone, which script 1948 offers in chapters 7 to 9. So the spot can never
+  be missed, and the stone stays vanilla (only `3C` is blanked): the exception to the rule that a spot tests nothing.
+* **1779, 1994, 2101 and 1705** set no done flag, only the event's value to 1, so their rows detect `event_value` 1.
+* **Not taken, ID unused:** 20023 (534), 20045-20050 (416, 841, 889, 890, 1501, 1882) and 20052 (1261); the reasons are
+  in the plan. Item 0x2D (1779) and 0x30 (1501) are tested by no script.
+
+| Script | ID | Reward | Object (map, x, y) | Kind | Detect | Blanked |
+|---|---|---|---|---|---|---|
+| 286 | 20015 | part (model 0x27) | Docks Warehouse (4,1) | after the ending | event | `38` |
+| 284 | 20016 | part (model 0x27) | same (2,3) | after the ending | event | `38` |
+| 287 | 20017 | part (model 0x27) | same (8,3) | after the ending | event | `38` |
+| 285 | 20018 | part (model 0x27) | same (5,5) | after the ending | event | `38` |
+| 1779 | 20051 | item 0x2D | Kodine Kingdom - Water Maze (2,6) | after the ending | event_value 1 | `36` |
+| 1705 | 20053 | medal (Devil / other) | Kodine Kingdom - Ball Room (9,4) | after the ending | event_value 1 | `3C` only |
+| 1994 | 20054 | money $5 | Ninja Park - Ninja House Left Room (7,1) | after the ending | event_value 1 | `3A` |
+| 1992 | 20055 | part Curewater | same (3,10) | after the ending | event | `38` |
+| 1627 | 20056 | part (Tail End; another in Rokusho) | Fort Fiyun - Big Cave Maze (14,14), step | story-forced | event | `38` |
+| 780 | 20057 | part (Death Grin; another in Rokusho) | Castle - Downstairs (12,5), step | story-forced | event | `38` |
+| 877 | 20058 | two parts | Castle - Downstairs even further (10,9), step | story-forced | event | `38` |
+| 402 | 20059 | Medabot, 4 parts, $1 | Mt. Odori - Old woman house (4,5) | missable | done bit and 399 >= 3 | `3D`, `38`, `3A` |
+| 403 | 20062 | Medabot, $1 | same (3,5) | missable | done bit and 399 >= 3 | `3D`, `3A` |
+| 218-221 | 20060 | 4 parts of a Medabot | Medabots Research Center - Nae's room | missable | event 171 >= 1 | `38` (218 Metabee only, 219 Rokusho only) |
+| 2101 | 20061 | medal (Jellyfish / other) | Mt. Odori - Right side (18,15) | missable | event_value 1 | `3C` |
+
+* **A fix the fill tests forced.** The part gates counted the open spots of each earlier area as places for the parts
+  of the gate. With a collection goal the spots after the ending are open, but they need the goal event, which needs
+  every gate; the four Docks Warehouse spots lie in the first area, so the gates asked for parts that could not be
+  found in time (a medapart goal of 300 failed to fill). The gates now count only the spots that do not require the
+  ending.
+* **V2, patched ROMs** (build of commit a5e74bd, one generated four-player seed with one slot per game version). All 18
+  scripts, started twice each on all four versions, with the preconditions set first (218-221: chapter 4, event 171 at 0,
+  the giver's own event at 2; 402 and 403: both events 0, event 399 at 3; 1705: a Fiyun Stone in the bag). The first
+  start sets what the row detects and gives no part, medal, Tinpet, item or money; 1705 takes the stone; the second
+  start changes nothing. 219 in Metabee and 218 in Rokusho do nothing at all, they are not offered there. The original
+  Metabee USA ROM as the baseline gave the vanilla reward for 284, 402, 1705, 1779, 1992, 1994, 2101, 218 and the three
+  fights. The fight scripts 780, 877 and 1627 ran in test copies whose scripts keep only the fights, the rewards, the
+  flags and the chapter change, because their scenes need the right map; for 877 only the last of its Robattles was
+  kept. They were won once each, not started twice. Each won Robattle also gives the usual random part, on the original
+  too; the fixed parts (Tail End, Death Grin, Grade Hammer and Gold Hammer on Metabee USA) came from the original only.
+  877 won a Gold Hammer as its one random part on Metabee Europe and Rokusho USA, never both fixed ones.
+* **V3, live with the client** (same seed, Metabee USA, local server without automatic release): all fifteen spots
+  collected by hand from savestates, each sent exactly once and nothing received from the game except the random part of
+  each won Robattle (with the armor cheat). The first box sent only its own check, although it marks the other one as
+  shown; the second box sent the other check after the water taxi. The Ball Room took the Fiyun Stone and gave no medal.
+  1627 set chapter 6 as before. The slot's own pouch from the Ninja House arrived right after the pickup. 780 and
+  the last of 877's five Robattles were repeated on a server that did not know them, because a later save had already
+  reported both. The other three versions were not tried live.

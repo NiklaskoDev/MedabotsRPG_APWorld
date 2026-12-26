@@ -12,7 +12,7 @@ import hashlib
 import json
 import pkgutil
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from functools import cached_property, lru_cache
 from typing import Any, Protocol
@@ -182,7 +182,16 @@ class LocationDef:
     neutralize: Mapping[str, Any] | None = None
     """Vanilla reward instructions to blank out so the reward is not given on top of the Archipelago item:
     ``{"scripts": [1609], "opcodes": ["3A"]}``. Scripts are addressed by number, which is the same in all four ROM
-    versions even where their position in the ROM differs."""
+    versions even where their position in the ROM differs. An optional ``"by_version": {"metabee": [218]}`` names
+    scripts that only one game version has the reward in; they are blanked on that version only."""
+
+    def neutralized_scripts(self) -> list[tuple[int, str | None]]:
+        """Every script the patch blanks, as ``(script, game version)``; the version is ``None`` for both games."""
+        entry = self.neutralize or {}
+        found: list[tuple[int, str | None]] = [(int(n), None) for n in entry.get("scripts", ())]
+        for version, scripts in entry.get("by_version", {}).items():
+            found += [(int(n), version) for n in scripts]
+        return found
 
     @property
     def verified(self) -> bool:
@@ -567,15 +576,22 @@ MAX_EVENT_FLAG = 0xFFF
 """Event flags are 12-bit numbers (the game masks them with 0xFFF)."""
 
 
-def _neutralize_problems(loc: LocationDef, tables: GameTables) -> list[str]:
+def _neutralize_problems(loc: LocationDef, tables: GameTables, versions: Collection[str]) -> list[str]:
     entry = loc.neutralize or {}
     try:
         scripts = [_int(n, "script") for n in entry["scripts"]]
+        by_version = entry.get("by_version", {})
+        scripts += [_int(n, "script") for numbers in by_version.values() for n in numbers]
         opcodes = [int(op, 16) for op in entry["opcodes"]]
-    except (KeyError, TypeError, ValueError, DataError) as exc:
+        unknown = sorted(set(by_version) - set(versions))
+    except (KeyError, TypeError, ValueError, AttributeError, DataError) as exc:
         return [f"location {loc.name!r}: invalid 'neutralize' entry ({exc})"]
     if not scripts or not opcodes:
         return [f"location {loc.name!r}: 'neutralize' needs at least one script and one opcode"]
+    if unknown:
+        return [f"location {loc.name!r}: 'neutralize' by_version names unknown game versions {unknown}"]
+    if len(set(scripts)) != len(scripts):
+        return [f"location {loc.name!r}: 'neutralize' lists a script twice (also across 'scripts' and 'by_version')"]
     if any(not 0 <= n <= MAX_EVENT_FLAG for n in scripts):
         return [f"location {loc.name!r}: 'neutralize' script numbers must be between 0 and {MAX_EVENT_FLAG}"]
     if any(not 0 <= op < len(tables.opcode_lengths) or op == tables.variable_length_opcode for op in opcodes):
@@ -734,7 +750,7 @@ def validate(data: WorldData) -> list[str]:
             problems.append(f"location {loc.name!r} is verified but has no 'detect' entry")
         problems += detect_problems(loc.detect, data.memory_map, f"location {loc.name!r}")
         if loc.neutralize:
-            problems += _neutralize_problems(loc, tables)
+            problems += _neutralize_problems(loc, tables, {v.version for v in data.rom.versions})
 
     names_for_rules = {item.name for item in data.items} | {area.clear_event for area in data.areas}
     names_for_rules.add(data.goal_event)

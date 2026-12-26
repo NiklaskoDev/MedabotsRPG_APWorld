@@ -318,12 +318,13 @@ def location_report(rom: bytes, data: WorldData, scripts: Collection[int],
     return report
 
 
-def location_scripts(data: WorldData) -> dict[int, set[int]]:
-    """Every script that a location row blanks, with the reward opcodes the rows expect in it."""
+def location_scripts(data: WorldData, version: RomVersion) -> dict[int, set[int]]:
+    """Every script that a location row blanks in this game version, with the reward opcodes the rows expect in it."""
     wanted: dict[int, set[int]] = {}
     for location in data.locations:
-        for script in (location.neutralize or {}).get("scripts", ()):
-            wanted.setdefault(int(script), set()).update(int(op, 16) for op in location.neutralize["opcodes"])
+        for script, only_in in location.neutralized_scripts():
+            if only_in in (None, version.version):
+                wanted.setdefault(script, set()).update(int(op, 16) for op in location.neutralize["opcodes"])
     return wanted
 
 
@@ -405,7 +406,7 @@ def analyze(rom: bytes, data: WorldData | None = None, watch_opcodes: tuple[int,
     that a location row blanks, with its expected reward opcodes."""
     data = data or get_world_data()
     version = identify_rom(rom, data)
-    expected = location_scripts(data) if locations else {}
+    expected = location_scripts(data, version) if locations else {}
     return {
         "rom": {"label": version.label, "id": version.id, "size": hex_offset(len(rom))},
         "tables": locate_tables(rom, data),

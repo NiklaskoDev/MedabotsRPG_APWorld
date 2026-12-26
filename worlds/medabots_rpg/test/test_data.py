@@ -37,8 +37,9 @@ class TestShippedData(unittest.TestCase):
         self.assertTrue(prize.after_goal)
 
     def test_the_spots_after_the_ending_are_exactly_those_the_story_opens_late(self):
-        """20013 (the park exists in chapter 9 only) and the five spots of stage 2: the base entrance (a guard wants the
-        rally badge of chapter 9, the statue stays shut before) and the water maze (open water, no Periscope before)."""
+        """20013 (the park exists in chapter 9 only), the base entrance (a guard wants the rally badge of chapter 9, the
+        statue stays shut before), the water maze (open water, no Periscope before), the Docks Warehouse (the sailor
+        leaves in chapter 9), the Ball Room and the Ninja House (both objects exist in chapter 9 only)."""
         after = {loc.id for loc in self.data.locations if loc.after_goal}
         self.assertEqual(after, AFTER_ENDING_IDS)
         for loc in self.data.locations:
@@ -65,35 +66,45 @@ class TestShippedData(unittest.TestCase):
         self.assertEqual(self.data.location_by_name["Rubberobo Base - Entrance Pickup 1"].id, 20024)
         self.assertEqual(self.data.location_by_name["Castle - Deep Cellar Medal"].id, 20038)
         self.assertEqual(self.data.location_by_name["Kodine Kingdom - Water Maze Pickup 3"].id, 20044)
+        self.assertEqual(self.data.location_by_name["Riverview - Docks Warehouse Pickup 1"].id, 20015)
+        self.assertEqual(self.data.location_by_name["Fort Fiyun - Big Cave Maze Battle Reward (Gillgirl)"].id, 20056)
+        self.assertEqual(self.data.location_by_name["Mt. Odori - Kannie's Big Box"].id, 20059)
+        self.assertEqual(self.data.location_by_name["Mt. Odori - Kannie's Small Box"].id, 20062)
 
     def test_ids_of_dropped_candidates_stay_unused(self):
-        """20019 and 20022 hold parts that other scripts test, 20015-20018 lie behind a sailor who leaves in chapter 9,
-        20023 is a trade for a chapter 9 item and 20029 holds the Slipper part that doors test (plan 010)."""
+        """20019, 20022, 20029 and 20037 hold parts that other scripts test, 20023 is a trade for a chapter 9 item and
+        20045-20050 and 20052 are items that other scripts test or take, or that cannot be detected or made up
+        (plan 010)."""
         used = {loc.id for loc in self.data.locations}
-        reserved = {*range(20015, 20020), 20022, 20023, 20029}
+        reserved = {20019, 20022, 20023, 20029, 20037, *range(20045, 20051), 20052}
         self.assertEqual(used & reserved, set())
 
     def test_verified_locations_per_category(self):
         """Fails when a row silently moves category or a verified row is added without updating the count."""
         verified = Counter(loc.category for loc in self.data.locations if loc.verified)
-        self.assertEqual(dict(verified), {"medal": 3, "chest": 27, "boss": 1, "minigame": 2})
+        self.assertEqual(dict(verified), {"medal": 5, "chest": 34, "boss": 4, "minigame": 2,
+                                    "npc_gift": 3})
 
     def test_the_missable_locations_are_exactly_those_that_can_be_left_behind(self):
         """Chapter mask of the map object (analyze_rom.py --locations): 20002 chapter 2, 20004 chapters 3 and 9, 20006
         chapter 3, 20008-20012 chapter 5. 20020 is reached by a ferry of chapter 2 (later only with the Periscope of
         chapter 8). 20038 exists in chapter 8 only (a step trigger that can be passed by), 20039 and 20040 in chapter
-        5 only (the medal room chests). The rest exist until the ending or are forced by the story."""
+        5 only (the medal room chests). 20059 and 20062 (Kannie's boxes, chapters 2 to 8) and 20060 (Nae's gift,
+        chapters 4 and 8) cannot be counted on either, and 20061 lies on 20020's island. The rest exist until the
+        ending or are forced by the story."""
         missable = {loc.id for loc in self.data.locations if loc.missable}
         self.assertEqual(missable, MISSABLE_IDS)
-        self.assertEqual(len(missable), 12)
+        self.assertEqual(len(missable), 16)
 
     def test_the_late_game_spots_sit_in_the_areas_of_their_chapter(self):
-        """Their maps lie in the Fort Fiyun and Castle areas, but the objects exist from chapter 7 and 8 on."""
+        """Their maps lie in the Fort Fiyun and Castle areas, but the objects exist from chapter 7 and 8 on. The
+        battle in the castle's cellar and the one in the deep cellar are chapter 8 as well; Nae's gift starts in
+        chapter 4, in Medaropolis, while its map lies in Riverview."""
         regions = {loc.id: (loc.area, loc.region) for loc in self.data.locations if loc.region != loc.area}
         fort = ("Fort Fiyun", "Fort Fiyun Return")
         castle = ("Castle", "Castle Finale")
         self.assertEqual(regions, {20026: fort, 20027: fort, 20028: fort, **dict.fromkeys(range(20030, 20037), castle),
-                                   20038: castle})
+                                   20038: castle, 20057: castle, 20058: castle, 20060: ("Riverview", "Medaropolis")})
 
     def test_a_location_without_a_region_sits_in_the_area_of_its_map(self):
         locker = self.data.location_by_name["Medabot Island - Surprise Site Right Locker"]
@@ -105,6 +116,47 @@ class TestShippedData(unittest.TestCase):
             loc = next(loc for loc in self.data.locations if loc.id == location_id)
             self.assertEqual(loc.detect, {"type": "event_value", "flag": script, "value": 1})
             self.assertEqual(loc.neutralize, {"scripts": [script], "opcodes": ["38"]})
+
+    def test_the_pickups_that_set_no_done_flag_are_detected_by_the_events_value(self):
+        """1779, 1705, 1994 and 2101 only raise their event's value to 1 (measured, plan 010 stage 3)."""
+        for location_id, script in ((20051, 1779), (20053, 1705), (20054, 1994), (20061, 2101)):
+            loc = next(loc for loc in self.data.locations if loc.id == location_id)
+            self.assertEqual(loc.detect, {"type": "event_value", "flag": script, "value": 1}, loc.name)
+            self.assertEqual(loc.neutralize["scripts"], [script], loc.name)
+
+    def test_the_ball_room_medal_blanks_only_the_medal_and_leaves_the_fiyun_stone_alone(self):
+        """1705 tests the stone and takes it (opcodes 4B and 37). Only 3C is blanked: the stone stays vanilla, and the
+        exception to the rule against trades holds because script 1948 offers the stone in chapters 7 to 9 (D11)."""
+        medal = next(loc for loc in self.data.locations if loc.id == 20053)
+        self.assertEqual(medal.neutralize, {"scripts": [1705], "opcodes": ["3C"]})
+
+    def test_the_boss_rewards_are_detected_by_their_own_done_flag_and_blank_the_part(self):
+        for location_id, script in ((20056, 1627), (20057, 780), (20058, 877)):
+            loc = next(loc for loc in self.data.locations if loc.id == location_id)
+            self.assertEqual(loc.category, "boss", loc.name)
+            self.assertEqual(loc.detect, {"type": "event", "flag": script}, loc.name)
+            self.assertEqual(loc.neutralize, {"scripts": [script], "opcodes": ["38"]}, loc.name)
+
+    def test_kannies_boxes_need_the_done_bit_and_the_scene_value_of_event_399(self):
+        """Script 104 sets both done bits before the scene and 397 clears them and sets 399 to 3: the done bit alone
+        would report a false check early in chapter 2. The small box holds no part, so it blanks no 38."""
+        big, small = (next(loc for loc in self.data.locations if loc.id == i) for i in (20059, 20062))
+        for loc, box in ((big, 402), (small, 403)):
+            self.assertEqual(loc.detect, {"type": "all", "of": [{"type": "event", "flag": box},
+                                                                {"type": "event_value", "flag": 399, "value": 3}]})
+            self.assertEqual(loc.category, "npc_gift", loc.name)
+        self.assertEqual(big.neutralize, {"scripts": [402], "opcodes": ["3D", "38", "3A"]})
+        self.assertEqual(small.neutralize, {"scripts": [403], "opcodes": ["3D", "3A"]})
+
+    def test_nae_gift_is_detected_by_event_171_and_blanks_each_giver_in_the_version_that_has_one(self):
+        """Every giver sets event 171 to its own value (1 to 4) and nothing else writes it. 218 gives nothing in
+        Rokusho and 219 nothing in Metabee, so those two are blanked per game version."""
+        gift = next(loc for loc in self.data.locations if loc.id == 20060)
+        self.assertEqual(gift.detect, {"type": "event_value", "flag": 171, "value": 1})
+        self.assertEqual(gift.neutralize, {"scripts": [220, 221], "by_version": {"metabee": [218], "rokusho": [219]},
+                                           "opcodes": ["38"]})
+        self.assertEqual(sorted(gift.neutralized_scripts(), key=str),
+                         sorted([(220, None), (221, None), (218, "metabee"), (219, "rokusho")], key=str))
 
     def test_the_medal_room_chest_is_blanked_with_the_scene_that_takes_its_money_back(self):
         """Script 1549 gives $100 and arms the step scene 1552, which takes $100 back (opcode 3B). Blanking only the
@@ -425,6 +477,29 @@ class TestValidation(unittest.TestCase):
         def mutate(raw):
             raw["locations"]["locations"][0]["neutralize"] = {"scripts": [236], "opcodes": ["2F"]}
         self.assertRejected(mutate, "fixed-length script opcodes")
+
+    def test_neutralize_by_version_must_name_a_game_version(self):
+        def mutate(raw):
+            raw["locations"]["locations"][0]["neutralize"] = {"scripts": [236], "by_version": {"metabot": [237]},
+                                                              "opcodes": ["3C"]}
+        self.assertRejected(mutate, "unknown game versions ['metabot']")
+
+    def test_neutralize_by_version_may_stand_alone_but_not_repeat_a_script(self):
+        def alone(raw):
+            raw["locations"]["locations"][0]["neutralize"] = {"scripts": [], "by_version": {"rokusho": [237]},
+                                                              "opcodes": ["3C"]}
+
+        def repeated(raw):
+            raw["locations"]["locations"][0]["neutralize"] = {"scripts": [237], "by_version": {"rokusho": [237]},
+                                                              "opcodes": ["3C"]}
+        self.load(alone)
+        self.assertRejected(repeated, "lists a script twice")
+
+    def test_neutralize_by_version_scripts_follow_the_script_range(self):
+        def mutate(raw):
+            raw["locations"]["locations"][0]["neutralize"] = {"scripts": [236], "by_version": {"metabee": [5000]},
+                                                              "opcodes": ["3C"]}
+        self.assertRejected(mutate, "script numbers must be between")
 
     def test_neutralize_needs_the_new_format(self):
         def mutate(raw):

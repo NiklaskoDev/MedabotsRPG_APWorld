@@ -7,6 +7,33 @@ a first multiworld play-test, but it has few checks so far.
 
 ## [Unreleased]
 
+### Added
+
+- **BREAKING** (seeds and patches of an earlier version are refused, generate and patch again): 15 new checks, so the
+  world has 48 (46 with the default options): medal 5, chest 34, boss 4, mini-game 2, gift 3. Three boss rewards (the
+  Big Cave Maze fight with Gillgirl in Fort Fiyun, the castle cellar and the deep cellar, the last two in the new area
+  "Castle Finale"), Kannie's two boxes on Mt. Odori and Nae's Medabot gift in the Research Center (the first gift
+  checks), the Mt. Odori right side medal, and eight spots that exist only after the ending: the four Docks Warehouse
+  pickups, a fourth Kodine Kingdom water maze pickup, the Ball Room medal (the Fiyun Stone trade stays as it is) and the
+  two pickups of the Ninja House. 16 checks are missable (Kannie's boxes, Nae's gift and the right side medal are new)
+  and 14 exist only after the ending, so with the story goal they only hold filler. The Medabots and parts those gifts
+  gave are replaced by your items. Nae's second offer in chapter 8 gives nothing, because the gift is one check. All
+  scripts were run on the patched ROMs of all four versions, and every spot was collected with the client on Metabee
+  USA; the other three versions were not tried live.
+- A `neutralize` entry in `locations.json` may list `by_version` scripts, which the patch blanks on one game version
+  only (Nae's gift: one giver is empty in Metabee, another in Rokusho). `tools/analyze_rom.py` checks each ROM against
+  its own version's scripts.
+
+### Changed
+
+- **BREAKING** (data hash): the new checks change the world's data.
+
+### Fixed
+
+- The battle logic's part gates no longer count spots after the ending as places for their parts. With a medal or
+  medapart goal those spots are open, but they need the story's ending, which needs every gate, so the gates could ask
+  for parts that were not found in time and a seed could fail to fill.
+
 ## [0.4.0] - 2026-12-26
 
 ### Added
