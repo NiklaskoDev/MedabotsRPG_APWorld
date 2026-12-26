@@ -37,7 +37,9 @@ Calibration (see [CALIBRATION_NOTES.md](CALIBRATION_NOTES.md)) found the shapes 
 per byte, numbered like the event scripts and map objects; part counts of two bytes per part; and a medal case of
 64-byte records rather than bits. The client builds a new medal's record exactly like the game's own routine, from the
 medal table in the player's ROM, so no game data ships with the world. Script rewrites name the event script and the
-reward opcodes, because script positions differ between versions while their numbers do not.
+reward opcodes, because script positions differ between versions while their numbers do not. The patch also repairs
+bugs of the English releases that would block a location (the Ninja Park warehouse), by replacing short byte patterns
+that must occur exactly once in the ROM.
 
 ## 3. The randomizer
 
@@ -110,7 +112,7 @@ entries are unknown in a verified memory map is dropped from the pool at generat
 | G8 | Delivery is safe and idempotent. | Parts and medals are *state based* (ensured to be owned, so repeating or loading an older save is harmless). Money and traps use a counter kept on the server. Nothing is delivered unless the game is in a verified safe state and not in a battle; every write is guarded by the bytes that were read; four deliveries per tick at most. |
 | G9 | Traps cannot soft-lock. | Safe state only, expiry, no stacking, deferral rather than dropping. |
 | G10 | The ROM matches the seed and the world version. | The ROM carries digests of the seed and of the data; the client compares them with the server's `seed_name` and the slot data and stops with an explanation on a mismatch. |
-| G11 | Only recognised ROMs are patched, and only blank memory is written. | Header check of the four versions; the identity block region must be blank (`0x00`, the ROMs' padding). Script rewrites only replace instructions with the expected reward opcodes, inside scripts that parse, with the one-byte no-op. |
+| G11 | Only recognised ROMs are patched, and only blank memory is written. | Header check of the four versions; the identity block region must be blank (`0x00`, the ROMs' padding). Script rewrites only replace instructions with the expected reward opcodes, inside scripts that parse, with the one-byte no-op. Bug fixes replace a byte pattern only where it occurs exactly once. |
 | G12 | Item and location IDs never change. | Explicit IDs, a test that pins a sample, and the rule in DEVELOPMENT.md. |
 
 ## 5. YAML options (v0.1.0)
@@ -157,7 +159,7 @@ client applies the writes with a guard; if the game changed in between, nothing 
 again. This makes delivery safe and makes all of it testable without an emulator.
 
 **The patch contains no game data.** It describes which script bytes may be rewritten (with the expected originals)
-and carries the identity block. `verify_rom` checks the ROM version, the data version and the blank target memory
+and carries the identity block, apart from the few bytes each bug fix searches for and writes. `verify_rom` checks the ROM version, the data version and the blank target memory
 before anything is written.
 
 ## 7. Connections: `ws://` and `wss://`

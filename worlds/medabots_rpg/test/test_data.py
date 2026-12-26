@@ -145,6 +145,32 @@ class TestValidation(unittest.TestCase):
     def test_unmodified_data_loads(self):
         self.load(lambda raw: None)
 
+    def test_bug_fix_lengths_must_match(self):
+        def shorter_replacement(raw):
+            raw["rom_versions"]["bug_fixes"]["ninja_park_warehouse"]["replace"] = "0306AC47"
+
+        def empty_pattern(raw):
+            raw["rom_versions"]["bug_fixes"]["ninja_park_warehouse"].update({"find": "", "replace": ""})
+
+        message = "bug fix 'ninja_park_warehouse': 'find' and 'replace' must be non-empty and of the same length"
+        self.assertRejected(shorter_replacement, message)
+        self.assertRejected(empty_pattern, message)
+
+    def test_bug_fix_must_change_something(self):
+        def mutate(raw):
+            fix = raw["rom_versions"]["bug_fixes"]["ninja_park_warehouse"]
+            fix["replace"] = fix["find"]
+        self.assertRejected(mutate, "'replace' changes nothing")
+
+    def test_bug_fix_needs_hex(self):
+        def mutate(raw):
+            raw["rom_versions"]["bug_fixes"]["ninja_park_warehouse"]["find"] = "zz"
+        self.assertRejected(mutate, "bug_fixes.ninja_park_warehouse.find: expected a hex string")
+
+    def test_data_without_bug_fixes_loads(self):
+        data = self.load(lambda raw: raw["rom_versions"].pop("bug_fixes"))
+        self.assertEqual(data.rom.bug_fixes, {})
+
     def test_duplicate_location_id(self):
         def mutate(raw):
             raw["locations"]["locations"][1]["id"] = raw["locations"]["locations"][0]["id"]

@@ -1,14 +1,16 @@
 """ROM identification, the seed identity block and the patch container.
 
 A patch file (``.apmedabots``) never contains any game data. It holds a small description of what to change, which is
-applied to the player's own ROM in three steps:
+applied to the player's own ROM in four steps:
 
 1. ``verify_rom``: the ROM must be a supported version, the patch must match this world's data, and the memory the
    patch writes to must still be blank.
 2. ``apply_script_rewrites``: blank out the vanilla reward instructions of the selected locations' scripts with the
    game's one-byte no-op, but only where the script parses and holds such an instruction (so story scripts can never
    be damaged by a wrong ROM).
-3. ``apply_tokens``: write the seed identity block.
+3. ``apply_bug_fixes``: repair bugs of the English releases by replacing byte patterns that must occur exactly once
+   (for example the Ninja Park warehouse).
+4. ``apply_tokens``: write the seed identity block.
 """
 from __future__ import annotations
 
@@ -22,14 +24,14 @@ import settings
 from worlds.Files import APPatchExtension, APProcedurePatch, APTokenMixin, APTokenTypes
 
 from .constants import GAME_NAME
-from .data_loader import LocationDef, WorldData, get_world_data
+from .data_loader import LocationDef, RomInfo, WorldData, get_world_data
 from .rom_info import RomError, identify_rom
 from .rom_scripts import ScriptError, iter_script, locate_script_bank
 from .version import world_version
 
 META_FILE = "meta.json"
 TOKEN_FILE = "token_data.bin"
-PATCH_FORMAT = 2
+PATCH_FORMAT = 3
 BLANK_BYTE = 0x00
 """All four ROMs pad their unused space (where the identity block goes) with 0x00."""
 NO_OP = 0x00
@@ -101,6 +103,12 @@ def collect_rewrites(locations: list[LocationDef]) -> list[dict[str, Any]]:
     return [rewrites[number] for number in sorted(rewrites)]
 
 
+def collect_bug_fixes(info: RomInfo) -> list[dict[str, str]]:
+    """Every bug fix of the data; each patch repairs all of them."""
+    return [{"name": name, "find": fix.pattern.hex().upper(), "replace": fix.replacement.hex().upper()}
+            for name, fix in info.bug_fixes.items()]
+
+
 def write_patch(
     patch: MedabotsRPGProcedurePatch,
     *,
@@ -124,6 +132,7 @@ def write_patch(
         "data_hash": data.content_hash,
         "allow_unverified": allow_unverified,
         "rewrites": collect_rewrites(locations),
+        "bug_fixes": collect_bug_fixes(data.rom),
     }
     patch.write_token(APTokenTypes.WRITE, block_offset, identity.pack(block_size))
     patch.write_file(META_FILE, json.dumps(meta).encode("utf-8"))
@@ -191,6 +200,27 @@ class MedabotsRPGPatchExtension(APPatchExtension):
                 patched[offset:offset + instruction.length] = bytes([NO_OP]) * instruction.length
         return bytes(patched)
 
+    @staticmethod
+    def apply_bug_fixes(caller: APProcedurePatch, rom: bytes, meta_file: str) -> bytes:
+        meta = _load_meta(caller, meta_file)
+        patched = bytearray(rom)
+        for entry in meta["bug_fixes"]:
+            pattern, replacement = bytes.fromhex(entry["find"]), bytes.fromhex(entry["replace"])
+            first = patched.find(pattern)
+            if first < 0:
+                raise RomError(
+                    f"The bytes that bug fix {entry['name']!r} repairs were not found. This ROM differs from the one "
+                    "the world was built for, so the patch was stopped before it could damage the game. "
+                    "Use a clean, unmodified ROM."
+                )
+            if patched.find(pattern, first + 1) >= 0:
+                raise RomError(
+                    f"The bytes that bug fix {entry['name']!r} repairs occur more than once. This ROM differs from "
+                    "the one the world was built for, so the patch was stopped before it could damage the game."
+                )
+            patched[first:first + len(pattern)] = replacement
+        return bytes(patched)
+
 
 class MedabotsRPGProcedurePatch(APProcedurePatch, APTokenMixin):
     game = GAME_NAME
@@ -201,6 +231,7 @@ class MedabotsRPGProcedurePatch(APProcedurePatch, APTokenMixin):
     procedure = [
         ("verify_rom", [META_FILE]),
         ("apply_script_rewrites", [META_FILE]),
+        ("apply_bug_fixes", [META_FILE]),
         ("apply_tokens", [TOKEN_FILE]),
     ]
 

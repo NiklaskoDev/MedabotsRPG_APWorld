@@ -45,9 +45,9 @@
     {"id": 20012, "name": "Fort Fiyun - Four Chest Room Chest 4", "map": "Fort Fiyun - 4 Chest Room", "category": "chest", "status": "verified",
      "_note": "Bottom right chest: money.",
      "script": 1611, "detect": {"type": "event", "flag": 1611}, "neutralize": {"scripts": [1611], "opcodes": ["3A"]}},
-    {"id": 20013, "name": "Ninja Park - Hide & Seek House Tour Prize", "map": "Ninja Park - Main Area", "category": "minigame", "status": "verified",
+    {"id": 20013, "name": "Ninja Park - Warehouse Rubberobo Chase Reward", "map": "Ninja Park - Main Area", "category": "minigame", "status": "verified",
      "requires": "Story Complete",
-     "_note": "Handed out outside the house (script 1971): $5 to $200 by result, plus Repair Spring (Spitfire) for the best one. Starting the tour (script 2018) clears event 1971 and then sets 2018; the ending's script 157 marks 1971 done but not 2018, so only both done mean a finished tour. Every object of the park's main map exists in chapter 9 only, after the ending, hence the requirement.",
+     "_note": "Handed out outside the house (script 1971): $5 to $200 by result, plus Repair Spring (Spitfire) for the best one. Starting the job (script 2018) clears event 1971 and then sets 2018; the ending's script 157 marks 1971 done but not 2018, so only both done mean a finished job. Every object of the park's main map exists in chapter 9 only, after the ending, hence the requirement. Only reachable with the warehouse bug fix ('ninja_park_warehouse' in rom_versions.json): in the English releases nothing starts script 1964, so the Rubberobo never leaves the warehouse door.",
      "script": 1971, "detect": {"type": "all", "of": [{"type": "event", "flag": 2018}, {"type": "event", "flag": 1971}]}, "neutralize": {"scripts": [1971], "opcodes": ["3A", "38"]}},
 
     {"id": 20101, "name": "Medabot Island - Shop Purchase", "map": "Medabot Island - Shop", "category": "shop", "status": "absent", "_note": "Buying sets no flag, so a purchase cannot be detected as a check."},

@@ -76,7 +76,7 @@ and on a ROM patched by the world (flag set, no vanilla reward, script ends norm
 | 20007 | Rosewood medal room | 1317 | | | absent: a display, text only |
 | 20008 | Rubberobo medal room | 1548 | event 1548 | money (2000) | verified; renamed "Medal Room Chest", the room holds money, not a medal |
 | 20009-20012 | Fort Fiyun four chests | 1608-1611 | events 1608-1611 | a Medabot, 5000, 500, 500 money | verified |
-| 20013 | Ninja hide & seek prize | 1971 (Main Area; tour started by 2018) | events 2018 and 1971 (a finished tour) | $5 to $200, Repair Spring for the best result | verified; the ending's script 157 also marks 1971 done, hence 2018 as well (D3) |
+| 20013 | Ninja warehouse chase reward | 1971 (Main Area; job started by 2018) | events 2018 and 1971 (a finished job) | $5 to $200, Repair Spring for the best result | verified; the ending's script 157 also marks 1971 done, hence 2018 as well (D3); needs the warehouse bug fix (D4) |
 | 20101-20109 | Shop purchases | | | | absent: buying sets no flag |
 
 Money note: script money is ten times the script operand, in cents (chests give 500 to 5000, $5 to $50). The money
@@ -141,6 +141,12 @@ The goal and the money pouches, listed here before, were done in the third pass.
 * **Second version.** Rokusho (Europe), from a fresh new game: event flags (1609, 148), money, the item bag, part
   counts, a medal record, the menu, a Robattle (mode and sub-scenes), the title screen and a forced encounter all
   behave exactly as in Metabee (USA).
+* **Ninja Park warehouse (D4).** The Rubberobo at (3,6) in map 173 has the 8-byte object record `03 06 AB 47 10 10 00 02`:
+  x, y, u16 `0x4000 | script` (1963), u16 graphics, u16 chapter mask `0x0200` (chapter 9). It occurs once in each ROM:
+  Metabee EU `0x482C34`, Metabee US `0x483180`, Rokusho EU `0x482C54`, Rokusho US `0x4831A0`. Script 1963 only ends
+  (`06`). Script 1964 is byte-identical in all four ROMs and addresses the Rubberobo as object 1963; no object record
+  names it. The US pointer table of the object lists is at `0x4839E0 + (m-152)*4`. Savestates keep the old object list
+  until the map is loaded again. The patch's `bug_fixes` change the record to `03 06 AC 47 …` (script 1964).
 
 ## Third pass (same day): the ending and the money pouches
 

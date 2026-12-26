@@ -39,6 +39,10 @@ filler, but with a collection goal it can be an item somebody needs.
 `03 06 AC 47` in a copy of the patched ROM, he stays until examined with A; then the missing scene plays and the
 warehouse opens. Checked on Metabee (USA) up to the open door. The alternative is to mark 20013 `absent`. Not decided.
 
+*Fixed by plan 004:* the patch now repairs this record in every patch (patch format 3, `bug_fixes` in
+`rom_versions.json`), and 20013 is renamed "Ninja Park - Warehouse Rubberobo Chase Reward". The BizHawk check (plan 004,
+Verification) is still pending.
+
 *Name.* The game calls the contest inside the Ninja House the "Hide & Seek House Tour". Location 20013 is a different
 job: chasing the Rubberobos out of the souvenir shop owner's warehouse.
 

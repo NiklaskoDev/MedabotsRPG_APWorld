@@ -12,7 +12,7 @@ import copy
 import json
 from typing import Any
 
-from ..data_loader import DATA_FILES, DictDataSource, PackageDataSource, WorldData, load_world_data
+from ..data_loader import DATA_FILES, DictDataSource, PackageDataSource, WorldData, get_world_data, load_world_data
 
 SYSTEM_BUS = "System Bus"
 RAM_BASE = 0x02000000
@@ -22,6 +22,9 @@ TEST_SCRIPT = 1
 """The event script number that ``build_rom``'s ``scripts`` become."""
 ROM_SIZE = 0x800000
 SCRIPT_REGION_LENGTH = 0x18000
+BUG_FIX_AREA = 0x1000
+"""Where ``build_rom`` puts the original bytes of every shipped bug fix, 16 bytes apart. It is below the script bank, so
+it also fits the small ROMs ``test_scripts`` builds."""
 
 # Synthetic memory layout
 FLAGS = RAM_BASE + 0x000
@@ -196,16 +199,22 @@ class FakeMemory:
         self.ram[address - RAM_BASE] = value
 
 
-def build_rom(header_id: str = "MEDABOTSMTBVA8BEE9", scripts: bytes = b"", size: int = ROM_SIZE) -> bytes:
+def build_rom(header_id: str = "MEDABOTSMTBVA8BEE9", scripts: bytes = b"", size: int = ROM_SIZE,
+              bug_fixes: bool = True) -> bytes:
     """A blank (0x00, like the real ROMs' free space) ROM image with a valid header and an event-script bank.
 
     The script region starts with the documented signature, which is itself a 28-byte multi-way-jump instruction
     (script 0), followed by ``scripts`` (script ``TEST_SCRIPT``), an end instruction (script 2) and then one-byte
     no-ops up to the documented region length, so the whole region parses. The bank header and index tables sit
-    0x8000 before the region, as in the real ROMs.
+    0x8000 before the region, as in the real ROMs. It also holds the original bytes of every shipped bug fix (at
+    ``BUG_FIX_AREA``), as the real ROMs do, unless ``bug_fixes`` is false.
     """
     rom = bytearray(size)  # 0x00 is also the one-byte no-op of the script language
     rom[0xA0:0xA0 + len(header_id)] = header_id.encode("ascii")
+    if bug_fixes:
+        for index, fix in enumerate(get_world_data().rom.bug_fixes.values()):
+            start = BUG_FIX_AREA + 16 * index
+            rom[start:start + len(fix.pattern)] = fix.pattern
     signature = bytes.fromhex("2F1B031134008601010A")
     first_instruction = signature + bytes(28 - len(signature))
     content = (first_instruction + scripts + b"\x06")[:size - SCRIPT_START]
