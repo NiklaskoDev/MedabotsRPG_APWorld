@@ -216,6 +216,14 @@ old are missable), stage 3 adds up to 17, stage 4 adds 9.
   playthrough). The chapter mask alone was wrong for most of the first candidates (the warehouse sailor, the ferry, the
   Periscope), and a static test cannot see a blocked way.
 - **1549 (20039)** needs a closer look before its stage: the step scene 1552 takes the $100 back.
+- **V2 and V3 done for stage 1** (build a744a95, one generated four-player seed with one slot per game version,
+  Archipelago 0.6.8, BizHawk 2.9.1). V2: all 13 new scripts, started twice each on the patched ROM of all four versions
+  (52 cases): the first start sets the own flag (value 8; 349 and 2032 end at 9) and gives nothing from the game, the
+  second changes nothing; the unpatched baseline gave the listed rewards on Metabee USA (all 13) and the medal of 267
+  on the other three. V3, live with the client on Metabee USA only: 20014, 20021 and 20030-20035 were collected by hand
+  and sent exactly once with no vanilla reward; 20020, 20026, 20027, 20028 and 20036 were sent when the client
+  connected or a later save was loaded (not opened by hand with the client connected). The other three versions were
+  not tried live. M3 and M7 are still open.
 - **Counts.** Stage 1 is the missable fix (eight existing rows) plus **13 new locations**: 20014, 20020 (missable),
   20021 and the ten late-game rows (20026-20028 region Fort Fiyun Return, 20030-20036 region Castle Finale). That
   gives **24 checks in total** (22 in the default categories). Stage 2 is the rest: 20024, 20025, 20038-20044 and what

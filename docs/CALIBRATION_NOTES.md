@@ -303,17 +303,23 @@ in a natural playthrough). The chapter mask alone was wrong for most of the firs
 | 866 | 20035 | money $30 | same (16,8) | 8-9 | Castle Finale | pass | pass | pass | pass |
 | 875 | 20036 | money $59.60 | same (7,18) | 8-9 | Castle Finale | pass | pass | pass | pass |
 
-* **V2, start-by-number in BizHawk.** **Pending.** On the original Metabee USA ROM the first eight candidate scripts set
-  their own flag once and gave exactly the reward in their row; 304 and 349 also clear the event of the opened box's own
-  lid object (2100 and 356), which is expected, and the flag of 349 ends at value 9 (done bit plus value 1), so plain
-  `event` detection fits. The patched ROMs and the other versions are not done, and the ten late-game rows were not
-  started by number.
-* **V3, walking and natural play on Metabee USA.** 20014 and 20021 were walked to and taken in chapter 4 (349 through
-  the back entrance of the cave, map 34 (2,16), map 38, map 36: the water taxi is closed after chapter 2). 20020 and
-  the ten late-game rows were taken in the natural story playthrough, which is what made them certain (their flags
-  were done by playing). M3 (walking back to Riverview, Mt. Odori, Medabot Island and the Rubberobo base in chapter 8)
-  and M7 (where money comes from before the $6 Melt head in chapter 5; the two money rows before it blank $11) are
-  still open.
+* **V2, script runs in BizHawk (all four versions).** Tested build: commit a744a95, one generated four-player seed
+  (one slot per game version, missable checks on), Archipelago 0.6.8, BizHawk 2.9.1. All 13 new scripts were started
+  twice each on the patched ROM of every version (52 cases). First start: the script's own event flag is set (value 8;
+  349 and 2032 end at 9), and no vanilla part, medal, money or Tinpet is given. The only other changes are the lid and
+  box events: 304 clears 2100 and 349 clears 356 (seen on Metabee USA, where those were set beforehand), and 879, 865,
+  881, 878, 880 and 866 set 2240 to 2245 in that order. Second start: nothing at all, on every version. Baseline on
+  the unpatched ROMs: on Metabee USA all 13 gave the reward of their row (267 Tortoise medal, 304 $1, 349 $10, 1804
+  and 878 one Tinpet, 2032 Spydertrap, 2034 Hat Trick, 879 Left Armor, 865, 881, 880 and 866 $30, 875 $59.60); on the
+  other three versions only 267 was run unpatched (Tortoise on Metabee Europe, Snake on both Rokusho versions).
+* **V3, live with the BizHawk client and a local server (Metabee USA only, same build).** Collected by hand on foot:
+  20014, 20021 and the six chests of the castle cellar's treasure room (20030-20035); each was sent exactly once and
+  gave nothing from the vanilla game. 20014 and 20021 had been walked to in chapter 4 before (349 through the back
+  entrance of the cave, map 34 (2,16), map 38, map 36: the water taxi is closed after chapter 2). Sent when the client
+  connected or a later save was loaded, from saves of the story playthrough: 20020, 20026, 20027, 20028 and 20036;
+  these were not opened by hand with the client connected. The three other versions were not tried live (V2 only). M3
+  (walking back to Riverview, Mt. Odori, Medabot Island and the Rubberobo base in chapter 8) and M7 (where money comes
+  from before the $6 Melt head in chapter 5; the two money rows before it blank $11) are still open.
 * **Not taken on purpose.** 303 and 358 (parts that other scripts test), 534 (a trade), the Docks Warehouse pickups
   (blocked until chapter 9), 1509 (the Periscope) and the Rubberobo pickup 1503 (chapter 7 onward, stage 2). Script 1549
   (Rubberobo medal room chest 2, $100) needs a closer look first: the step scene 1552 takes the $100 back.
