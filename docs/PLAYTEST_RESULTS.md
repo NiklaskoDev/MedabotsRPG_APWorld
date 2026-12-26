@@ -1,5 +1,94 @@
 # Play-test results (Step 5)
 
+## Ninth run: the first real multiworld, and the other versions (`v0.2.0`)
+
+Plan 009. Release asset `medabots_rpg.apworld` of `v0.2.0`, frozen Archipelago 0.6.8, BizHawk 2.9.1. **Result:
+all cases of plan 009 pass, and no new defect showed up in play.** Preparing plan 010 with the same data did show one in
+the rules, D5 below.
+
+* **Seed M**, three games on one local server: *Bee* (Metabee USA, `goal_medal_count: 2`, harsh traps), *Roku* (Rokusho
+  Europe, `goal_medal_count: 3`) and *Hat* (A Hat in Time, played by the programmer in the real game).
+* **Seed V**, a fresh server: *MetaEU*, *RokuUS*, *RokuEU*, with `include_version_exclusives`.
+
+Fights used Auto with the armor cheat unless a row says otherwise. Bee started from older savestates, Roku played from New
+Game to LC-2 naturally (random encounters off after LC-1, on for TR-3 and DG-7).
+
+### Seed M: the multiworld
+
+| Test | Result | Observed |
+|---|---|---|
+| MW-1 | **Pass** | Three slots online for the whole run. Pouches, traps and checks only ever showed up in their own game. |
+| MW-2 | **Pass** | Bee's arcade win sent the Brewing Hat, her trade the Ice Hat; Roku's LC-3 and LC-2 sent a Health Pon and a cosmetic. One server line each, and Hat used both hats. |
+| MW-3 | **Pass** | Hat's Umbrella and Blue Vault Brewing Crate held a Spreader for Roku and one for Bee. Both were in a Robattle at that moment: delivered after it, count 1. |
+| MW-4 | **Pass** | Bee's trade partner refused without a Spreader and nothing was sent. The vault it came from needs the Brewing Hat, which is Bee's arcade prize. After the trade the Ice Hat opened Hat's cage with Bee's goal medal. |
+| MW-5 | **Pass** | Roku's `!collect`: 5 parts and 3 medals 0 → 1, wallet £11.20 → £158.40 (large pouch, then a drain). Hat's `!release`: 5 parts and a medal for Bee, once each. Automatic release and collect followed both goals. |
+| MW-6 | **Pass** | `!hint` from Bee, Roku and Hat each named the right item, location and world. |
+| MW-7 | **Pass** | Bee's first medal did not complete the goal, the second did. One *Goal Complete* each for Bee and Roku, also after restarting both clients on savestates from before the goals. |
+| LC-1, LC-3, LC-2 (Rokusho Europe) | **Pass** | Natural play. One check each; no Bat, Switching, Burly, Spider medal or salvaged part received in the game. |
+| LC-4 | **Pass** | Losses send nothing. A real win by button presses sent the prize once; winning again after a reload sent nothing. |
+| LC-5 | **Pass** | One check, no Head Shutter, the received Spreader was back about 3 s after the trade. |
+| LC-11 | **Pass** | Second half: Roku's LC-1 held Bee's Left Arm: Fan. Only Bee received it, once. |
+| DG-4, DG-6, DG-7, DG-11 | **Pass** | A pouch waits in the Medaparts screen, through the Koji and Squidguts scene, a random Robattle and the arcade game, then arrives once. |
+| TR-1 | **Pass** | Normal: $21.20 → $15.90. |
+| TR-2 | **Pass** | Harsh: $10.20 → $5.10; with the menu open it waits, then $5.10 → $2.55 once. |
+| TR-3, TR-4 | **Pass** | Normal: one Robattle, then the usual rate. Harsh: two in a row, then the usual rate. |
+| TR-6 | **Pass** | Ambush one step before a scripted scene with a fight: the scene plays as usual, the ambush comes on the next step after it. |
+| TR-8 | **Pass** | A drain waits in a shop, an NPC's text, a chest's text and a cutscene; an Ambush received in a cutscene waits too. |
+| TR-9 | **Pass** | Harsh Ambush armed, then every B menu and Medawatch screen opened: both Robattles still came, then the usual rate. This confirms the `battle_scene` fix. |
+| IT-1, IT-3, IT-5 (Rokusho Europe) | **Pass** | One part per slot and the Cat medal under their own names, fitted and used in a Robattle; a female head is owned but not offered. Pouches add 10, 50 and 200. Kept through an in-game save and an emulator restart. |
+| SV-2 | **Pass** (again) | After an older save the parts and medals are back in seconds; money received since is not, as designed. |
+
+### Seed V: the other versions
+
+| Test | Result | Observed |
+|---|---|---|
+| GP-5 | **Pass** on Metabee Europe, Rokusho USA, Rokusho Europe | New Game without a client for 12 to 33 minutes of game time: no crash, text intact. Music counts as unchanged because the patch touches no audio data. First in-game save, restart and Continue keep flags and parts. |
+| SV-8 | **Pass** on the same three, with a save | Client joined at the title menu, New Game, the erase prompt left open, then 13 to 17 minutes of game time: no check, no goal. |
+| CV-2 | **Pass** on Metabee Europe and Rokusho USA | IT-1, IT-3, IT-5 as on Metabee USA. LC-2 by shortcut (its script 384 was started by hand early in the story): one check, no part in the game, the item arrived once in the other slot. |
+| IT-7 | **Pass** | Multi-Leg (Spidar) on Metabee and Power Driver (Sharkkan) on Rokusho: owned, fitted, fought with. |
+| Wrong multiworld | **Pass** | *Invalid Slot; please verify that you have connected to the correct world*, nothing sent. |
+| CN-3 | **Pass** | A copy of the seed on the programmer's server behind a real certificate, joined with `wss://` (TLS 1.3): a pouch from that server's console arrived once, also after reconnecting, and one check was sent once. |
+
+### Metabee: long play and shops
+
+| Test | Result | Observed |
+|---|---|---|
+| NG-1 | **Pass** | 62 minutes from Medaropolis back to Riverview and Mt. Odori: walking at random with encounters on, 187 Robattles (47 → 234 on the SAVE screen), 13 maps, one item a minute. 41 parts, medals, pouches and drains were right in the game's memory; two more medals were already owned. No crash, no stuck script. In-game save, emulator restart, Continue: position, wallet, parts, medals and story flags unchanged; nothing arrived twice after reconnecting. |
+| TR-5 | **Pass** (again) | Ambush received on the Medashop's first floor (no encounters): counter 0 for 40 s, 32 on the street, a Robattle on the next step, a second one (harsh), then the usual count from 1. |
+| LC-10 | **Pass** (complete) | One part bought in each shop that sells: Medashop floor 1 ($10), Medamall floor 1 ($13), Kodine Kingdom ($11), Ninja Park souvenir shop ($30, open only after the warehouse job). One part more each time, no story flag, nothing sent. Not shops: Medashop floor 2 (Medalink desk) and floor 3 (empty hall), Medamall floor 2 (café and gift counter that only greet), the area 3 "Shop" (link counter). |
+| DG-11 (warehouse job), LC-9 | **Pass** | A pouch sent in the first Rubberobo's fight waits, then $197.80 → $207.80 once. One check on leaving the warehouse, no prize money. |
+
+### Findings
+
+| ID | Finding | Status |
+|---|---|---|
+| **D5** (P1, logic) | Eight of the eleven checks sit on objects that exist only in one or two chapters (20002, 20004, 20006, 20008 to 20012), but none is marked `missable`. README and DESIGN (G5) promise that such spots only hold filler. A player who leaves the chapter without the check can lose a progression item for good. Read from the chapter masks of the map objects, not met in play. | Open; stage 1 of plan 010. |
+
+Weak spot of the long play's script: it ticked off Ambush, Rusty Armor and Medal Nap after any Robattle, so those 15 sends
+prove nothing (it even reported two as missing, received on maps without encounters). TR-5 was therefore repeated on its
+own; Rusty Armor and Medal Nap have no effect in this version and were not tested.
+
+### Observations
+
+* All 190 map object lists are the same in the four versions, so routes and scripts carry over.
+* Rokusho USA shows the "previously saved data will be erased" prompt on New Game even with empty save memory. The clean ROM
+  does the same.
+* The Kodine Kingdom's shop sells Plate Beam for $25, so the eighth run's cell door needs no random drop.
+* The Bat medal's script (236) only describes the medal until Nae allows taking one; started too early it sends nothing.
+
+### Still open
+
+* D5, and with it the exit criterion that every P1 finding is fixed or accepted.
+* What plan 009 lists as not tested, first of all two people playing from separate machines, and the feel of the game for
+  a person: both Medabots slots were played by an agent.
+
+### How the setup was changed and restored
+
+* The release's apworld was put into Archipelago's `custom_worlds` for the run and removed again. The 135 files listed
+  before the run are unchanged, and so are `host.yaml` and `_persistent_storage.yaml`.
+* The run used two copies of the BizHawk folder; the programmer's own folder, its settings and saves are unchanged.
+* The programmer hosted a copy of seed V on their own server for CN-3; it is no longer needed.
+
 ## Eighth run: natural play from the Kodine Kingdom to the ending and the Ninja Park
 
 Resumed from `kodine` with the seed and build of plan 003's check (frozen Archipelago 0.6.8, BizHawk 2.9.1, Metabee USA)

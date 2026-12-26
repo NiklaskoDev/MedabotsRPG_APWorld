@@ -5,8 +5,10 @@ This is the plan for it. Calibration ([CALIBRATION_NOTES.md](CALIBRATION_NOTES.m
 verified location works *when triggered from a savestate by a Lua script*. This plan shows that the whole thing works
 for a person playing the game, from the first minute to the ending, over a real server.
 
-Status: **three runs so far**, recorded in [PLAYTEST_RESULTS.md](PLAYTEST_RESULTS.md); the story has been played to
-chapter 2. Record further runs there, not in this plan, and never commit savestates, saves or ROMs.
+Status: **nine runs so far**, recorded in [PLAYTEST_RESULTS.md](PLAYTEST_RESULTS.md). The story has been played to the
+credits (eighth run), and the ninth was the first real multiworld: three games on one server, all four ROM versions. One
+finding is open (missable checks, below). Record further runs there, not in this plan, and never commit savestates, saves
+or ROMs.
 
 ## What the play-test has to settle
 
@@ -45,7 +47,8 @@ starting-Medabot choice.
 | **P1.** An Ambush received away from random encounters was lost: the next map load resets the counter (TR-5). | **Fixed and confirmed** in the third run: received in town the counter stayed 0 and `0x03006409` read 0; in the schoolyard it read 1, the Ambush armed and fired once. |
 | Game page: "loading an older save gives you everything again" (money received since is lost) and "a trap waits" (an Ambush did not). | Game page corrected; the Ambush now does wait. |
 | **Low.** A plain "inspect" text box ("It's a closed tool box.") leaves the script engine at 0 in the field, so the client delivers while it is open (DG-2, third run). | **Accepted for now:** no harm was seen, and such a box neither reads nor writes money, parts or medals. To close it, find a byte that marks an open text box (snapshots with a box open and closed, `ramdiff.py`) and add it as a third condition of `safe_to_deliver`. |
-| **Risk.** The B menu's Medabots and Medaparts screens show sub-scenes 3 and 5, which `in_battle` shares with a Robattle, so closing them read as the end of a battle and could use up a harsh Ambush's second fight (third run, from the values). | Fixed in code with tests: a trap counts a battle only after a sub-scene only a Robattle uses (6 to 9, new optional entry `battle_scene`). Retest **TR-9**. |
+| **Risk.** The B menu's Medabots and Medaparts screens show sub-scenes 3 and 5, which `in_battle` shares with a Robattle, so closing them read as the end of a battle and could use up a harsh Ambush's second fight (third run, from the values). | Fixed in code with tests: a trap counts a battle only after a sub-scene only a Robattle uses (6 to 9, new optional entry `battle_scene`). **Confirmed** in the ninth run (TR-9). |
+| **P1.** Eight of the eleven checks exist only in one or two chapters, but none is marked `missable`, so they can hold progression (D5, ninth run). | Open; stage 1 of plan 010. |
 
 Seeds and patches made before a data change are refused by the fixed client (the data hash changed); generate and patch
 again after every update of the world.
