@@ -319,10 +319,18 @@ class TestLocationReport(unittest.TestCase):
         self.assertEqual(analyze_rom.location_report(b"", DATA, []), [])
 
     def test_every_script_a_row_blanks_is_expected_with_its_opcodes(self):
-        wanted = analyze_rom.location_scripts(DATA)
+        wanted = analyze_rom.location_scripts(DATA, VERSION)
         self.assertEqual(wanted[1971], {0x3A, 0x38})
         self.assertEqual({n: wanted[n] for n in range(236, 242)}, dict.fromkeys(range(236, 242), {0x3C}))
         self.assertTrue({267, 304, 349, 1804, 2032, 2034, 865, 866, 875, 878, 879, 880, 881} <= wanted.keys())
+
+    def test_a_script_that_only_one_game_version_rewards_is_expected_in_that_version_only(self):
+        """Nae's givers: 218 holds the part reward in Metabee only, 219 in Rokusho only; 220 and 221 in both."""
+        rokusho = next(v for v in DATA.rom.versions if v.version == "rokusho")
+        metabee_wants, rokusho_wants = (analyze_rom.location_scripts(DATA, v) for v in (VERSION, rokusho))
+        self.assertEqual([n in metabee_wants for n in (218, 219, 220, 221)], [True, False, True, True])
+        self.assertEqual([n in rokusho_wants for n in (218, 219, 220, 221)], [False, True, True, True])
+        self.assertEqual(metabee_wants[218], {0x38})
 
 
 class TestLocationReportCommandLine(unittest.TestCase):

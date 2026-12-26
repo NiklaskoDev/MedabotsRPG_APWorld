@@ -476,6 +476,47 @@ class TestCalibratedShapes(unittest.TestCase):
         self.set_event(memory, 1768)
         self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), {20042, 20043, 20044})
 
+    def test_kannies_boxes_are_found_only_once_the_scene_value_of_event_399_is_there(self):
+        """Script 104 sets both done bits early in chapter 2, before the player has chosen anything; 397 clears them
+        and sets event 399 to 3 (plan 010 stage 3)."""
+        memory = self.field_memory()
+        wanted = {20059, 20062}
+        self.set_event(memory, 402)
+        self.set_event(memory, 403)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), set(), "both bits early")
+        self.set_event(memory, 399, value=2, done=False)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), set(), "value 2")
+        self.set_event(memory, 403, done=False)
+        self.set_event(memory, 399, value=3, done=False)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), {20059}, "big box taken")
+        self.set_event(memory, 403)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), {20059, 20062})
+
+    def test_the_small_box_is_not_found_by_the_value_the_big_box_writes_to_it(self):
+        """Taking the big box (402) also writes value 1 to event 403 but never its done bit."""
+        memory = self.field_memory()
+        self.set_event(memory, 399, value=3, done=False)
+        self.set_event(memory, 402)
+        self.set_event(memory, 403, value=1, done=False)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), {20059, 20062}), {20059})
+
+    def test_nae_gift_is_found_by_the_value_every_giver_writes_to_event_171(self):
+        """Her four givers set event 171 to 1 to 4 (218, 219 or 220, 221); their own done bits are scene dependent."""
+        memory = self.field_memory()
+        self.set_event(memory, 218)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), {20060}), set(), "done bit alone")
+        for value in (1, 2, 3, 4):
+            self.set_event(memory, 171, value=value, done=False)
+            self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), {20060}), {20060}, value)
+
+    def test_the_right_side_medal_is_found_by_the_value_not_by_the_done_bit(self):
+        """Script 104 sets the done bit of 2101 and 305 clears it; only the pickup sets the value 1."""
+        memory = self.field_memory()
+        self.set_event(memory, 2101, value=0, done=True)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), {20061}), set(), "done alone")
+        self.set_event(memory, 2101, value=1, done=False)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), {20061}), {20061})
+
     def test_the_ninja_park_prize_needs_a_finished_tour(self):
         memory = self.field_memory()
         wanted = {20013}

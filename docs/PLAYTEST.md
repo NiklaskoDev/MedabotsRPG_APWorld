@@ -31,8 +31,8 @@ In order of how much each can still go wrong:
    address it reads for that (TR-5).
 6. **An item that cannot be written blocks the queue behind it** (nothing is lost, but nothing after it arrives either).
    The medal case is the likeliest cause.
-7. **Only four location categories have checks:** medals (3), chests and pickups (27), boss rewards (1), mini-game
-   prizes (2). Gifts and trainer Robattles have none and the nine shop rows are `absent`. Test what exists; do not expect more.
+7. **Only five location categories have checks:** medals (5), chests and pickups (34), boss rewards (4), mini-game
+   prizes (2) and gifts (3: Kannie's two boxes and Nae's Medabot). Trainer Robattles have none and the nine shop rows are `absent`. Test what exists; do not expect more.
 
 Not tested, because it does not exist yet: Rusty Armor and Medal Nap (seeds drop them), DeathLink, enemy shuffling,
 starting-Medabot choice.
@@ -155,7 +155,7 @@ if time allows.
 |---|---|---|---|---|
 | PF-1 | P0 | `tools/dev.sh lint` and `tools/dev.sh test` | Both pass. | |
 | PF-2 | P0 | Build the apworld, install it into a clean Archipelago 0.6.8 (`custom_worlds`), open the WebHost or launcher options page and the game page. | The world loads, the options page shows six groups, the game page and setup guide render. | |
-| PF-3 | P0 | Generate from the unmodified default YAML (no `allow_unverified_build`). | Generates. 31 locations (33 with mini-game prizes). The spoiler lists no Rusty Armor or Medal Nap, even with the default trap weights. | |
+| PF-3 | P0 | Generate from the unmodified default YAML (no `allow_unverified_build`). | Generates. 46 locations (48 with mini-game prizes). The spoiler lists no Rusty Armor or Medal Nap, even with the default trap weights. | |
 
 ## 2. Generating and patching
 
@@ -253,11 +253,17 @@ Make a savestate right before each.
 | LC-9 | P0 | 20013 Ninja Park, warehouse job | After the ending (chapter 9), examine the Rubberobo in front of the warehouse (map 173, from (3,7)), do the warehouse job and finish it. | Nothing sent on waking up in Ikki's room after the ending or when the job starts; sent once at the end whatever the result; neither money nor Repair Spring received. The Rubberobo stays gone after leaving the map and after reloading a save. | |
 | LC-10 | P1 | The absent rows | Look at the Rosewood medal-room display, the left surprise-site locker, buy something in each shop. | Nothing is sent and nothing odd happens. | |
 | LC-11 | P1 | Items from checks | Each check holds an item for someone; find items for `Bee` itself and for `Roku`. | Own items arrive as `Found …`; items for `Roku` do not appear in `Bee`'s game. | |
-| LC-12 | P0 | 20014, 20020, 20021, 20041 Old Factory medal, Mt. Odori right side (treasure island), Odoro Marsh lower floor, Kodine Kingdom flower garden (chapter 6) | Walk to each spot in natural play (savestate nearest in the story) and take it. | One check each, sent once; the vanilla reward (the Tortoise or Snake medal, $1, $10, a Medabot) is not received; the object is gone afterwards and stays gone after a reload. | |
+| LC-12 | P0 | 20014, 20020, 20021, 20041, 20061, 20056, 20057, 20058 Old Factory medal, Mt. Odori right side (treasure island: the pickup and the medal), Odoro Marsh lower floor, Kodine Kingdom flower garden (chapter 6), and the three story Robattles whose reward is a part (Gillgirl in the Big Cave Maze, chapter 5; the castle cellar and the deep cellar, chapter 8) | Walk to each spot in natural play (savestate nearest in the story) and take it. | One check each, sent once; the vanilla reward (the Tortoise or Snake medal, $1, $10, a Medabot, the Jellyfish medal or another, the parts of the three fights) is not received; the object is gone afterwards and stays gone after a reload. | |
 | LC-13 | P0 | 20026-20028 Fort Fiyun (factory, maze) and 20030-20036 Castle deep cellar | Visit the maps in chapter 5 and 3 and again in chapter 7 and 8. | The objects are absent before chapter 7 and 8 and there afterwards; each is taken once with one check and no vanilla reward (two give a Medabot, which must not arrive); the money boxes give no money. | |
-| LC-14 | P1 | A missable spot holds filler | Generate with the default options; check the spoiler for 20002, 20004, 20006, 20008 to 20012, 20020 and 20038 to 20040 (20004 needs mini-game prizes on). | Each of the twelve holds a money pouch or a trap, never a part, medal or the Spreader. With `include_missable_locations` on they may hold anything. | |
+| LC-14 | P1 | A missable spot holds filler | Generate with the default options; check the spoiler for 20002, 20004, 20006, 20008 to 20012, 20020, 20038 to 20040 and 20059 to 20062 (20004 needs mini-game prizes on). | Each of the sixteen holds a money pouch or a trap, never a part, medal or the Spreader. With `include_missable_locations` on they may hold anything. | |
 | LC-15 | P0 | 20038 castle cellar medal (chapter 8), 20039 and 20040 Rubberobo base medal room chests (chapter 5) | Take the medal at the step trigger (18,23) of the deepest cellar floor. In the medal room wait until the chest side is open, open the chests at (3,6) and (2,9), then walk to (5,7). | One check each, sent once; no medal (Dragon or Ninja) and no money received. After the chest at (3,6) the step at (5,7) must not take $100 from the wallet (wallet before and after the step are the same). | |
 | LC-16 | P0 | 20024, 20025 Rubberobo base entrance and 20042-20044 Kodine Kingdom water maze, after the ending | In chapter 9: get the rally badge (Partsun Rally opening), pass the guard at the base with it and take both entrance chests from the sewage canal with the Periscope; fly with the Silver Locket to the Kodine Kingdom, talk to Margarita in the flower garden, then take the three water maze pickups (the ones at (21,3) and (4,15) set only the event's value). | One check each, sent once, no part received. Generated with the story goal, each of the five holds a money pouch or a trap; with a medal or medapart goal they may hold anything. | |
+| LC-17 | P0 | 20059 and 20062 Kannie's two boxes (Mt. Odori, chapter 2), 20060 Nae's Medabot gift (Research Center, chapter 4) | Take the first box, finish the scene outside, take the water taxi downstream, talk to Kannie and take the other box. In chapter 4 win against Nae and pick a Medabot (try the first and the fourth choice); in chapter 8 let her offer the second one. | One check each: the first box sends only its own check (not the other one's), the second sends the other. Neither gives a Medabot, a part or money; Nae's gift sends once, gives no part, and the offer of chapter 8 gives nothing and sends nothing new. Nothing is sent early in chapter 2 while the scene has not run. | |
+| LC-18 | P0 | 20015-20018 Docks Warehouse, 20051 Kodine Kingdom water maze, 20053 Ball Room medal, 20054 and 20055 Ninja House, after the ending | In chapter 9: take the four warehouse pickups (the sailor is gone), the fourth water maze pickup after the talk with Margarita, the Ball Room medal (trade the Fiyun Stone from the Hexagon Room, script 1948) and the two pickups in the left room of the Ninja House. | One check each, sent once, nothing received from the game. The Fiyun Stone is still taken for the medal. Generated with the story goal, each of the eight holds a money pouch or a trap; with a medal or medapart goal they may hold anything. | |
+
+Stage 3 (fifteen more spots, 48 in all): V1 is done (all four original ROMs, see `docs/CALIBRATION_NOTES.md`, sixth pass),
+and so are the walks on the original Metabee USA ROM. LC-17, LC-18 and the new spots of LC-12 and LC-14 are not run
+yet; V2 (all four versions) and V3 (the client) are still open.
 
 Stage 2 (nine more spots, 33 in all): V1 and the walks on the original Metabee USA ROM are done (see
 `docs/CALIBRATION_NOTES.md`, fifth pass), and so are V2 (all four versions) and V3 (the client, Metabee USA). V3 covers
@@ -311,7 +317,7 @@ Inject with `/send Bee "<name>"`. Strength comes from the seed: normal on Seed A
 | NG-1 | P0 | Play at least an hour connected while a `/send` of a part, medal, pouch or trap is made about once a minute, then save, close and load the save. | No crash, softlock or corrupted save; the save loads and holds the items. | |
 | NG-2 | P1 | Close BizHawk without warning, reopen, reload the Lua script. | The client reconnects on its own; nothing delivered twice. | |
 | NG-3 | P1 | Cut the server for a few minutes while you open a chest, then restore it (a fresh server process from its save, as in the second run). | The client reconnects and sends the check; waiting items arrive. | |
-| NG-4 | P1 | Generate a YAML with every location category off except `shuffle_npc_gifts`. | Generation stops with "the selected options leave no locations to randomize…". | |
+| NG-4 | P1 | Generate a YAML with every location category off except `shopsanity`. | Generation stops with "the selected options leave no locations to randomize…". | |
 | NG-5 | P2 | Turn BizHawk's fast-forward on during deliveries. | Items still arrive once. | |
 
 ## 12. Multiworld

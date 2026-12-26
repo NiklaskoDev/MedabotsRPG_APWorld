@@ -135,8 +135,10 @@ class TestApplyingPatches(unittest.TestCase):
 class TestScriptRewrites(unittest.TestCase):
     """Vanilla rewards are blanked out by script number, and only where the script holds such an instruction."""
 
-    def location(self, scripts=(TEST_SCRIPT,), opcodes=("3C",), name=None):
+    def location(self, scripts=(TEST_SCRIPT,), opcodes=("3C",), name=None, by_version=None):
         neutralize = {"scripts": list(scripts), "opcodes": list(opcodes)}
+        if by_version:
+            neutralize["by_version"] = by_version
         location = dataclasses.replace(VERIFIED.locations[0], neutralize=neutralize)
         return dataclasses.replace(location, name=name) if name else location
 
@@ -175,11 +177,46 @@ class TestScriptRewrites(unittest.TestCase):
     def test_the_shipped_locations_rewrite_each_script_once(self):
         """No script is blanked by two rows, and every verified row names the scripts it blanks."""
         rewrites = collect_rewrites(list(SHIPPED.locations))
-        verified = {int(n) for loc in SHIPPED.locations if loc.verified for n in loc.neutralize["scripts"]}
+        verified = {number for loc in SHIPPED.locations if loc.verified for number, _ in loc.neutralized_scripts()}
         self.assertEqual({r["script"] for r in rewrites}, verified)
         self.assertGreaterEqual({r["script"] for r in rewrites},
                                 {267, 304, 349, 1804, 2032, 2034, 865, 866, 875, 878, 879, 880, 881,
-                                 893, 1503, 1509, 1549, 1550, 1552, 1736, 1766, 1767, 1768})
+                                 893, 1503, 1509, 1549, 1550, 1552, 1736, 1766, 1767, 1768,
+                                 218, 219, 220, 221, 284, 285, 286, 287, 402, 403, 780, 877, 1627, 1705, 1779, 1992,
+                                 1994, 2101})
+
+    def test_nae_gift_is_blanked_in_each_game_version_where_the_giver_holds_a_reward(self):
+        """218 gives nothing in Rokusho and 219 nothing in Metabee; the patch stops on a script without a reward."""
+        rewrites = {r["script"]: r for r in collect_rewrites(list(SHIPPED.locations))}
+        self.assertEqual(rewrites[218], {"script": 218, "opcodes": [0x38], "version": "metabee"})
+        self.assertEqual(rewrites[219], {"script": 219, "opcodes": [0x38], "version": "rokusho"})
+        self.assertEqual(rewrites[220], {"script": 220, "opcodes": [0x38]})
+        self.assertEqual(rewrites[221], {"script": 221, "opcodes": [0x38]})
+
+    def test_a_rewrite_for_the_other_game_version_is_skipped(self):
+        """Script 1 holds a reward in this ROM, but its row says only Rokusho has one: a Metabee ROM stays as it is."""
+        location = self.location(scripts=(), by_version={"rokusho": [TEST_SCRIPT]})
+        metabee, rokusho = (version for version in VERIFIED.rom.versions if version.id in ("metabee_us", "rokusho_us"))
+        rom = build_rom(metabee.header_id, scripts=bytes([0x3C, 0x0F]))
+        self.assertEqual(apply_patch(rom, locations=[location])[SCRIPT_START:SCRIPT_START + 0x20],
+                         rom[SCRIPT_START:SCRIPT_START + 0x20])
+        rom = build_rom(rokusho.header_id, scripts=bytes([0x3C, 0x0F]))
+        start = SCRIPT_START + 0x1C
+        self.assertEqual(apply_patch(rom, locations=[location])[start:start + 2], bytes(2))
+
+    def test_the_script_check_still_holds_for_the_game_version_it_is_listed_for(self):
+        location = self.location(scripts=(), by_version={"metabee": [TEST_SCRIPT]}, opcodes=("38",))
+        with self.assertRaisesRegex(RomError, "no reward instruction"):
+            apply_patch(self.rom_with_rewards(), locations=[location])
+
+    def test_a_script_of_the_other_version_is_not_even_looked_up(self):
+        """A script number that does not exist is only a problem on the version that lists it."""
+        location = self.location(scripts=(), by_version={"rokusho": [7]})
+        self.assertIsNotNone(ApIdentity.unpack(apply_patch(self.rom_with_rewards(), locations=[location])[BLOCK:]))
+
+    def test_one_script_in_two_rows_is_refused_also_for_a_game_version(self):
+        with self.assertRaisesRegex(RomError, "Two locations rewrite event script 1"):
+            collect_rewrites([self.location(), self.location(scripts=(), by_version={"rokusho": [1]}, name="other")])
 
     def test_the_medal_room_chest_and_the_scene_that_takes_its_money_back_are_both_blanked(self):
         """1549 gives $100 (3A) and 1552 takes it back (3B); blanking only the gift would cost the player $100."""

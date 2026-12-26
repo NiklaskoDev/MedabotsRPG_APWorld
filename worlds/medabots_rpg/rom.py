@@ -89,17 +89,19 @@ class ApIdentity:
 def collect_rewrites(locations: list[LocationDef]) -> list[dict[str, Any]]:
     """Script rewrites for the given locations: ``{"script": n, "opcodes": [..]}``, one per script.
 
-    A script that two locations both want to rewrite is a data bug and is refused.
+    A script that only one game version holds the reward in also carries ``"version"``. A script that two locations
+    both want to rewrite is a data bug and is refused.
     """
     rewrites: dict[int, dict[str, Any]] = {}
     for loc in locations:
         if not loc.neutralize:
             continue
-        for number in loc.neutralize["scripts"]:
-            number = int(number)
+        for number, version in loc.neutralized_scripts():
             if number in rewrites:
                 raise RomError(f"Two locations rewrite event script {number}. This is a data error.")
             rewrites[number] = {"script": number, "opcodes": [int(op, 16) for op in loc.neutralize["opcodes"]]}
+            if version:
+                rewrites[number]["version"] = version
     return [rewrites[number] for number in sorted(rewrites)]
 
 
@@ -182,8 +184,11 @@ class MedabotsRPGPatchExtension(APPatchExtension):
         except ScriptError as exc:
             raise RomError(str(exc)) from exc
 
+        version = identify_rom(rom, data).version
         patched = bytearray(rom)
         for rewrite in meta["rewrites"]:
+            if rewrite.get("version", version) != version:
+                continue
             number, opcodes = rewrite["script"], set(rewrite["opcodes"])
             try:
                 found = [(offset, instruction) for offset, instruction in iter_script(rom, bank, number, data.tables)

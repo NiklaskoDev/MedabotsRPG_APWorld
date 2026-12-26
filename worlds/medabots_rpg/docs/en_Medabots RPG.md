@@ -33,11 +33,15 @@ the multiworld. The story, its order and its cutscenes are left exactly as they 
 
 **Locations** (each category can be switched on or off in the options): medal pickups, chests and ground pickups,
 gifts from characters, boss Robattles, mini-game prizes, shop purchases and trainer Robattles. Shop purchases cannot
-be checks yet (the game does not record them), so that option currently adds nothing. Six spots only exist after
-the ending (the Ninja Park prize, two chests at the Rubberobo base entrance and three in the Kodine Kingdom water
-maze); with Story Complete they only hold filler. A spot that exists in only some chapters of the story (a
+be checks yet (the game does not record them), so that option currently adds nothing. 14 spots only exist after
+the ending (the Ninja Park prize, the four Docks Warehouse pickups, two chests at the Rubberobo base entrance, four in
+the Kodine Kingdom water maze, the Ball Room medal and the two pickups of the Ninja House); with Story Complete they
+only hold filler. A spot that exists in only some chapters of the story (a
 chest in the Fort Fiyun four chest room, the Broken Parts salvage, the arcade prize and others) can be missed for good,
-so it only holds filler unless you turn on **Include Missable Locations**. To start the job,
+so it only holds filler unless you turn on **Include Missable Locations**. Kannie's two boxes on Mt. Odori and
+Nae's Medabot in the Research Center are checks too, and the Medabots they give (and the parts that come with them)
+are replaced by your items. Nae offers a second Medabot in chapter 8; it gives nothing, because the gift is one check
+in all. The Fiyun Stone and the Ball Room medal trade stay as they are, only the medal is replaced. To start the job,
 examine the Rubberobo in front of the warehouse; the patch repairs a bug of the English releases that left him
 standing there for good.
 
@@ -83,7 +87,7 @@ item pool unless you enable **Include Version-Exclusive Items**.
 
 Item names and IDs come from documented game tables. The check locations, the memory addresses the client reads and
 the end of the story have been confirmed in BizHawk on Metabee (USA), and the addresses also on Rokusho (Europe). There
-are only 33 checks so far. 12 of them can be missed (they only hold filler unless you turn on **Include Missable
-Locations**), and 6 exist only after the ending (they only hold filler when completing the story is the
+are only 48 checks so far. 16 of them can be missed (they only hold filler unless you turn on **Include Missable
+Locations**), and 14 exist only after the ending (they only hold filler when completing the story is the
 goal). A first multiworld play-test, with all four ROM versions, has passed. Progress is tracked in the
 [project repository](https://github.com/NiklaskoDev/MedabotsRPG_APWorld).

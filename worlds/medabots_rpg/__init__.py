@@ -117,8 +117,9 @@ class MedabotsRPGWorld(World):
         for note in self.pool.notes:
             logging.warning("Medabots RPG (%s): %s", self.player_name, note)
 
-        # Only open locations can hold the parts a gate asks for; a filler-only spot would make the gate unmeetable.
-        per_area = Counter(loc.region for loc in open_locations)
+        # Only open locations can hold the parts a gate asks for; a filler-only spot would make the gate unmeetable. A
+        # spot after the ending is open with a collection goal, but it needs the goal event, which needs every gate.
+        per_area = Counter(loc.region for loc in open_locations if not loc.after_goal)
         # Only parts Ikki can fit on his first Tinpet count (all parts while their genders are not known).
         self.gates = part_gate_thresholds(self.data, self.options.battle_logic.current_key,
                                           self.pool.count_group(self.data, GROUP_USABLE_PARTS), per_area)

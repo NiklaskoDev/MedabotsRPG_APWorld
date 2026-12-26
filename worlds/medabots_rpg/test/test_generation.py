@@ -47,8 +47,8 @@ class TestDefaults(MedabotsTestBase):
         real = [loc for loc in self.multiworld.get_locations(self.player) if loc.address is not None]
         self.assertEqual(len(self.multiworld.itempool), len(real))
         # the default categories (every verified row except the two mini-game prizes): 9 rows of the first calibration,
-        # 13 of the fourth and 9 of the fifth
-        self.assertEqual(len(real), 31)
+        # 13 of the fourth, 9 of the fifth and 15 of the sixth
+        self.assertEqual(len(real), 46)
         self.assertEqual(len(real), len(select_locations(self.world.data, self.world.options)))
 
     def test_the_story_chain_is_beatable_only_with_everything(self):
@@ -249,7 +249,9 @@ class TestCollectPartsGoal(MedabotsTestBase):
 
 
 class TestImpossibleCollectionGoalIsLowered(MedabotsTestBase):
-    options = {**MedabotsTestBase.options, "goal": "collect_medals", "goal_medal_count": 28}
+    # Chests and pickups only: with every category the pool holds more free slots than there are medals to ask for.
+    options = {**MedabotsTestBase.options, **NO_LOCATIONS, "shuffle_chests_and_pickups": True,
+               "goal": "collect_medals", "goal_medal_count": 28}
 
     def test_goal_fits_the_pool(self):
         # The spots that only take filler (missable ones, the after-ending ones only with the story goal) and the
@@ -334,6 +336,12 @@ class TestNoLocationsIsAnError(MedabotsTestBase):
         with self.assertRaisesRegex(OptionError, "no locations"):
             self.world_setup()
 
+    def test_shop_purchases_alone_leave_no_locations(self):
+        """Every shop row is absent (a purchase sets no flag), so the category adds nothing (play-test NG-4)."""
+        self.options = {**NO_LOCATIONS, "shopsanity": True}
+        with self.assertRaisesRegex(OptionError, "no locations"):
+            self.world_setup()
+
 
 class TestLocationProgressTypes(MedabotsTestBase):
     def test_missable_locations_only_hold_filler_unless_opted_in(self):
@@ -357,15 +365,19 @@ class TestLocationProgressTypes(MedabotsTestBase):
 class TestOnlyMedalPickups(MedabotsTestBase):
     options = {**MedabotsTestBase.options, **NO_LOCATIONS, "shuffle_medal_pickups": True}
 
-    def test_the_three_medal_spots_exist_and_only_the_castle_medal_is_missable(self):
+    def test_the_five_medal_spots_exist_and_three_of_them_only_hold_filler(self):
+        """The castle medal and the right side medal are missable, the Ball Room medal exists after the ending only."""
         spots = [loc for loc in self.multiworld.get_locations(self.player) if loc.address is not None]
         self.assertEqual(sorted(loc.name for loc in spots),
-                         ["Castle - Deep Cellar Medal", "Research Center - Nae's Medal Room Medal",
+                         ["Castle - Deep Cellar Medal", "Kodine Kingdom - Ball Room Medal",
+                          "Mt. Odori - Right Side Medal", "Research Center - Nae's Medal Room Medal",
                           "Riverview - Old Factory Medal"])
         for loc in spots:
-            expected = LocationProgressType.EXCLUDED if loc.address in MISSABLE_IDS else LocationProgressType.DEFAULT
+            expected = (LocationProgressType.EXCLUDED if loc.address in MISSABLE_IDS | AFTER_ENDING_IDS
+                        else LocationProgressType.DEFAULT)
             self.assertIs(loc.progress_type, expected, loc.name)
-        self.assertEqual({loc.address for loc in spots if loc.progress_type is LocationProgressType.EXCLUDED}, {20038})
+        self.assertEqual({loc.address for loc in spots if loc.progress_type is LocationProgressType.EXCLUDED},
+                         {20038, 20053, 20061})
 
 
 class AccessibilityMixin:
@@ -377,6 +389,38 @@ class AccessibilityMixin:
         distribute_items_restrictive(self.multiworld)
         self.multiworld.fulfills_accessibility()
         self.assertTrue(self.multiworld.can_beat_game(CollectionState(self.multiworld)))
+
+
+class TestOnlyGifts(AccessibilityMixin, MedabotsTestBase):
+    """Gifts from characters have three spots (Kannie's two boxes and Nae's Medabot), all missable. Alone they still
+    make a seed: with the missable spots closed the pool is only filler, with them open they are ordinary spots."""
+
+    options = {**NO_LOCATIONS, "shuffle_npc_gifts": True}
+    gifts = ["Mt. Odori - Kannie's Big Box", "Mt. Odori - Kannie's Small Box", "Research Center - Nae's Medabot Gift"]
+
+    def gift_spots(self):
+        spots = [loc for loc in self.multiworld.get_locations(self.player) if loc.address is not None]
+        self.assertEqual(sorted(loc.name for loc in spots), sorted(self.gifts))
+        return spots
+
+    def test_by_default_all_three_hold_only_filler(self):
+        for loc in self.gift_spots():
+            self.assertIs(loc.progress_type, LocationProgressType.EXCLUDED, loc.name)
+        self.assertTrue(all(item.classification is ItemClassification.filler for item in self.multiworld.itempool))
+
+    def test_they_fill_and_the_game_is_beatable(self):
+        for seed in range(1, 4):
+            with self.subTest(seed=seed):
+                self.assertFillsAndBeatable(seed)
+
+    def test_with_the_missable_spots_open_they_are_ordinary_spots_and_fill_too(self):
+        self.options = {**NO_LOCATIONS, "shuffle_npc_gifts": True, "include_missable_locations": True}
+        self.world_setup(seed=2)
+        for loc in self.gift_spots():
+            self.assertIs(loc.progress_type, LocationProgressType.DEFAULT, loc.name)
+        for seed in range(1, 4):
+            with self.subTest(seed=seed):
+                self.assertFillsAndBeatable(seed)
 
 
 class TestDefaultOptionsFillCompletely(AccessibilityMixin, MedabotsTestBase):
@@ -428,7 +472,7 @@ class TestMissableSpotsHoldFiller(MedabotsTestBase):
         ids = {loc.id for loc in self.world.data.locations if loc.missable or loc.after_goal}
         self.assertEqual(excluded, ids)
         self.assertEqual(ids, MISSABLE_IDS | AFTER_ENDING_IDS)
-        self.assertEqual((len(MISSABLE_IDS), len(AFTER_ENDING_IDS)), (12, 6))
+        self.assertEqual((len(MISSABLE_IDS), len(AFTER_ENDING_IDS)), (16, 14))
 
     def test_they_only_receive_filler_in_a_real_fill(self):
         for seed in range(3):
@@ -452,9 +496,9 @@ class TestMissableSpotsHoldFiller(MedabotsTestBase):
 
 
 class TestSpotsAfterTheEnding(MedabotsTestBase):
-    """The base entrance, the water maze and the Ninja Park exist only after the ending (plan 010 stage 2). With the
-    story goal nothing placed there can be collected in time, so they only hold filler; a collection goal makes them
-    real checks, like the park's prize."""
+    """The base entrance, the water maze, the Docks Warehouse, the Ball Room, the Ninja House and the Ninja Park exist
+    only after the ending (plan 010 stages 2 and 3). With the story goal nothing placed there can be collected in
+    time, so they only hold filler; a collection goal makes them real checks, like the park's prize."""
 
     options = {**ALL_LOCATIONS}
     after_ending = sorted(AFTER_ENDING_IDS)
@@ -503,6 +547,9 @@ class TestLateSpotsHaveTheirOwnAreas(MedabotsTestBase):
     options = {**MedabotsTestBase.options, **ALL_LOCATIONS, "battle_logic": "standard"}
     spots = {"Fort Fiyun - Factory Pickup": "Fort Fiyun Return", "Fort Fiyun - Maze Pickup 2": "Fort Fiyun Return",
              "Castle - Deep Cellar Pickup 1": "Castle Finale", "Castle - Deep Cellar Pickup 7": "Castle Finale",
+             "Castle - Cellar Battle Reward": "Castle Finale", "Castle - Deep Cellar Battle Reward": "Castle Finale",
+             "Research Center - Nae's Medabot Gift": "Medaropolis",
+             "Fort Fiyun - Big Cave Maze Battle Reward (Gillgirl)": "Fort Fiyun",
              "Fort Fiyun - Four Chest Room Chest 1": "Fort Fiyun", "Ninja Park - Warehouse Rubberobo Chase Reward":
              "Ninja Park"}
 
@@ -568,10 +615,40 @@ class TestGateSizes(unittest.TestCase):
         active = select_locations(data, make_options(**dict.fromkeys(CATEGORY_OPTIONS.values(), True)))
         by_region = Counter(loc.region for loc in active)
         by_map = Counter(loc.area for loc in active)
-        self.assertEqual(by_region["Castle Finale"], 8)
+        self.assertEqual(by_region["Castle Finale"], 10)
         self.assertEqual(by_region["Fort Fiyun Return"], 3)
         self.assertEqual(by_map["Castle Finale"], 0)
-        self.assertEqual(by_map["Castle"] - by_region["Castle"], 8)
+        self.assertEqual(by_map["Castle"] - by_region["Castle"], 10)
+
+
+class TestGatesIgnoreSpotsAfterTheEnding(MedabotsTestBase):
+    """With a collection goal the spots after the ending are open, but they need the goal event, which needs every
+    gate passed: the parts of a gate can never lie there (the Docks Warehouse is in the very first area)."""
+
+    options = {"goal": "collect_medaparts", "goal_part_count": 300, "battle_logic": "standard",
+               "include_missable_locations": True}
+
+    def test_no_gate_counts_a_spot_after_the_ending_as_a_place_for_its_parts(self):
+        share = self.world.data.rules["max_gate_share_of_prior_locations"]
+        reachable = Counter(loc.region for loc in self.world.active_locations
+                            if progress_type(loc, self.world.options) is not LocationProgressType.EXCLUDED
+                            and not loc.after_goal)
+        self.assertTrue(self.world.gates)
+        self.assertTrue(any(loc.after_goal and progress_type(loc, self.world.options)
+                            is not LocationProgressType.EXCLUDED for loc in self.world.active_locations))
+        earlier = 0
+        for area in self.world.data.areas:
+            if area.name in self.world.gates:
+                self.assertLessEqual(self.world.gates[area.name], int(earlier * share), area.name)
+            earlier += reachable.get(area.name, 0)
+
+    def test_the_seed_fills_and_is_beatable(self):
+        for seed in range(1, 4):
+            with self.subTest(seed=seed):
+                self.world_setup(seed=seed)
+                distribute_items_restrictive(self.multiworld)
+                self.multiworld.fulfills_accessibility()
+                self.assertTrue(self.multiworld.can_beat_game(CollectionState(self.multiworld)))
 
 
 class TestNinjaParkWithStoryGoal(MedabotsTestBase):
