@@ -1,0 +1,360 @@
+# 010 — More checks
+
+Status: approved (2026-12-26: all decisions D1 to D8 as recommended)
+Type: feature
+Version impact: minor per stage (`0.3.0` for stage 1, `0.4.0` for stage 2, …) — new locations change the data hash, so
+seeds and patches of an earlier version are refused (pre-1.0, so minor, marked **BREAKING** in the changelog). No
+release without the programmer's word.
+
+## Goal
+Raise the number of checks from 11 to 42 in two stages: 23 new spots stay available until the ending, and 8 can be
+missed and only hold filler by default. Then add up to 17 more in stage 3 and 9 trainer Robattles in an optional
+stage 4. Every new check has to work the same on all four English ROMs.
+Out of scope: shops (buying sets no flag), new item kinds (key items, Tinpets as AP items), changing the vanilla text
+that still names the removed reward, and any change to the client's delivery.
+
+## Facts this plan rests on
+Source: the local candidate table (one row per script of Metabee USA, built with `tools/analyze_rom.py` helpers; kept
+outside the repo) and the play-test logs. 180 scripts give rewards. Class A (55) means the script sets its own flag, has
+exactly one map object, no other script sets or clears the flag (apart from 157), and there is no fight. Class B (94)
+are rewards with other setters or clearers or a fight. Class C (15) have no own flag or no single object. 16 rewards are
+already used. All 190 object lists and all 2288 scripts are the same in all four ROMs. 25 rewards differ by version.
+
+## Selection rules
+A reward script becomes a location only if **all** of these hold:
+1. **Detectable:** the script sets its own done flag (opcode `0x13`, or a 3-bit value via `0x17` → `event_value`), and
+   it has exactly one map object.
+2. **No other trigger:** no other script sets or clears the flag. The one exception is script 157 (it runs after the
+   ending), see decision D5.
+3. **Not a scene:** a step trigger (`step`) that also sets other story flags is a story scene, so it is excluded.
+   Scripts that set more than one other flag count as scenes too.
+4. **No purchase:** the script does not take money (opcode `0x3B`).
+5. **Not a choice:** the script is not one of several alternatives, unless all of them form one location with a shared
+   flag (the 20001 pattern).
+6. **Safe reward:** no key item (opcode `0x36`) until measurement M1 shows that no script tests or takes that item id.
+   No part that a script tests (field tools such as Melt, Blasto, Arma-Head, Plate Beam), see M2. Money and medals are
+   safe. Medabots (Tinpets): decision D3.
+7. **Reachable in logic:** see the next section.
+
+### Missable rule
+An object exists only in the chapters its mask lists. Chapter 9 starts only after the ending (script 157).
+- **Persistent:** the mask lists every chapter from the first one to 9 (a gap does not count). A spot that script 157
+  marks done counts as covering chapter 9, because the check is sent there at the latest. → normal location.
+- **Story-forced:** the mask is limited, but the story cannot leave that chapter without running the script. Proof is
+  either the script itself setting the next chapter (opcode `0x6B`) or a play-test log showing it is the only path.
+  → normal location.
+- **Otherwise missable:** `"missable": true` (filler only unless `include_missable_locations` is on).
+- **Chapter 9 only:** `"requires": "Story Complete"` (the existing after-goal mechanism, like 20013); decision D4.
+
+**This is also a defect in the released 0.2.0:** none of the existing rows is flagged `missable`, although the README
+and DESIGN (G5) promise that missable spots only hold filler. A player who leaves the chapter without the check
+can lose a progression item for good. That is why the fix belongs to stage 1.
+
+The same rule applied to the existing rows (decision D2): 20004 (mask ch3,9), 20006 (ch3), 20008 and 20009-20012 (ch5)
+become missable. 20002 (ch2) becomes missable unless M6 shows the pile is forced. 20001 stays as it is (story scripts
+set event 230), and so do 20003 (story-forced boss) and 20013 (after goal).
+
+### Region rule
+Today a location's region comes from its map. That puts the ch8 Castle cellar spots in the ch3 "Castle" region, so the
+logic would treat them as reachable five chapters early. That really breaks seeds: for example, a Spreader placed there
+would make the ch3 locker trade 20006 impossible. New rule: region = the later of (the map's area, the area where the
+object's first chapter starts). The chapters map to areas like this: 0-2 Riverview (chapter 2 starts before Riverview is
+left, like LC-1), 3 Medabot Island, 4 Medaropolis, 5 Rubberobo Secret Base, 6 Kodine Kingdom, 7 and 8 see decision D1.
+
+## Candidate list
+
+### Class A, one by one (55)
+**Stage 1: persistent, safe, no code change (11)**
+
+| ID | Script | Name | Map (x,y) | Chapters | Reward | Category |
+|---|---|---|---|---|---|---|
+| 20014 | 267 | Riverview - Old Factory Medal | Old Factory (7,7) | 1-9 | medal (Tortoise; differs in Rokusho) | medal |
+| 20015 | 286 | Riverview - Docks Warehouse Pickup 1 | Docks Warehouse (4,1) | 0-9 | part | chest |
+| 20016 | 284 | Riverview - Docks Warehouse Pickup 2 | Docks Warehouse (2,3) | 0-9 | part | chest |
+| 20017 | 287 | Riverview - Docks Warehouse Pickup 3 | Docks Warehouse (8,3) | 0-9 | part | chest |
+| 20018 | 285 | Riverview - Docks Warehouse Pickup 4 | Docks Warehouse (5,5) | 0-9 | part | chest |
+| 20019 | 303 | Mt. Odori - Right Side Pickup 1 | Mt. Odori - Right side (16,16) | 2-9 | part | chest |
+| 20020 | 304 | Mt. Odori - Right Side Pickup 2 | Mt. Odori - Right side (18,17) | 2-9 | money $1 | chest |
+| 20021 | 349 | Odoro Marsh - Lower Floor Pickup | Odoro Marsh - Down one floor (16,11) | 2-9 | money $10 | chest |
+| 20022 | 358 | Odoro Marsh - Entrance Pickup | Odoro Marsh - Entrance (2,2) | 2-9 | part | chest |
+| 20023 | 534 | Medabot Island - Shop Gift | Medabot Island - Shop (6,4) | 3-9, 157 | money $100 | npc_gift (chest if the object is not a character) |
+| 20024 | 1509 | Rubberobo Base - Entrance Pickup 1 | Rubberobo Secret Base - Entrance (4,3) | 5-9 | part | chest |
+
+**Stage 2: persistent from chapter 7/8 (needs the region rule, D1) (12)**
+
+| ID | Script | Name | Map (x,y) | Chapters | Reward | Region |
+|---|---|---|---|---|---|---|
+| 20025 | 1503 | Rubberobo Base - Entrance Pickup 2 | Rubberobo Secret Base - Entrance (17,3) | 7-9 | part | ch7 |
+| 20026 | 1804 | Fort Fiyun - Factory Pickup | Fort Fiyun - Factory (12,10) | 7-9 | Medabot (D3) | ch7 |
+| 20027 | 2032 | Fort Fiyun - Maze Pickup 1 | Fort Fiyun - Maze, map 184 (3,17) | 7-9 | part (M2) | ch7 |
+| 20028 | 2034 | Fort Fiyun - Maze Pickup 2 | Fort Fiyun - Maze, map 185 (12,9) | 7-9 | part (M2) | ch7 |
+| 20029 | 803 | Castle - Cellar Pickup | Castle - Downstairs (22,16) | 8-9 | part | ch8 |
+| 20030 | 879 | Castle - Deep Cellar Pickup 1 | Castle - Downstairs even further (13,2) | 8-9 | part | ch8 |
+| 20031 | 865 | Castle - Deep Cellar Pickup 2 | same (18,2) | 8-9 | money $30 | ch8 |
+| 20032 | 881 | Castle - Deep Cellar Pickup 3 | same (16,4) | 8-9 | money $30 | ch8 |
+| 20033 | 878 | Castle - Deep Cellar Pickup 4 | same (17,5) | 8-9 | Medabot (D3) | ch8 |
+| 20034 | 880 | Castle - Deep Cellar Pickup 5 | same (17,7) | 8-9 | money $30 | ch8 |
+| 20035 | 866 | Castle - Deep Cellar Pickup 6 | same (16,8) | 8-9 | money $30 | ch8 |
+| 20036 | 875 | Castle - Deep Cellar Pickup 7 | same (7,18) | 8-9 | money $59.60 | ch8 |
+
+865, 866 and 878-881 each also set one flag in 2240-2245, probably the opened-box state. That is allowed, but V2 has
+to confirm it.
+
+**Stage 2: missable (8)**, all `"missable": true`
+
+| ID | Script | Name | Map (x,y) | Chapters | Reward |
+|---|---|---|---|---|---|
+| 20037 | 405 | Mt. Odori - Above Kannie's House Pickup | Mt. Odori - Up from old woman house (1,23) | 2 | part |
+| 20038 | 893 | Castle - Deep Cellar Medal | Castle - Downstairs even further (18,23), step | 8 | medal (differs in Rokusho) |
+| 20039 | 1549 | Rubberobo Base - Medal Room Chest 2 | Rubberobo Secret Base - Medal Room (3,6) | 5 | money $100 |
+| 20040 | 1550 | Rubberobo Base - Medal Room Chest 3 | same (2,9) | 5 | money $50 |
+| 20041 | 1736 | Kodine Kingdom - Flower Garden Pickup | Kodine Kingdom - Flower Garden (13,11) | 6, 9 | Medabot (D3) |
+| 20042 | 1766 | Kodine Kingdom - Water Maze Pickup 1 | Kodine Kingdom - Water Maze (21,3), step | 6, 9 | part |
+| 20043 | 1768 | Kodine Kingdom - Water Maze Pickup 2 | same (14,9) | 6, 9 | part |
+| 20044 | 1767 | Kodine Kingdom - Water Maze Pickup 3 | same (4,15) | 6, 9 | part |
+
+**Stage 3 (wait for measurements): items, chapter 9 (11)**
+
+| ID | Script | Name | Chapters | Reward | Waits for |
+|---|---|---|---|---|---|
+| 20045 | 416 | Mt. Odori - Below Waterfall Pickup | 2 (missable) | item 0x03 (also in the 404/1465/1475 quest) | M1 |
+| 20046 | 841 | Castle - Lower Cellar Pickup | 8 (missable) | item 0x20 | M1 |
+| 20047 | 889 | Castle - Deep Cellar Floor Pickup 1 | 8, step (missable) | item 0x24 | M1 |
+| 20048 | 890 | Castle - Deep Cellar Floor Pickup 2 | 8, step (missable) | item 0x24 | M1 |
+| 20049 | 1501 | Medaropolis - Vending Machine Building Pickup | 0-9, 157 | item 0x30 | M1 |
+| 20050 | 1882 | Fort Fiyun - Dorm Room Pickup | 7-9 (region ch7) | item 0x1B | M1 |
+| 20051 | 1779 | Kodine Kingdom - Water Maze Pickup 4 | 9 | item 0x2D | M1, D4 |
+| 20052 | 1261 | Rosewood School - Classroom 1 Pickup | 9 | money (two amounts, both blanked) | D4 |
+| 20053 | 1705 | Kodine Kingdom - Ball Room Medal | 9 | medal (differs in Rokusho) | D4 |
+| 20054 | 1994 | Ninja Park - Ninja House Left Room Pickup 1 | 9 | money $5 | D4 |
+| 20055 | 1992 | Ninja Park - Ninja House Left Room Pickup 2 | 9 | part | D4 |
+
+**Excluded class A (13)**
+
+| Script | Why |
+|---|---|
+| 55, 145, 686, 1034, 2067 | scenes: a step trigger or a script that sets many story flags (686 hands back Ikki's clothes, 1034 is the Partsun Rally opening, 2067 the chapter-3 docks) |
+| 343, 367, 385 | item 0x04 (Broken Parts). The story takes them (Dr. Aki), and they are only there in chapter 2 |
+| 1617, 1619 | Blasto and Arma-Head: the maze's boulders need them (seventh run) |
+| 518 | takes money (a purchase) |
+| 148 | also sets flag 151 (the step trigger with item 0x02 and the second Tinpet), so it is one of two, chapter 2 only |
+| 1436 | item. Mask ch4,9, and 157 sets it, so in practice it only exists in chapter 4 |
+
+Tally: 11 + 12 + 8 + 11 + 13 = 55.
+
+### Class B, where it is worthwhile (stage 3, 6 locations from 9 scripts)
+| ID | Script(s) | Name | Category | Open question |
+|---|---|---|---|---|
+| 20056 | 1627 | Fort Fiyun - Big Cave Maze Battle Reward (Gillgirl) | boss | no setters or clearers, story-forced (seventh run). Find out whether the flag is set after the rewards (M5). Rokusho reward differs |
+| 20057 | 780 | Castle - Cellar Battle Reward | boss | no setters or clearers, ch8, step. Missable unless forced (M6) |
+| 20058 | 877 | Castle - Deep Cellar Battle Reward | boss | 5 fights, no setters or clearers, ch8, step. Missable unless forced (M6) |
+| 20059 | 402, 403 | Mt. Odori - Kannie's Box | npc_gift | big or small box, each sets the other's flag, so detect event 402. Other setters: 104 and 400 (M4). Mask ch2-8, so missable. Blanks `3D`, `38`, `3A`; D3 |
+| 20060 | 218, 220, 221 | Research Center - Nae's Medabot Gift | npc_gift | one of three, each sets the others, so detect event 218. Setters 43, 144, 208, 226, 227, 233 and clearers 171, 227 (M4). Mask ch0-8, so missable |
+| 20061 | 2101 | Mt. Odori - Right Side Medal | medal | setter 104, clearer 305 (M4). Mask ch2-9. Rokusho reward differs |
+
+The other 85 B rewards stay out. 24 are chapter 9 only (75, 215, 257, 282, 396, 526, 527, 590, 900, 931, 969, 978,
+1026, 1037, 1299, 1371, 1429, 1481, 1482, 1525, 1750, 1799, 1812, 1969), plus 2012 (Ninja Park) and 489 (opens in
+ch9). Two are purchases (269, 1258). Some are choices (885/887, 891/892, 1150/1151, 208). Some are story Medabots or
+medals (144 is the first medal, 151, 166, 675, 990, 1196, 1823, 1928). Item and key-item rewards such as 1325, 1331,
+1342, 1456 and 1465/1475 wait for M1. The rest are set by chapter-setup or scene scripts (132, 171, 207, 208, 1026,
+1034, …) and are not reliable without reading each one.
+
+### Class C (15)
+All stay out. 855/860/861/895 and 2005-2008 have no own flag. 195/196/197 are part sales. 176, 397, 843 and 1809 have
+no single object or own flag.
+
+### Trainer Robattles (fight-only: 185 B, 15 C) — decision D6
+Recommendation: later, in their own stage 4 (the `trainer_robattles` option, off by default), after stage 3. Only
+fights with no other setter or clearer qualify. 68 do, and 9 of them are persistent: 63, 183, 289, 290, 291, 324, 326,
+328, 407 (reserved IDs 20201-20209). The other 59 are limited to some chapters or chapter 9 only. Fights have no reward
+to blank, so the "every verified location neutralizes" test and the patch must allow a location without `neutralize`
+(the patch already skips such locations). M5 is needed first.
+
+**Counts of new locations.** Stages 1-2: chest 28 (9 + 19), medal 2, npc_gift 1. Stage 3: chest 10, medal 2, boss 3,
+npc_gift 2. Stage 4: battle 9. Totals: stage 1 adds 11 (to 22), stage 2 adds 20 (to 42, of which 8 new plus up to 7
+old are missable), stage 3 adds up to 17, stage 4 adds 9.
+
+## Measured after approval (2026-12-26, all four original ROMs, results identical)
+- **M2 done.** `0x2E model slot jump` tests whether a part is owned, `0x39 model slot count` takes it, and
+  `0x4C model slot jump` is the test of the field-tool spots.
+  - Tested by `0x4C`: Psycho Missile (Noctobat head, 362), Heavyweighter (Dragonfly right arm, 363), Battle Rifle
+    (Krosserdog left arm, 361), Slipper (Flatstick head, 867/869), Plate Beam (868/870), Scorpion Dog (1606), Blasto
+    (1618), Arma-Head (1620).
+  - Tested by `0x2E` and taken: Spreader (606), Missile Base (607), Sun-Beam (608), Stonecluster (1812), and the Wonder
+    Angel, Mega-Emperor and Belzelga sets (1026; 1141 also tests Deathcrawler).
+  - **Dropped by selection rule 6:** 303 (20019, Psycho Missile), 358 (20022, Battle Rifle), 405 (20037,
+    Heavyweighter), 803 (20029, Slipper). Their IDs stay unused. **Stage 1 is now 9 new locations (20 in total), stage
+    2 is 18 (38 in total).** Every count in this plan that assumes 11 or 20 is reduced accordingly.
+- **M6 done for 384:** script 207 takes four, three, two or one Broken Parts, so the pile is one of four (343, 367, 384,
+  385) and can be skipped. 20002 becomes missable. D2 therefore covers eight rows: 20002, 20004, 20006, 20008-20012.
+
+## Missing measurements
+- **M1 (before stage 3):** item names for ids 0x00-0x36 (the game's item name text), plus the opcodes that test or take
+  an item. Assumption to check: `0x37` takes an item (give/take pairs: `0x3A`/`0x3B`). The test opcode can be found in a
+  script known to consume an item. Output: a list of item ids that some script tests or takes. Those are never
+  blanked.
+- **M2 (before stage 1, because stage 1 has 6 parts):** the part-test opcode, read from door scripts 868/870 (they test
+  Plate Beam, model `0x6C`). Then run `analyze_rom.py --opcode 0xNN` on all four ROMs and list every part id that a
+  script tests. A part reward whose part is on that list is excluded. Assumption to check: `0x39` takes a part.
+- **M3 (each stage):** returning to an area in later chapters. One walk per area from a later savestate (V3).
+- **M4 (stage 3):** what scripts 104, 400, 43, 144, 207, 208, 226, 227, 233 and 305 do, and whether anything reachable
+  starts them before the player takes the reward.
+- **M5 (stage 3/4):** in a fight script, whether the flag is set after the win and the rewards, like 368.
+- **M6 (stage 1 for 384, stage 3 for the others):** whether 384 (20002), 780 and 877 are on the only story path (opcode
+  `0x6B` in the script, or a play-test log).
+- **M7 (stage 1, risk):** how much money comes in from elsewhere (do Robattles pay?). The Melt head costs $6 in chapter
+  5, and stages 1-2 blank about $111 before chapter 5.
+
+## Reuse
+- `data/locations.json` rows, `neutralize`, `detect` (`event`, `event_value`, `all`), `missable`, `requires: "Story
+  Complete"` (after-goal), and the `absent` status for candidates that fail: all exist already.
+- `data_loader.validate`, `rom.py` script rewrites (already refuses two locations blanking the same script), and
+  `locations.progress_type`.
+- `tools/analyze_rom.py` (`reward_scripts`, `--opcode`, script walk) and `rom_scripts.iter_script`.
+- BizHawk recipe in `docs/CALIBRATION_NOTES.md` §"Starting scripts and warping", `tools/lua/dump_ram.lua` and
+  `tools/ramdiff.py` for before/after snapshots.
+- New: the map-object reader in `analyze_rom.py`. Nothing in the repo reads the object table yet, and only it gives the
+  chapter mask on all four ROMs. New: the `region` field, because a location's region can no longer always come from
+  its map.
+
+## Code layout
+- `worlds/medabots_rpg/data/locations.json` — new rows per stage. Optional new field `"region"`. Update `_comment`.
+- `worlds/medabots_rpg/data/rom_versions.json` — per version `object_table_offset` (start of the 190 map-object list
+  pointers): Metabee US `0x483780`, Metabee EU `0x483234`, Rokusho US `0x4837A0`, Rokusho EU `0x483254`. These are the
+  local tool's bases minus `152*4`. Confirm with V1 before committing (D8).
+- `worlds/medabots_rpg/data/regions.json` — stage 2, if D1 = B: two map-less areas after "Kodine Kingdom".
+- `worlds/medabots_rpg/data_loader.py` — `RomVersion.object_table_offset`, `LocationDef.region`, validation of both.
+- `worlds/medabots_rpg/regions.py` — place a location in `definition.region`.
+- `worlds/medabots_rpg/__init__.py` — per-area counts for the gates by `loc.region`.
+- `tools/analyze_rom.py` — `map_objects()` and `location_report()`, CLI `--locations` and `--scripts N,N,…`.
+- `tools/tests/test_analyze_rom.py`, `worlds/medabots_rpg/test/test_data.py`, `test_generation.py` — tests below.
+- Docs: listed in Steps.
+
+## Data
+- `locations.json` row, new optional key `"region": "<area name>"`. If missing, the region is the map's area. It must
+  name an area whose index is ≥ that of the map's area.
+- `regions.json` (D1 = B): insert `{"name": "Fort Fiyun Return", "from": "Kodine Kingdom", "map_prefixes": []}` and
+  `{"name": "Castle Finale", "from": "Fort Fiyun Return", "map_prefixes": []}`, and change Ninja Park to `"from":
+  "Castle Finale"`. That gives 13 areas, still one chain. The goal event stays at Ninja Park's clear.
+- `rom_versions.json`: `object_table_offset` (hex string, required for all four versions).
+- Object record (8 bytes, list ends at `0xFF`): x u8, y u8, u16 `flags<<14 | script` (bit 15 = step trigger), u16
+  graphics, u16 chapter mask (bit n = chapter n).
+
+## Interfaces
+- `analyze_rom.map_objects(rom, data, version) -> dict[int, list[dict]]`. For each script: `{map, map_name, x, y, step,
+  chapters}`.
+- `analyze_rom.location_report(rom, data, scripts) -> list[dict]`. For each script: `parses`, `rewards` (opcode,
+  operand hex, description), `objects`, `set_by`, `cleared_by`, `other_flags`, `sets_chapter` (has `0x6B`),
+  `takes_money`. With `--locations`, every location row's `neutralize` scripts as well. It reports
+  `"missing reward opcode"` when a listed opcode does not occur. Output goes into the JSON report and the summary.
+- No change to the client or to slot data.
+
+## Security and user data
+None. Never commit ROMs, saves or savestates, and never put local paths or user names into location names or docs.
+
+## Steps
+**Stage 1 (missable fix + 11 locations, target 0.3.0)**
+0. M6 for 384, then `"missable": true` on the existing rows per D2, with the `missable` ID test and a CHANGELOG "Fixed"
+   entry. If D2 = a, this step is independent of the rest and can ship on its own.
+1. M2: find the part-test opcode in scripts 868/870 and list the tested part ids on all four ROMs. Add the result to
+   `docs/CALIBRATION_NOTES.md`, "Fourth pass: more locations". If one of the 6 stage-1 parts is on the list, drop that
+   row.
+2. Add `object_table_offset` to `rom_versions.json` and `RomVersion`. Add `map_objects` and `location_report` to
+   `analyze_rom.py`, with tests on the existing synthetic-ROM fixture.
+3. V1 (static, all four ROMs): run `analyze_rom.py --scripts 267,284,285,286,287,303,304,349,358,534,1509` on each ROM.
+   Each script must parse, have the reward opcode, have the same object and mask in all four, and have no other setter
+   except 157. Record a 4-column pass table in CALIBRATION_NOTES.
+4. V2 (BizHawk, automated batch in the local kit, start by number). Metabee USA: original and patched ROM. The other
+   three: patched only, plus original for 267 (its reward differs). Pass: flag n goes from 0 to done once, only the
+   expected reward on the original, none on the patched ROM, the engine returns to idle (`0x03006468` = 0), and other
+   flags change only as the table says. Running it a second time changes nothing. One row per script and version
+   goes into CALIBRATION_NOTES.
+5. V3 (walking, Metabee USA, client connected): open each spot in natural play from the nearest savestate. The check
+   must be sent once and no vanilla reward received. M3: from a chapter-8 savestate walk back to Riverview, Mt. Odori,
+   Medabot Island and the Rubberobo base and see one stage-1 object still there. M7: write down income sources.
+6. Add rows 20014-20024 as `verified` with `detect: {"type": "event", "flag": n}`, `neutralize: {"scripts": [n],
+   "opcodes": [<reward opcode>]}`, and a `_note` with the coordinates and chapters. If the object in the game is a
+   chest, crate, locker or pile, the verifier may replace the generic noun "Pickup". A candidate that fails gets its
+   row with `"status": "absent"` and the reason.
+7. Tests (below), docs, and CHANGELOG `[Unreleased]` (Added, **BREAKING** data).
+
+**Stage 2 (20 locations + region rule, target 0.4.0)**
+1. Region rule per D1: `LocationDef.region`, its validation, `regions.py`, the gate counts in `__init__.py`, and (if B)
+   `regions.json`.
+2. V1-V3 for 1503, 1804, 2032, 2034, 803, 865, 866, 875, 878-881, 405, 893, 1549, 1550, 1736, 1766-1768. Run M2 again
+   for the 2032/2034 parts. In V3, check that the ch7/ch8 objects are absent in earlier chapters (load a ch5 savestate
+   and visit the map) and present from their first chapter.
+3. Add rows 20025-20044 (region and missable as in the tables). Tests, docs, CHANGELOG.
+
+**Stage 3 (up to 17, target 0.5.0)**
+1. M1, M4, M5, M6. Only then V1-V3 for the rows of the stage-3 tables that the measurements clear. Rows that fail get
+   `absent`.
+2. Chapter 9 rows get `requires: "Story Complete"` (per D4). Update the after-goal test.
+
+**Stage 4 (trainer Robattles, its own plan amendment after stage 3, per D6)**
+
+## Tests
+- `test_permanent_ids_do_not_change`: also pin 20014, 20024 and (stage 2) 20030 and 20044 by name.
+- New: verified locations per category, per stage (stage 1: chest 16, medal 2, npc_gift 1, boss 1, minigame 2 = 22).
+  This fails if a row silently moves category.
+- New: every `event` detection on flag n of a non-shared location names script n in `neutralize` (exceptions by ID:
+  20001, 20004, 20013).
+- New (stage 1, extended in stage 2): the IDs with `missable` are exactly the expected set. New (stage 2): the IDs with a
+  `region` override are exactly the ch7/ch8 set.
+- New validation tests: unknown `region` → rejected; `region` earlier than the map's area → rejected; a row without
+  `region` gets its map's area; a missing `object_table_offset` → rejected.
+- `test_story_areas_form_one_chain`: still passes with 13 areas (D1 = B).
+- `part_gate_thresholds`: a location with `region: "Castle Finale"` counts toward Castle Finale, not Castle.
+- Generation: the default YAML generates without `allow_unverified_build`. Seeds with only `shuffle_medal_pickups`, with
+  every category on, with `include_missable_locations`, and with each goal, both small and large, all generate. The
+  existing WorldTestBase suites must stay green.
+- `rom.py`: building the rewrites for all locations raises nothing (no script is blanked twice).
+- `tools/tests/test_analyze_rom.py`: objects are decoded from a synthetic list (x, y, step bit, chapter mask, `0xFF`
+  end). A location whose reward opcode is missing is reported.
+- Run `tools/dev.sh test` and `tools/dev.sh lint`.
+
+## Docs per stage
+- `worlds/medabots_rpg/docs/en_Medabots RPG.md`: the check count, what is missable, chapter 9 spots.
+- `README.md`: the Status row "Check locations" and the line "only 11 checks so far".
+- `docs/CALIBRATION.md` Step 2: the selection and missable rules, the `region` field, `analyze_rom.py --scripts`.
+- `docs/CALIBRATION_NOTES.md`: "Fourth pass: more locations" (M-results, the V1/V2 tables), and "What is left" item 2.
+- `docs/DESIGN.md`: Locations (region rule, missable rule), Logic (13 areas if D1 = B), G5 wording.
+- `docs/PLAYTEST.md`: new cases LC-12 (stage 1 spots, natural play, sent once, no vanilla reward), LC-13 (ch7/ch8
+  objects absent before their chapter), LC-14 (a missable spot holds filler with defaults). Results go to
+  `docs/PLAYTEST_RESULTS.md`.
+- `CHANGELOG.md` `[Unreleased]`: Added (new checks with counts), Changed (**BREAKING**: data hash. Some existing spots
+  are now missable).
+
+## Decisions for the programmer
+- **D1 Where ch7/ch8 spots sit in the logic.** (A) a `region` field that moves them into the existing last region
+  "Ninja Park" (opened after Kodine; correct timing, confusing name in spoilers and hints); (B) the same field plus two
+  new map-less story areas, "Fort Fiyun Return" (ch7) and "Castle Finale" (ch8), between Kodine and Ninja Park (correct
+  and readable; battle gates spread over 13 areas); (C) leave those 12 spots out. **Recommended: B.**
+- **D2 Apply the missable rule to the existing checks too?** (a) yes: 20004, 20006, 20008-20012, and 20002 unless forced,
+  hold only filler by default (honest, matches the README's "missable spots only hold filler"); (b) keep them as they
+  are. **Recommended: a, in stage 1.** Today a Spreader that arrives after chapter 3 already makes 20006 impossible.
+- **D3 Medabots (Tinpets) as checks (878, 1804, 1736, and Kannie's box).** (a) include, blanking `3D` as 1608 already
+  does (the logic only counts Ikki's first Tinpet, but the player loses extra bots); (b) exclude them. **Recommended:
+  a.**
+- **D4 Chapter-9-only spots (stage 3: 1261, 1705, 1779, 1992, 1994).** (a) include as after-goal (filler with the story
+  goal, real with collection goals, like 20013); (b) leave them out. **Recommended: a.**
+- **D5 Spots that script 157 also marks done after the ending (534, 1501).** (a) include: a player who skipped one gets
+  the check after the ending, never before the spot exists; (b) exclude. **Recommended: a.**
+- **D6 Trainer Robattles.** (a) plan them now as stage 4 (9 persistent fights, opt-in); (b) a separate plan after
+  stage 3; (c) never. **Recommended: b.**
+- **D7 Shipping.** (a) one release per stage (0.3.0 = stage 1 gives 22 checks quickly, then 0.4.0, …); (b) one release
+  after stage 2 or 3. **Recommended: a.** Each stage still needs your explicit release go.
+- **D8 Data format.** Add `object_table_offset` to `rom_versions.json` and a map-object report to `analyze_rom.py`, so
+  that chapter masks and the four-ROM proof can be reproduced from the repo. (a) yes; (b) keep that tool local and
+  paste its results only. **Recommended: a.**
+
+## Risks / follow-ups
+- Money: blanking more money chests lowers income before the $6 Melt head in chapter 5 (M7). If income is too thin,
+  move money chests before chapter 5 to stage 3 or keep them vanilla.
+- Masks were read on Metabee USA, and the object lists match in all four ROMs. V1 repeats the check per ROM.
+- "Persistent" by mask still needs the map to be reachable (M3). A failed walk makes the spot missable, not absent.
+- Start-by-number runs can stall in dialogue in synthetic saves. Fall back to text-blanked test copies (the Squidguts
+  method) and never commit them.
+- The vanilla "You got …" text still names the removed reward. Known and accepted.
+- About 7 old and 8 new spots become filler-only by default. Small seeds with only a few categories on get fewer
+  progression spots. The generation tests cover that the pool stays valid.
