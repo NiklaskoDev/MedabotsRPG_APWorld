@@ -63,7 +63,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: tools/dev.sh build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: medabots_rpg-apworld
           path: dist/medabots_rpg.apworld
