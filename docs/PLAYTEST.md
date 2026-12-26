@@ -294,6 +294,20 @@ Inject with `/send Bee "<name>"`. Strength comes from the seed: normal on Seed A
 | NG-4 | P1 | Generate a YAML with every location category off except `shuffle_npc_gifts`. | Generation stops with "the selected options leave no locations to randomize…". | |
 | NG-5 | P2 | Turn BizHawk's fast-forward on during deliveries. | Items still arrive once. | |
 
+## 12. Multiworld
+
+At least two real games connected at once, one of them not Medabots (plan 009).
+
+| ID | Pri | Case | Expected | Result |
+|---|---|---|---|---|
+| MW-1 | P1 | Two Medabots clients (two EmuHawks) and the other game online at once. | Each client has its own slot; no item or check shows up in the wrong game. | |
+| MW-2 | P0 | An item found in Medabots for the other game. | Arrives in the other game once. | |
+| MW-3 | P0 | An item for Medabots found in the other game. | Arrives once, as `Received … from <player>`. | |
+| MW-4 | P0 | Progression crossing games in both directions. | Each side has to wait until the other sends, then goes on. | |
+| MW-5 | P1 | Release and collect: automatic on a goal, and by hand. | Each item arrives once; playing on sends nothing again. | |
+| MW-6 | P1 | `!hint` from a Medabots client and from the other game. | Item and location names are right in every client. | |
+| MW-7 | P0 | Two goals reached. | *Goal Complete* once per slot, also after a restart or a reload. | |
+
 ## Running it
 
 1. **Preflight and setup:** PF, GP, CN, then DG, IT, TR-1 to TR-4, TR-7 and SV from savestates. This is fast and finds
