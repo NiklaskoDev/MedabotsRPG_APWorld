@@ -7,6 +7,11 @@ yet been through a full multiworld play-test.
 
 ## [Unreleased]
 
+### Fixed
+
+- The secret scan now also runs on every push, and Dependabot no longer proposes updates for development packages
+  that must match Archipelago's versions.
+
 ## [0.2.0] - 2026-12-26
 
 The first version that can be played on a real ROM: every memory address and location is confirmed in BizHawk, and the

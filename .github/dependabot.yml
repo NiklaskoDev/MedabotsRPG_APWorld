@@ -5,12 +5,17 @@ updates:
     schedule:
       interval: weekly
 
-  # Development requirements (requirements-dev.txt). Their pins follow Archipelago's own
-  # requirements, so check Archipelago before accepting a bump.
+  # Development requirements (requirements-dev.txt). Only the project's own tools get version
+  # updates; every other line must match Archipelago's requirements.txt (setuptools: its
+  # ModuleUpdate.py) and is changed by hand when the minimum Archipelago version moves.
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: weekly
+    allow:
+      - dependency-name: pytest
+      - dependency-name: ruff
+      - dependency-name: docutils
     groups:
       minor-and-patch:
         update-types: [minor, patch]

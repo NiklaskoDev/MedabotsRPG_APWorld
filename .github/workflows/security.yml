@@ -1,10 +1,11 @@
 name: Security
 
-# Secret scan on every push/PR and weekly; dependency review on PRs.
+# Secret scan on every branch push, every PR, weekly and by hand; dependency review on PRs.
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
+  workflow_dispatch: # a full scan by hand: push runs skip commits that arrive through a merge
   pull_request:
   schedule:
     - cron: '0 5 * * 1'

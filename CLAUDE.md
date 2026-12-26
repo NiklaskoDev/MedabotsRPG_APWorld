@@ -15,7 +15,8 @@ Guideline version: 1.4.0
   calibration, play-test, development guide
 - Deviations from §8 and the template workflows (kept on purpose): pre-releases are tagged `vX.Y.Z-rc.N`, not `-prN`;
   CI is `.github/workflows/ci.yml`, releases go through the "Tag a release" workflow (`tag.yml` → `release.yml`), see
-  `docs/DEVELOPMENT.md` §Releasing
+  `docs/DEVELOPMENT.md` §Releasing; `ci.yml` and `security.yml` run on pushes to every branch (there is no `main`),
+  and Dependabot's pip updates are limited to the project's own tools
 
 ## 1. Workflow: plan → approve → code → test → review
 | Phase | Model | Effort | Agent | Output |
