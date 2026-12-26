@@ -1,6 +1,6 @@
 # 006 — Dependabot scope and secret-scan push trigger
 
-Status: approved (2026-12-26: D1 A allow list, D2 A all branches with `workflow_dispatch`, D3 a CLAUDE.md)
+Status: implemented, GitHub checks pending (approved 2026-12-26: D1 A allow list, D2 A all branches with `workflow_dispatch`, D3 a CLAUDE.md)
 Type: fix
 Version impact: none — repository configuration only, nothing in the `.apworld` changes; no release.
 
