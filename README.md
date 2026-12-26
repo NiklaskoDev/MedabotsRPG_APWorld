@@ -7,8 +7,9 @@ Version** on the Game Boy Advance. Medals, medaparts and money become checks tha
 multiworld, while the story itself stays untouched.
 
 > **Status: pre-release (`0.x`).** Generation, options, logic, the patcher and the BizHawk client are implemented and
-> tested, and the game data (memory addresses, check locations, the story goal) has been confirmed in BizHawk. A full
-> multiworld play-test is still to come, and there are only 11 checks so far. See [Status](#status).
+> tested, and the game data (memory addresses, check locations, the story goal) has been confirmed in BizHawk. A first
+> multiworld play-test (three games on one server, all four ROM versions) has passed, and there are only 15 checks so
+> far. See [Status](#status).
 
 ## Features
 
@@ -28,12 +29,12 @@ multiworld, while the story itself stays untouched.
 |---|---|
 | YAML options, item pool, logic, traps, WebHost page | Implemented and tested |
 | Item names and IDs | From documented ROM tables (480 parts, 30 medals) |
-| Check locations | 11 confirmed in the game (9 with the default options); 11 listed spots turned out to hold nothing |
+| Check locations | 15 confirmed in the game (13 with the default options); 8 of them can be missed and only hold filler unless you allow it; 11 listed spots turned out to hold nothing |
 | Story goal | The ending, confirmed in the game |
 | Patcher (`.apmedabots`) | Implemented; refuses unsupported, patched or mismatched ROMs; tested on all four ROMs |
 | BizHawk client | Implemented and tested; memory addresses confirmed on Metabee (USA) and Rokusho (Europe) |
 | Traps | Money Drain and Ambush; Rusty Armor and Medal Nap are not available yet |
-| In-game verification | Done except the multiworld play-test, see [docs/CALIBRATION.md](docs/CALIBRATION.md) |
+| In-game verification | Done, including a multiworld play-test of all four versions, see [docs/CALIBRATION.md](docs/CALIBRATION.md) and [docs/PLAYTEST_RESULTS.md](docs/PLAYTEST_RESULTS.md) |
 
 ## Installing
 
@@ -49,7 +50,8 @@ You need your own legally obtained English *Medabots: Metabee* or *Rokusho* ROM,
 * [Design](docs/DESIGN.md): what the randomizer does and how seeds are kept beatable
 * [Development guide](docs/DEVELOPMENT.md): working on the code, adding data and options, releasing
 * [Calibration](docs/CALIBRATION.md): turning unverified data into verified data using a real ROM
-* [Play-test plan](docs/PLAYTEST.md): the multiworld play-test that stands between the pre-release and `1.0.0`
+* [Play-test plan](docs/PLAYTEST.md): the multiworld play-test cases; the results are in
+  [docs/PLAYTEST_RESULTS.md](docs/PLAYTEST_RESULTS.md)
 * [Changelog](CHANGELOG.md)
 
 ## Development

@@ -101,7 +101,8 @@ Useful for trying a reward without playing to it (all addresses Metabee USA, sam
 ## What is left
 
 1. **Rusty Armor and Medal Nap** need client code that edits the battle part records; no single address exists.
-2. **More locations.** `analyze_rom.py` lists 180 reward scripts; the world uses 22 rows (11 verified, 11 absent).
+2. **More locations.** `analyze_rom.py` lists 180 reward scripts; the world uses 26 rows (15 verified, 11 absent). The
+   fourth pass below added four; plan 010 (`docs/plans/010-more-checks.md`) lists the next ones.
 3. **Step 5**, the two-player play-test, including a real playthrough to the ending.
 
 The goal and the money pouches, listed here before, were done in the third pass.
@@ -232,3 +233,58 @@ the schoolyard, which confirms `encounter_area` (TR-5). One location check and n
 * The playthrough stopped at Mt. Odori's water taxi (map 34): the sign there is plain text and starts no scene, and the
   scene that follows hangs on a value chain of objects 393, 397 and 399 (event 399 still 0). A walkthrough step, not a world defect; savestate
   `stop_water_taxi` is kept.
+
+## Fourth pass: more locations
+
+Plan 010 raises the checks from 11 to 15 in its first stage. Candidates are chosen with the rules in
+[CALIBRATION.md](CALIBRATION.md) step 2 (own done flag, one map object, no other setter or clearer, no purchase, nothing
+tested before the reward, reachable from the chapter the object first exists in).
+
+* **Which parts scripts test (M2).** Read from the door scripts 868 and 870 and checked on all four ROMs, with identical
+  results. `0x2E model slot jump` tests whether a part is owned, `0x39 model slot count` takes one, and `0x4C model slot
+  jump` is the test of the field-tool spots; `0x4B item count jump` tests an item and `0x37` takes it. Tested by `0x4C`:
+  Psycho Missile (Noctobat head, script 362), Heavyweighter (Dragonfly right arm, 363), Battle Rifle (Krosserdog left
+  arm, 361), Slipper (Flatstick head, 867 and 869), Plate Beam (868 and 870), Scorpion Dog (1606), Blasto (1618) and
+  Arma-Head (1620). Tested by `0x2E` and taken: Spreader (606), Missile Base (607), Sun-Beam (608), Stonecluster (1812)
+  and the Wonder Angel, Mega-Emperor and Belzelga sets (1026; 1141 also tests Deathcrawler). A pickup that holds one of
+  these parts is no location: removing it could lock a door or a trade. That drops script 303 (Mt. Odori, Psycho
+  Missile) and 358 (Odoro Marsh entrance, Battle Rifle), so IDs 20019 and 20022 stay unused.
+* **Dropped after measuring.** Script 534 (the Medabot Island shop's $100) is a trade: it tests item `0x29` with `0x4B`
+  and takes it with `0x37`, and the only script that gives that item is 526, whose object exists in chapter 9 only.
+  The four Docks Warehouse pickups (scripts 286, 284, 287, 285) pass every static test, but map 32 is entered only
+  through the door at (3,4) of map 31 (Riverview City Docks), where a sailor (object 283, chapters 0 to 8, no script
+  sets his event) stands; he is gone in chapter 9 only. Their chapter masks (0 to 9) do not show this. All five move to
+  a later stage as spots after the ending, and IDs 20015-20018 and 20023 stay reserved.
+* **Which spots can be missed (M6).** A map object exists only in the chapters its mask lists, and chapter 9 starts
+  only after the ending. Script 207 takes four, three, two or one Broken Parts, so the pile 384 is one of four (343,
+  367, 384, 385) and can be skipped. That makes eight existing rows `missable` (they only hold filler by default):
+  20002 (chapter 2), 20004 (3 and 9), 20006 (3) and 20008-20012 (5). Before, none of them was flagged, although the
+  README promised it.
+* **Object table (D8).** `rom_versions.json` now holds `object_table_offset`, the start of 190 pointers (one per map)
+  to the lists of 8-byte map objects (x, y, a word with the step bit and the script number, graphics, chapter mask).
+  Metabee USA `0x483780`, Metabee Europe `0x483234`, Rokusho USA `0x4837A0`, Rokusho Europe `0x483254`. The word's
+  bits 13 and 14 are object flags (the Nae medals 236-241 carry `0x2000`), so the script number is the low 12 bits.
+  Confirmed by `analyze_rom.py --locations --scripts ...` on all four ROMs: 190 lists with pointers inside the ROM,
+  2177 objects of 2089 scripts and chapters 0 to 9 only, and the same objects in all four versions.
+* **V1, static check on all four ROMs.** Every script parses, holds the expected reward opcode, sets its own flag, is
+  set by no other script and cleared by none, tests nothing before its reward and has exactly one map object, the same
+  one in every version. The only difference between versions is the Old Factory medal (Tortoise in Metabee, Snake in
+  Rokusho). The same run finds every reward opcode of the verified rows (20001-20013) in their scripts.
+
+| Script | ID | Reward | Object (map, x, y) | Chapters | Metabee USA | Metabee EU | Rokusho USA | Rokusho EU |
+|---|---|---|---|---|---|---|---|---|
+| 267 | 20014 | medal (Tortoise / Snake) | Old Factory (7,7) | 1-9 | pass | pass | pass | pass |
+| 304 | 20020 | money $1 | Mt. Odori - Right side (18,17) | 2-9 | pass | pass | pass | pass |
+| 349 | 20021 | money $10 | Odoro Marsh - Down one floor (16,11) | 2-9 | pass | pass | pass | pass |
+| 1509 | 20024 | part Full Moused (Jorat) | Rubberobo Secret Base - Entrance (4,3) | 5-9 | pass | pass | pass | pass |
+
+* **V2, start-by-number in BizHawk.** On the original Metabee USA ROM the scripts set their own flag once and give
+  exactly the reward above. Scripts 304 and 349 also clear the event of the opened box's own lid object (2100 and 356),
+  which is expected; the flag of 349 ends at value 9 (done bit plus value 1), so plain `event` detection fits.
+  **V2 and V3: pending** (this sentence is replaced by the results for the patched ROMs, the other versions and the
+  walks in natural play).
+* **Money.** The new rows blank $11 in total (304 and 349), none before chapter 2. M7 (where money comes from before the
+  $6 Melt head in chapter 5) is part of V3.
+* **Rows.** All four are `verified` rows with `detect: event` and a `neutralize` of their reward opcode. Not taken on
+  purpose: 303 and 358 (see M2), 534 (a trade), the Docks Warehouse pickups (blocked until chapter 9) and the Rubberobo
+  pickup 1503 (chapter 7 onward, stage 2).

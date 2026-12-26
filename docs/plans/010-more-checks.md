@@ -1,6 +1,6 @@
 # 010 — More checks
 
-Status: approved (2026-12-26: all decisions D1 to D8 as recommended)
+Status: approved (2026-12-26: all decisions D1 to D8 as recommended); stage 1 amended, see "Measured after approval"
 Type: feature
 Version impact: minor per stage (`0.3.0` for stage 1, `0.4.0` for stage 2, …) — new locations change the data hash, so
 seeds and patches of an earlier version are refused (pre-1.0, so minor, marked **BREAKING** in the changelog). No
@@ -35,11 +35,15 @@ A reward script becomes a location only if **all** of these hold:
    No part that a script tests (field tools such as Melt, Blasto, Arma-Head, Plate Beam), see M2. Money and medals are
    safe. Medabots (Tinpets): decision D3.
 7. **Reachable in logic:** see the next section.
+8. **Unconditional:** the script does not test an item (`0x4B`) or a part (`0x2E`, `0x4C`) before its reward. Such a
+   script is a trade or a tool check, no free spot. `analyze_rom.py` lists these tests (`conditions`).
 
 ### Missable rule
 An object exists only in the chapters its mask lists. Chapter 9 starts only after the ending (script 157).
 - **Persistent:** the mask lists every chapter from the first one to 9 (a gap does not count). A spot that script 157
-  marks done counts as covering chapter 9, because the check is sent there at the latest. → normal location.
+  marks done counts as covering chapter 9, because the check is sent there at the latest. The mask is not enough: the
+  way to the map must be free from the first chapter on too (no object on the maps before it that blocks the door until
+  a later chapter, see the Docks Warehouse sailor under "Measured after approval"). → normal location.
 - **Story-forced:** the mask is limited, but the story cannot leave that chapter without running the script. Proof is
   either the script itself setting the next chapter (opcode `0x6B`) or a play-test log showing it is the only path.
   → normal location.
@@ -183,10 +187,32 @@ old are missable), stage 3 adds up to 17, stage 4 adds 9.
   - Tested by `0x2E` and taken: Spreader (606), Missile Base (607), Sun-Beam (608), Stonecluster (1812), and the Wonder
     Angel, Mega-Emperor and Belzelga sets (1026; 1141 also tests Deathcrawler).
   - **Dropped by selection rule 6:** 303 (20019, Psycho Missile), 358 (20022, Battle Rifle), 405 (20037,
-    Heavyweighter), 803 (20029, Slipper). Their IDs stay unused. **Stage 1 is now 9 new locations (20 in total), stage
-    2 is 18 (38 in total).** Every count in this plan that assumes 11 or 20 is reduced accordingly.
+    Heavyweighter), 803 (20029, Slipper). Their IDs stay unused.
 - **M6 done for 384:** script 207 takes four, three, two or one Broken Parts, so the pile is one of four (343, 367, 384,
   385) and can be skipped. 20002 becomes missable. D2 therefore covers eight rows: 20002, 20004, 20006, 20008-20012.
+- **534 (20023) is a trade, not a gift.** Measured in BizHawk on Metabee USA: it tests item `0x29` (`0x4B item count
+  jump`) and takes it (`0x37`); started without the item it does nothing. The only script that gives item `0x29` is
+  526, whose object exists in chapter 9 only. The spot is reachable after the ending only and moves to stage 3
+  (after-goal, D4). ID 20023 stays reserved. New selection rule 8 (above) catches such scripts statically, and
+  `location_report` lists them. By the same test, these stage 3 rows need a closer look before their stage: 20050
+  (1882, item 0x1A), 20052 (1261, item 0x10) and 20053 (1705, item 0x1D).
+- **The Docks Warehouse (20015-20018) is blocked until chapter 9.** Found by walking: map 32 is entered only through
+  the door at (3,4) of map 31 (Riverview City Docks), and a sailor (object 283, at (3,4), chapters 0 to 8, no script
+  sets his event) stands in it. He is gone only in chapter 9, so the four pickups (scripts 286, 284, 287, 285) are
+  reachable only after the ending, although their own masks say 0 to 9. They move to stage 3 (after-goal, D4); IDs stay
+  reserved. This is why the Persistent rule now also asks for a free way to the map. The three trainer Robattles in the
+  same warehouse (289, 290, 291) are after-goal as well, so stage 4 has 6 persistent fights, not 9 (63, 183, 324, 326,
+  328, 407).
+- **Counts.** Stage 1 is **4 new locations** (20014, 20020, 20021, 20024), **15 in total**, plus the eight existing rows
+  that become missable (20002, 20004, 20006, 20008-20012). Stage 2 is 18 (33 in total). Every count in this plan that
+  assumes 11 or 20 or 22 is reduced accordingly; the stage 1 table above lists 11 candidates, of which 303, 358, 534 and
+  286, 284, 287, 285 are not taken. The npc_gift category stays without locations for now.
+- **Object word.** The 16-bit word of an object keeps the script number in its low 12 bits; bits 13 and 14 are object
+  flags (the Nae medals 236-241 carry `0x2000`), bit 15 is the step trigger. (The plan's `flags<<14` was wrong.)
+- **V1 done.** `analyze_rom.py --locations --scripts ...` on the four ROMs: 190 lists with pointers inside the ROM, 2177
+  objects of 2089 scripts, identical in all four, chapters 0 to 9 only. The `object_table_offset` values of this plan
+  are confirmed. The four stage-1 scripts and 534 and the warehouse four parse, hold the expected reward opcode and set
+  their own flag; only 534 tests something before its reward.
 
 ## Missing measurements
 - **M1 (before stage 3):** item names for ids 0x00-0x36 (the game's item name text), plus the opcodes that test or take
