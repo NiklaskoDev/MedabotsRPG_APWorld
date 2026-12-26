@@ -440,10 +440,13 @@ class TestExcludedLocationsRequireNothing(MedabotsTestBase):
     run_default_tests = False
 
     def test_an_excluded_trade_reserves_no_spreader(self):
+        """Checks what the world reserves, not the pool: the pool is drawn at random and may hold a Spreader."""
         module = sys.modules[MedabotsRPGWorld.__module__]
         only_the_trade = lambda loc, options: (  # noqa: E731
             LocationProgressType.EXCLUDED if loc.name == SPREADER_LOCATION else LocationProgressType.DEFAULT)
-        with mock.patch.object(module, "progress_type", side_effect=only_the_trade):
+        with mock.patch.object(module, "progress_type", side_effect=only_the_trade), \
+                mock.patch.object(module, "build_item_pool", wraps=module.build_item_pool) as build_pool:
             self.world_setup()
         self.assertEqual(self.world.required_items, frozenset())
-        self.assertNotIn(SPREADER, self.world.pool.item_names)
+        build_pool.assert_called_once()
+        self.assertNotIn(SPREADER, build_pool.call_args.kwargs["required"])

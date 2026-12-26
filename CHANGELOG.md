@@ -11,6 +11,7 @@ yet been through a full multiworld play-test.
 
 - The secret scan now also runs on every push, and Dependabot no longer proposes updates for development packages
   that must match Archipelago's versions.
+- A generation test that sometimes failed at random now gives the same result on every run.
 
 ## [0.2.0] - 2026-12-26
 
