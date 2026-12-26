@@ -231,6 +231,16 @@ class TestMapObjects(unittest.TestCase):
         with self.assertRaisesRegex(RomError, "object list of map 3.*metabee_us"):
             analyze_rom.map_objects(bytes(rom), DATA, VERSION)
 
+    def test_a_list_that_runs_off_the_end_of_the_file_is_an_error_not_an_index_error(self):
+        """The list of map 3 starts near the end of the file: whole records without an end marker, or a cut-off one."""
+        for tail in (object_record(1, 1, 5, 1), object_record(1, 1, 5, 1)[:5]):
+            with self.subTest(tail_bytes=len(tail)):
+                rom = bytearray(rom_with_objects({}))
+                at = VERSION.object_table_offset + 4 * 3
+                rom[at:at + 4] = (analyze_rom.ROM_BASE + len(rom)).to_bytes(4, "little")
+                with self.assertRaisesRegex(RomError, "map 3.*runs past the end of the file"):
+                    analyze_rom.map_objects(bytes(rom) + tail, DATA, VERSION)
+
     def test_the_shipped_offsets_are_hex_strings_for_every_version(self):
         self.assertEqual({v.id: v.object_table_offset for v in DATA.rom.versions},
                          {"metabee_us": 0x483780, "metabee_eu": 0x483234, "rokusho_us": 0x4837A0,

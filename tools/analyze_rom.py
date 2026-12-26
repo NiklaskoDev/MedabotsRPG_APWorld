@@ -222,7 +222,11 @@ def map_objects(rom: bytes, data: WorldData, version: RomVersion) -> dict[int, l
             raise RomError(f"The object list of map {map_index} is not where it was expected: the object table "
                            f"offset of {version.id} looks wrong.")
         position = pointer
-        while rom[position] != OBJECT_END:
+        while True:
+            if position >= len(rom):
+                raise RomError(f"The object list of map {map_index} runs past the end of the file.")
+            if rom[position] == OBJECT_END:
+                break
             record = rom[position: position + OBJECT_SIZE]
             if len(record) < OBJECT_SIZE:
                 raise RomError(f"The object list of map {map_index} runs past the end of the file.")
