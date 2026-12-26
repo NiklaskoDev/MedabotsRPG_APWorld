@@ -1,5 +1,50 @@
 # Play-test results (Step 5)
 
+## Eighth run: natural play from the Kodine Kingdom to the ending and the Ninja Park
+
+Resumed from `kodine` with the seed and build of plan 003's check (frozen Archipelago 0.6.8, BizHawk 2.9.1, Metabee USA)
+and played with walking and Auto fights only (armor cheat, random encounters off), except for the **two shortcuts**
+below. **Result: the story plays through to the credits and the goal is sent once. LC-9 passes once its warehouse is
+open, but the original game never opens it (new defect D4), so nobody can reach location 20013 in normal play.**
+
+Chapters 6 to 8 (Kodine Kingdom, Fort Fiyun, Babyblu) and their fights sent no check, as intended: no location exists
+there apart from the four chests already opened.
+
+| Test | Result | Observed |
+|---|---|---|
+| LC-9 | **Pass** with shortcut 2; unreachable without it (D4) | Nothing sent on waking in chapter 9, on entering the park, on crossing the prize tile or on starting the job (event 2018 done, 1971 cleared). All four Rubberobos caught, the best result: `Money Drain Trap to Bee` sent once at the prize. No prize money ($197.80 → $148.35 is the trap's 25 percent). The part and item tables read the same before and after, so no Repair Spring. |
+| GL-1 | **Pass** | Not complete before the ending. *Goal Complete* logged once, after the credits and back home. Ending script 2073 (the docks). |
+| GL-2 | **Pass** | Reloading a state from the credits and replaying the way home, then one from after the ending: still a single *Goal Complete*. A Money Pouch sent after the ending arrived. |
+
+A state from before that pouch does not get it again. That is intended: money and traps are counted on the server.
+
+Shortcuts:
+
+1. **Plate Beam.** The second cell door under Babyblu's castle (map 83, (2,10)) only opens with the head part Plate Beam
+   (model `0x6C`) equipped; door scripts 868 and 870 ask for it. The save had none, so the test server sent it one
+   (`/send`). *Not a dead end:* no script gives this part, but its owner Kappalord is a random encounter, and this run
+   had those off. In all four ROMs, one of the four encounter entries of map 83 itself is a full Kappalord (battle 57),
+   and two of four in the Kodine Kingdom and its water maze (maps 151 and 162). A player can therefore win the head right
+   in front of the door, as often as needed. The drop itself was not tried.
+2. **The missing scene.** Script 1964 was started once by hand, see D4.
+
+### D4 (P1): the Ninja Park prize cannot be reached
+
+A Rubberobo (object 1963) stands in front of the warehouse at (3,6) in map 173. Script 1964 sends him inside, but nothing
+starts it: no object record in any of the four supported ROMs names it. This is a known bug of the US and EU releases;
+it reportedly works in the Japanese one. An item placed at 20013 is therefore lost. With the story goal that is only
+filler, but with a collection goal it can be an item somebody needs.
+
+*A repair works.* The Rubberobo's own record (`03 06 AB 47`, found once in each ROM) names script 1963. Changed to
+`03 06 AC 47` in a copy of the patched ROM, he stays until examined with A; then the missing scene plays and the
+warehouse opens. Checked on Metabee (USA) up to the open door. The alternative is to mark 20013 `absent`. Not decided.
+
+*Name.* The game calls the contest inside the Ninja House the "Hide & Seek House Tour". Location 20013 is a different
+job: chasing the Rubberobos out of the souvenir shop owner's warehouse.
+
+Way to the park, in chapter 9: see the Partsun Rally opening on the Medashop's 3rd floor (script 1034), fly to Mt. Odoro's
+left side, then take the cave at (2,25) in map 34. Before the opening a ninja turns the player back (script 319).
+
 ## Seventh run: natural play from the Witch Castle to chapter 6 (same build as the fourth run)
 
 Resumed from `castle_f2_gate` (before any castle skip) and played with walking and Auto fights only (armor cheat, random
