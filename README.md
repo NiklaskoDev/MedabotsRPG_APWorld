@@ -8,7 +8,7 @@ multiworld, while the story itself stays untouched.
 
 > **Status: pre-release (`0.x`).** Generation, options, logic, the patcher and the BizHawk client are implemented and
 > tested, and the game data (memory addresses, check locations, the story goal) has been confirmed in BizHawk. A first
-> multiworld play-test (three games on one server, all four ROM versions) has passed, and there are only 24 checks so
+> multiworld play-test (three games on one server, all four ROM versions) has passed, and there are only 33 checks so
 > far. See [Status](#status).
 
 ## Features
@@ -29,7 +29,7 @@ multiworld, while the story itself stays untouched.
 |---|---|
 | YAML options, item pool, logic, traps, WebHost page | Implemented and tested |
 | Item names and IDs | From documented ROM tables (480 parts, 30 medals) |
-| Check locations | 24 confirmed in the game (22 with the default options); 9 of them can be missed and only hold filler unless you allow it; 11 listed spots turned out to hold nothing |
+| Check locations | 33 confirmed in the game (31 with the default options); 12 of them can be missed and only hold filler unless you allow it, and 6 exist only after the ending and hold only filler with the story goal; 11 listed spots turned out to hold nothing |
 | Story goal | The ending, confirmed in the game |
 | Patcher (`.apmedabots`) | Implemented; refuses unsupported, patched or mismatched ROMs; tested on all four ROMs |
 | BizHawk client | Implemented and tested; memory addresses confirmed on Metabee (USA) and Rokusho (Europe) |

@@ -56,8 +56,11 @@ Locations flagged `missable` only hold filler unless `include_missable_locations
 map object exists only in some chapters (the chapter mask of the object table, read by `tools/analyze_rom.py`) and the
 story does not force the player to it; a spot whose script sets the next chapter itself, or that every path of the story
 passes, is not.
-A location that always requires the goal event exists only after the ending (the Ninja Park prize) and holds only
-filler when Story Complete is the goal.
+A location that always requires the goal event exists only after the ending (the Ninja Park prize, the Rubberobo base
+entrance and the Kodine Kingdom water maze: six in all) and holds only filler when Story Complete is the goal. A spot
+counts as after the ending also when its object exists earlier, but the way to it stays shut until the ending (a
+statue, a guard who wants a chapter 9 item, open water without the Periscope). 12 locations are missable and 6 are
+after the ending; 33 checks exist in all.
 A location may `require` items (a rule expression); every item a location always needs is put in the pool as
 progression, also when the location only holds filler (every spot must stay reachable), and it needs an open spot.
 The Medabot Island right locker trade needs a Spreader.
@@ -113,7 +116,7 @@ entries are unknown in a verified memory map is dropped from the pool at generat
 | G2 | Data is consistent. | `data_loader.validate` (unique IDs and names, every map owned by exactly one area, rule references, trap requirements, verified entries complete). |
 | G3 | The pool always has exactly one item per location. | `build_item_pool` asserts it; a randomized test covers 200 cases. |
 | G4 | Seeds are beatable and the first sphere is not empty. | Core's `WorldTestBase` suite for every goal and logic setting, plus gate-feasibility property tests. |
-| G5 | Missable spots, and spots after the story goal, never hold progression. | `LocationProgressType.EXCLUDED`; a test pins which rows are missable (their chapter masks are in `docs/CALIBRATION_NOTES.md`). |
+| G5 | Missable spots, and spots after the story goal, never hold progression. | `LocationProgressType.EXCLUDED`; tests pin which rows are missable (12) and which exist after the ending (6); their chapter masks are in `docs/CALIBRATION_NOTES.md`. |
 | G6 | Story scripts are never damaged. | A rewrite carries the expected original bytes and aborts on any mismatch; overlapping rewrites are refused. |
 | G7 | The player always has a complete bot. | Archipelago items only ever add parts or medals; nothing is removed. |
 | G8 | Delivery is safe and idempotent. | Parts and medals are *state based* (ensured to be owned, so repeating or loading an older save is harmless). Money and traps use a counter kept on the server. Nothing is delivered unless the game is in a verified safe state and not in a battle; every write is guarded by the bytes that were read; four deliveries per tick at most. |

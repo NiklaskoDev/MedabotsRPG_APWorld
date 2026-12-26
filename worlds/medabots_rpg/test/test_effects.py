@@ -462,6 +462,20 @@ class TestCalibratedShapes(unittest.TestCase):
         self.set_event(memory, 606, value=1, done=False)
         self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), {20006})
 
+    def test_water_maze_spots_that_set_no_done_flag_are_found_by_the_value_of_their_event(self):
+        """Scripts 1766 and 1767 only raise their event's value to 1 (plan 010 stage 2), 1768 sets the done flag."""
+        memory = self.field_memory()
+        wanted = {20042, 20043, 20044}
+        self.set_event(memory, 1766, value=0, done=True)
+        self.set_event(memory, 1767, value=0, done=True)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), set(), "done alone")
+        self.set_event(memory, 1766, value=1, done=False)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), {20042})
+        self.set_event(memory, 1767, value=1, done=False)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), {20042, 20044})
+        self.set_event(memory, 1768)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), {20042, 20043, 20044})
+
     def test_the_ninja_park_prize_needs_a_finished_tour(self):
         memory = self.field_memory()
         wanted = {20013}

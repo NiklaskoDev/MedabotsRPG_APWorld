@@ -31,8 +31,8 @@ In order of how much each can still go wrong:
    address it reads for that (TR-5).
 6. **An item that cannot be written blocks the queue behind it** (nothing is lost, but nothing after it arrives either).
    The medal case is the likeliest cause.
-7. **Only four location categories have checks:** medals (1), chests and pickups (7), boss rewards (1), mini-game prizes
-   (2). Gifts and trainer Robattles have none and the nine shop rows are `absent`. Test what exists; do not expect more.
+7. **Only four location categories have checks:** medals (3), chests and pickups (27), boss rewards (1), mini-game
+   prizes (2). Gifts and trainer Robattles have none and the nine shop rows are `absent`. Test what exists; do not expect more.
 
 Not tested, because it does not exist yet: Rusty Armor and Medal Nap (seeds drop them), DeathLink, enemy shuffling,
 starting-Medabot choice.
@@ -155,7 +155,7 @@ if time allows.
 |---|---|---|---|---|
 | PF-1 | P0 | `tools/dev.sh lint` and `tools/dev.sh test` | Both pass. | |
 | PF-2 | P0 | Build the apworld, install it into a clean Archipelago 0.6.8 (`custom_worlds`), open the WebHost or launcher options page and the game page. | The world loads, the options page shows six groups, the game page and setup guide render. | |
-| PF-3 | P0 | Generate from the unmodified default YAML (no `allow_unverified_build`). | Generates. 22 locations (24 with mini-game prizes). The spoiler lists no Rusty Armor or Medal Nap, even with the default trap weights. | |
+| PF-3 | P0 | Generate from the unmodified default YAML (no `allow_unverified_build`). | Generates. 31 locations (33 with mini-game prizes). The spoiler lists no Rusty Armor or Medal Nap, even with the default trap weights. | |
 
 ## 2. Generating and patching
 
@@ -253,9 +253,15 @@ Make a savestate right before each.
 | LC-9 | P0 | 20013 Ninja Park, warehouse job | After the ending (chapter 9), examine the Rubberobo in front of the warehouse (map 173, from (3,7)), do the warehouse job and finish it. | Nothing sent on waking up in Ikki's room after the ending or when the job starts; sent once at the end whatever the result; neither money nor Repair Spring received. The Rubberobo stays gone after leaving the map and after reloading a save. | |
 | LC-10 | P1 | The absent rows | Look at the Rosewood medal-room display, the left surprise-site locker, buy something in each shop. | Nothing is sent and nothing odd happens. | |
 | LC-11 | P1 | Items from checks | Each check holds an item for someone; find items for `Bee` itself and for `Roku`. | Own items arrive as `Found …`; items for `Roku` do not appear in `Bee`'s game. | |
-| LC-12 | P0 | 20014, 20020, 20021 Old Factory medal, Mt. Odori right side (treasure island), Odoro Marsh lower floor | Walk to each spot in natural play (savestate nearest in the story) and take it. | One check each, sent once; the vanilla reward (the Tortoise or Snake medal, $1, $10) is not received; the object is gone afterwards and stays gone after a reload. | |
+| LC-12 | P0 | 20014, 20020, 20021, 20041 Old Factory medal, Mt. Odori right side (treasure island), Odoro Marsh lower floor, Kodine Kingdom flower garden (chapter 6) | Walk to each spot in natural play (savestate nearest in the story) and take it. | One check each, sent once; the vanilla reward (the Tortoise or Snake medal, $1, $10, a Medabot) is not received; the object is gone afterwards and stays gone after a reload. | |
 | LC-13 | P0 | 20026-20028 Fort Fiyun (factory, maze) and 20030-20036 Castle deep cellar | Visit the maps in chapter 5 and 3 and again in chapter 7 and 8. | The objects are absent before chapter 7 and 8 and there afterwards; each is taken once with one check and no vanilla reward (two give a Medabot, which must not arrive); the money boxes give no money. | |
-| LC-14 | P1 | A missable spot holds filler | Generate with the default options; check the spoiler for 20002, 20004, 20006, 20008 to 20012 and 20020 (20004 needs mini-game prizes on). | Each of the nine holds a money pouch or a trap, never a part, medal or the Spreader. With `include_missable_locations` on they may hold anything. | |
+| LC-14 | P1 | A missable spot holds filler | Generate with the default options; check the spoiler for 20002, 20004, 20006, 20008 to 20012, 20020 and 20038 to 20040 (20004 needs mini-game prizes on). | Each of the twelve holds a money pouch or a trap, never a part, medal or the Spreader. With `include_missable_locations` on they may hold anything. | |
+| LC-15 | P0 | 20038 castle cellar medal (chapter 8), 20039 and 20040 Rubberobo base medal room chests (chapter 5) | Take the medal at the step trigger (18,23) of the deepest cellar floor. In the medal room wait until the chest side is open, open the chests at (3,6) and (2,9), then walk to (5,7). | One check each, sent once; no medal (Dragon or Ninja) and no money received. After the chest at (3,6) the step at (5,7) must not take $100 from the wallet (wallet before and after the step are the same). | |
+| LC-16 | P0 | 20024, 20025 Rubberobo base entrance and 20042-20044 Kodine Kingdom water maze, after the ending | In chapter 9: get the rally badge (Partsun Rally opening), pass the guard at the base with the Periscope and take both entrance chests from the sewage canal; fly with the Silver Locket to the Kodine Kingdom, talk to Margarita in the flower garden, then take the three water maze pickups (the ones at (21,3) and (4,15) set only the event's value). | One check each, sent once, no part received. Generated with the story goal, each of the five holds a money pouch or a trap; with a medal or medapart goal they may hold anything. | |
+
+Stage 2 (nine more spots, 33 in all): V1 and the walks on the original Metabee USA ROM are done (see
+`docs/CALIBRATION_NOTES.md`, fifth pass). LC-15 and LC-16 and the new spots of LC-12 and LC-14 are not run yet; V2 (all
+four versions) and V3 (the client) are still open.
 
 Open points of the first run (stage 1): 20020 and 20026-20028 and 20036 were only seen sent on connecting or loading a
 story save, not opened by hand with the client connected; the live test was on Metabee USA only. M3 is answered for
