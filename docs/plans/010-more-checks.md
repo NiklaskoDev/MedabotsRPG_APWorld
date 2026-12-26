@@ -229,7 +229,7 @@ are missable). Stage 3 adds up to 17, stage 4 adds 6.
   on the other three. V3, live with the client on Metabee USA only: 20014, 20021 and 20030-20035 were collected by hand
   and sent exactly once with no vanilla reward; 20020, 20026, 20027, 20028 and 20036 were sent when the client
   connected or a later save was loaded (not opened by hand with the client connected). The other three versions were
-  not tried live. M7 is still open.
+  not tried live. M7 was answered later, see Missing measurements.
 - **M3 done for the stage-1 rows.** Measured on Metabee USA, from chapter 9 saves (after the credits, the latest
   chapter) with the
   patched ROM of build a744a95, BizHawk 2.9.1, no client: walked from Riverview, 20014 (267) and 20021 (349, back
@@ -270,8 +270,9 @@ are missable). Stage 3 adds up to 17, stage 4 adds 6.
 - **M6 (answered for 384; stage 3 for 780 and 877):** whether 384 (20002), 780 and 877 are on the only story path
   (opcode
   `0x6B` in the script, or a play-test log).
-- **M7 (stage 1, risk, still open):** how much money comes in from elsewhere (do Robattles pay?). The Melt head costs $6
-  in chapter 5, and stage 1 blanks $11 before chapter 5 (20020 and 20021).
+- **M7 (stage 1, answered):** how much money comes in from elsewhere (do Robattles pay?). The Melt head costs $6 in
+  chapter 5, and stage 1 blanks $11 before chapter 5 (20020 and 20021). Robattles pay nothing, but each win gives a part
+  and part shops buy parts; no payment up to chapter 5 can lock the story (CALIBRATION_NOTES).
 
 ## Reuse
 - `data/locations.json` rows, `neutralize`, `detect` (`event`, `event_value`, `all`), `missable`, `requires: "Story
@@ -343,7 +344,7 @@ None. Never commit ROMs, saves or savestates, and never put local paths or user 
    table in CALIBRATION_NOTES.
 5. V2 (BizHawk, start by number) on the patched ROM of all four versions and the original; V3 (client connected, Metabee
    USA): spots opened in natural play, each check sent once, no vanilla reward. A spot becomes a check only after
-   someone reached it in the game. M7 stays open.
+   someone reached it in the game.
 6. Rows 20014, 20020, 20021, 20026-20028 and 20030-20036 as `verified` with `detect: event`, one `neutralize` opcode and
    a
    `_note`; `region` where the object exists only from chapter 7 or 8; 20020 `missable`.
@@ -421,8 +422,8 @@ missable
   paste its results only. **Recommended: a.**
 
 ## Risks / follow-ups
-- Money: blanking more money chests lowers income before the $6 Melt head in chapter 5 (M7). If income is too thin,
-  move money chests before chapter 5 to stage 3 or keep them vanilla.
+- Money: blanking more money chests lowers income before the $6 Melt head in chapter 5. M7 showed that this cannot lock
+  the story, so no money chest has to move or stay vanilla.
 - Masks were read on Metabee USA, and the object lists match in all four ROMs. V1 repeats the check per ROM.
 - "Persistent" by mask still needs the map to be reachable (M3, answered for the stage-1 rows). A failed walk makes the
   spot missable, not absent.
