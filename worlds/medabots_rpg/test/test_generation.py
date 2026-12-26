@@ -32,7 +32,7 @@ ALL_LOCATIONS = {"shopsanity": True, "shuffle_minigame_prizes": True, "trainer_r
 
 SPREADER = "Head: Spreader (Churlybear)"
 SPREADER_LOCATION = "Medabot Island - Surprise Site Right Locker"
-NINJA = "Ninja Park - Hide & Seek House Tour Prize"
+NINJA = "Ninja Park - Warehouse Rubberobo Chase Reward"
 
 
 def item_names(world_test):
@@ -85,6 +85,11 @@ class TestDefaults(MedabotsTestBase):
                 meta = json.loads(archive.read("meta.json"))
         self.assertFalse(meta["allow_unverified"])
         self.assertEqual(meta["data_hash"], self.world.data.content_hash)
+        self.assertEqual(meta["format"], 3)
+        self.assertEqual([fix["name"] for fix in meta["bug_fixes"]], ["ninja_park_warehouse"])
+
+    def test_the_renamed_location_keeps_its_id(self):
+        self.assertEqual(self.world.location_name_to_id[NINJA], 20013)
 
     def test_filler_item_is_a_money_pouch(self):
         self.assertTrue(self.world.get_filler_item_name().startswith("Money Pouch"))

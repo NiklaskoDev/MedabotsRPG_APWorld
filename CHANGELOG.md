@@ -55,6 +55,10 @@ Calibration against Medabots: Metabee Version (USA) in BizHawk; see `docs/CALIBR
 - Money pouches add $10, $50 and $200 instead of $2, $10 and $50 (the game keeps money in cents), in line with the
   game's own chests and prizes.
 - *Rubberobo Base - Medal Room Medal* is now *Rubberobo Base - Medal Room Chest* (the room holds money).
+- The patch format is now 3 (it lists the bug fixes it repairs).
+- *Ninja Park - Hide & Seek House Tour Prize* is now *Ninja Park - Warehouse Rubberobo Chase Reward*: the hide-and-seek
+  tour is the contest in the Ninja House, while this prize is for chasing the Rubberobos out of the warehouse. The ID
+  stays 20013; YAMLs that name the old location must use the new name.
 
 ### Fixed
 
@@ -78,6 +82,11 @@ Calibration against Medabots: Metabee Version (USA) in BizHawk; see `docs/CALIBR
   finished, whatever the result (new detection type `all`, here events 2018 and 1971). The park exists only after the
   ending, so the location now requires Story Complete and holds only filler when that is the goal. This changes the
   data, so seeds and patches made before it are refused: generate and patch them again.
+- **The Ninja Park warehouse job can be started.** In the English releases the Rubberobo in front of the warehouse
+  names an empty event script, so the scene that sends him inside never plays and the Ninja Park prize could not be
+  reached (found in the play-test). The patch now points him at the missing scene (script 1964), and examining him
+  starts it. Patching stops if the ROM does not hold the expected bytes exactly once. This changes the data, so seeds
+  and patches made before it are refused: generate and patch them again.
 
 ### Removed
 

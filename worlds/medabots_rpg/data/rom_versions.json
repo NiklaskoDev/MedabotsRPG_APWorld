@@ -1,5 +1,5 @@
 {
-  "_comment": "ROM identification and table offsets for the four English GBA releases. Source: STulling/Medabots-Randomizer (MIT), see NOTICE. Offsets are file offsets; 'header_id' is the 18 bytes at header_offset (12-byte title + 4-byte game code + 2-byte maker code). 'medal_table_offset' (30 entries of 16 bytes, the base data of every medal) was found by calibration: the game's add-medal routine at 0x08041D70 (Metabee USA) reads it, and the same 480 bytes sit at the listed offset in each version.",
+  "_comment": "ROM identification and table offsets for the four English GBA releases. Source: STulling/Medabots-Randomizer (MIT), see NOTICE. Offsets are file offsets; 'header_id' is the 18 bytes at header_offset (12-byte title + 4-byte game code + 2-byte maker code). 'medal_table_offset' (30 entries of 16 bytes, the base data of every medal) was found by calibration: the game's add-medal routine at 0x08041D70 (Metabee USA) reads it, and the same 480 bytes sit at the listed offset in each version. 'bug_fixes' are byte patterns the patch replaces to repair bugs of the English releases (measured in all four ROMs).",
   "header_offset": "0xA0",
   "header_length": 18,
   "versions": [
@@ -59,5 +59,13 @@
     "part_table": {"bytes": "0F220200231508010800"},
     "encounter_table": {"bytes": "000000009BF59BA79BF5"},
     "starter_medal": {"bytes": "010200565D01621701", "target_adjust": -1}
+  },
+  "bug_fixes": {
+    "_comment": "Bugs of the English releases that every patch repairs. 'find' must occur exactly once in the ROM, otherwise patching stops; 'replace' has the same length and is written in its place.",
+    "ninja_park_warehouse": {
+      "_note": "Object record of the Rubberobo at (3,6) in map 173 (Ninja Park - Main Area): x, y, u16 0x4000 | script 1963, u16 graphics, u16 chapter mask 0x0200 (chapter 9). Script 1963 only ends, and no object record names script 1964 (the Rubberobo runs into the warehouse, events 1963 and 1964 done), so the warehouse job (location 20013) cannot be reached (play-test D4). Naming script 1964 lets him start it when examined. Found once in each ROM: Metabee EU 0x482C34, Metabee US 0x483180, Rokusho EU 0x482C54, Rokusho US 0x4831A0.",
+      "find": "0306AB4710100002",
+      "replace": "0306AC4710100002"
+    }
   }
 }

@@ -7,9 +7,9 @@ from unittest import mock
 
 from .. import rom as rom_module
 from ..data_loader import get_world_data
-from ..rom import ApIdentity, MedabotsRPGProcedurePatch, collect_rewrites, write_patch
+from ..rom import ApIdentity, MedabotsRPGProcedurePatch, collect_bug_fixes, collect_rewrites, write_patch
 from ..rom_info import RomError, identify_header, identify_rom
-from .support import SCRIPT_START, TEST_SCRIPT, build_rom, unverified_data, verified_data
+from .support import BUG_FIX_AREA, SCRIPT_START, TEST_SCRIPT, build_rom, unverified_data, verified_data
 
 SHIPPED = get_world_data()
 UNVERIFIED = unverified_data()
@@ -88,13 +88,15 @@ class TestIdentityBlock(unittest.TestCase):
 
 
 class TestApplyingPatches(unittest.TestCase):
-    def test_only_the_identity_block_changes(self):
+    def test_only_the_identity_block_and_the_bug_fix_change(self):
         rom = build_rom()
         patched = apply_patch(rom)
         changed = [i for i, (a, b) in enumerate(zip(rom, patched, strict=True)) if a != b]
-        self.assertTrue(changed)
-        self.assertGreaterEqual(changed[0], BLOCK)
-        self.assertLess(changed[-1], BLOCK + BLOCK_SIZE)
+        self.assertEqual(changed[0], BUG_FIX_AREA + 2)
+        in_block = changed[1:]
+        self.assertTrue(in_block)
+        self.assertGreaterEqual(in_block[0], BLOCK)
+        self.assertLess(in_block[-1], BLOCK + BLOCK_SIZE)
         identity = ApIdentity.unpack(patched[BLOCK:BLOCK + BLOCK_SIZE])
         self.assertEqual((identity.slot, identity.player_name, identity.unverified), (1, "Ash", False))
         self.assertEqual(identity.seed_digest, ApIdentity.digest_seed("seed-1"))
@@ -148,7 +150,7 @@ class TestScriptRewrites(unittest.TestCase):
         start = SCRIPT_START + 0x1C
         self.assertEqual(patched[start:start + 8], bytes([0, 0, 0x00, 0x3A, 0x00, 0x32, 0, 0]))
         changed = [i for i, (a, b) in enumerate(zip(rom, patched, strict=True)) if a != b and i < BLOCK]
-        self.assertEqual(changed, [start, start + 1, start + 6, start + 7])
+        self.assertEqual(changed, [BUG_FIX_AREA + 2, start, start + 1, start + 6, start + 7])
 
     def test_several_opcodes_and_scripts(self):
         patched = apply_patch(self.rom_with_rewards(), locations=[self.location(opcodes=("3C", "3A"))])
@@ -181,3 +183,66 @@ class TestScriptRewrites(unittest.TestCase):
         rom[SCRIPT_START - 0x8000] = 0x12  # break the bank header
         with self.assertRaisesRegex(RomError, "bank header"):
             apply_patch(bytes(rom), locations=[self.location()])
+
+
+class TestBugFixes(unittest.TestCase):
+    """Bugs of the English releases are repaired by replacing bytes that occur exactly once."""
+
+    fix = SHIPPED.rom.bug_fixes["ninja_park_warehouse"]
+
+    def assertRepaired(self, patched: bytes):
+        self.assertEqual(patched[BUG_FIX_AREA:BUG_FIX_AREA + len(self.fix.replacement)], self.fix.replacement)
+
+    def test_the_shipped_warehouse_fix_points_the_rubberobo_at_script_1964(self):
+        pattern, replacement = self.fix.pattern, self.fix.replacement
+        self.assertEqual(pattern, bytes.fromhex("0306AB4710100002"))
+        self.assertEqual(replacement, bytes.fromhex("0306AC4710100002"))
+        self.assertEqual(int.from_bytes(pattern[2:4], "little"), 0x4000 | 1963)
+        self.assertEqual(int.from_bytes(replacement[2:4], "little"), 0x4000 | 1964)
+        self.assertEqual([i for i, (a, b) in enumerate(zip(pattern, replacement, strict=True)) if a != b], [2])
+
+    def test_the_warehouse_rubberobo_is_repaired(self):
+        self.assertRepaired(apply_patch(build_rom()))
+
+    def test_every_supported_version_is_repaired(self):
+        for version in SHIPPED.rom.versions:
+            with self.subTest(version=version.id):
+                self.assertRepaired(apply_patch(build_rom(version.header_id)))
+
+    def test_repair_and_reward_rewrites_together(self):
+        rewards = TestScriptRewrites()
+        patched = apply_patch(rewards.rom_with_rewards(), locations=[rewards.location()])
+        start = SCRIPT_START + 0x1C
+        self.assertEqual(patched[start:start + 8], bytes([0, 0, 0x00, 0x3A, 0x00, 0x32, 0, 0]))
+        self.assertRepaired(patched)
+
+    def test_missing_bytes_stop_the_patch(self):
+        with self.assertRaisesRegex(RomError, "bug fix 'ninja_park_warehouse' repairs were not found.*"
+                                              "stopped before it could damage"):
+            apply_patch(build_rom(bug_fixes=False))
+
+    def test_bytes_found_twice_stop_the_patch(self):
+        rom = bytearray(build_rom())
+        rom[BUG_FIX_AREA + 0x100:BUG_FIX_AREA + 0x100 + len(self.fix.pattern)] = self.fix.pattern
+        with self.assertRaisesRegex(RomError, "occur more than once"):
+            apply_patch(bytes(rom))
+
+    def test_an_already_repaired_rom_is_refused(self):
+        rom = bytearray(build_rom())
+        rom[BUG_FIX_AREA:BUG_FIX_AREA + len(self.fix.replacement)] = self.fix.replacement
+        with self.assertRaisesRegex(RomError, "not found"):
+            apply_patch(bytes(rom))
+
+    def test_data_without_bug_fixes_leaves_the_rom_alone(self):
+        data = dataclasses.replace(VERIFIED, rom=dataclasses.replace(VERIFIED.rom, bug_fixes={}))
+        rom = build_rom(bug_fixes=False)
+        patched = apply_patch(rom, build_data=data, installed_data=data)
+        changed = [i for i, (a, b) in enumerate(zip(rom, patched, strict=True)) if a != b]
+        self.assertTrue(changed)
+        self.assertGreaterEqual(changed[0], BLOCK)
+        self.assertLess(changed[-1], BLOCK + BLOCK_SIZE)
+
+    def test_collect_bug_fixes_lists_hex(self):
+        self.assertEqual(collect_bug_fixes(SHIPPED.rom), [
+            {"name": "ninja_park_warehouse", "find": "0306AB4710100002", "replace": "0306AC4710100002"}])
+

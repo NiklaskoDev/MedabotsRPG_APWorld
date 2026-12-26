@@ -100,12 +100,21 @@ class Signature:
 
 
 @dataclass(frozen=True)
+class BugFix:
+    """Bytes the patch replaces to repair a bug of the English releases; ``pattern`` must occur exactly once."""
+
+    pattern: bytes
+    replacement: bytes
+
+
+@dataclass(frozen=True)
 class RomInfo:
     header_offset: int
     header_length: int
     versions: tuple[RomVersion, ...]
     unsupported_prefixes: Mapping[str, str]
     signatures: Mapping[str, Signature]
+    bug_fixes: Mapping[str, BugFix]
 
     def identify(self, header: bytes) -> RomVersion | None:
         """Match the ROM header bytes against the supported versions."""
@@ -305,6 +314,13 @@ def _int(value: Any, what: str) -> int:
         raise DataError(f"{what}: expected an integer or hex string, got {value!r}") from exc
 
 
+def _hex(value: Any, what: str) -> bytes:
+    try:
+        return bytes.fromhex(value)
+    except (TypeError, ValueError) as exc:
+        raise DataError(f"{what}: expected a hex string, got {value!r}") from exc
+
+
 def _parse_tables(raw: Mapping[str, Any]) -> GameTables:
     return GameTables(
         no_part_id=raw["no_part_id"],
@@ -346,12 +362,21 @@ def _parse_rom(raw: Mapping[str, Any]) -> RomInfo:
         for name, sig in raw["signatures"].items()
         if isinstance(sig, dict)
     }
+    bug_fixes = {
+        name: BugFix(
+            _hex(fix.get("find"), f"bug_fixes.{name}.find"),
+            _hex(fix.get("replace"), f"bug_fixes.{name}.replace"),
+        )
+        for name, fix in raw.get("bug_fixes", {}).items()
+        if isinstance(fix, dict)
+    }
     return RomInfo(
         header_offset=_int(raw["header_offset"], "header_offset"),
         header_length=raw["header_length"],
         versions=versions,
         unsupported_prefixes=dict(raw["unsupported_header_prefixes"]),
         signatures=signatures,
+        bug_fixes=bug_fixes,
     )
 
 
@@ -642,6 +667,11 @@ def validate(data: WorldData) -> list[str]:
             problems.append(f"{version.id}: header_id must be {data.rom.header_length} characters")
     problems += [f"duplicate ROM header id {dup!r}" for dup in _duplicates(v.header_id for v in data.rom.versions)]
     problems += [f"duplicate ROM version id {dup!r}" for dup in _duplicates(v.id for v in data.rom.versions)]
+    for name, fix in data.rom.bug_fixes.items():
+        if not fix.pattern or len(fix.pattern) != len(fix.replacement):
+            problems.append(f"bug fix {name!r}: 'find' and 'replace' must be non-empty and of the same length")
+        elif fix.pattern == fix.replacement:
+            problems.append(f"bug fix {name!r}: 'replace' changes nothing")
 
     # Areas: unique names, known parents declared earlier, a single root, every map owned exactly once
     names = [area.name for area in data.areas]
