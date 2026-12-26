@@ -260,8 +260,9 @@ Make a savestate right before each.
 Open points of the first run (stage 1): 20020 and 20026-20028 and 20036 were only seen sent on connecting or loading a
 story save, not opened by hand with the client connected; the live test was on Metabee USA only. M3 is answered for
 the stage-1 rows: from chapter 9 saves each spot was reachable from Riverview and its object present (see
-`docs/CALIBRATION_NOTES.md`); going back in the middle of chapter 8 was not walked. M7 (the blanked money chests before
-chapter 5 lower the income before the Melt head) is not done.
+`docs/CALIBRATION_NOTES.md`); going back in the middle of chapter 8 was not walked. M7 is answered: the blanked money
+chests before chapter 5 cannot lock the story, because part shops buy parts and the water taxi is free for a player
+without money.
 
 ## 8. Traps
 

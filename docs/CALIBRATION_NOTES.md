@@ -328,8 +328,26 @@ in a natural playthrough). The chapter mask alone was wrong for most of the firs
   closed objects are present in chapter 9; the way itself was walked with the unmodified save for six castle chests
   (20030-20035). Limits: Metabee USA only (the chapter masks are the same in all four ROMs, V1); going back in the
   middle of chapter 8 was not walked. 20020 stays missable, so no missable flag changes and nine rows stay missable.
-  M7 (where money comes from before the $6 Melt head in chapter 5; the two money rows before it blank $11) is still
-  open.
+* **M7 answered: the blanked money chests cannot lock the story.** Up to chapter 5 the player gets $50 (145), $1 or $2
+  from Kannie's boxes (402, 403) and $3 (624) from the story and pays $49.80 (269), $1 (330) and $3 (518), which leaves
+  about $0.20 to $1.20 once 20020 ($1) and 20021 ($10) are blanked. Robattles pay nothing (no change over 472 random ones
+  in the long play-test), but the winner takes a part, and **part shops also buy parts**, for $2.50 to $27 a head in the
+  lists seen. Selling was tried on Medabot Island (532) and in the ant tunnels (1586); the other shops (274, 987, 1134,
+  1141, 1403, 1719, 2029) open with the same opcode `0x59`. The three payments on the way, tried on the original
+  Metabee USA from story savestates with the wallet set by hand:
+  * Water taxi to Odoro Marsh (330, $1, chapter 2): the way back to Riverview is closed until the ride (315), so no shop
+    is in reach, but the Medabot takes a player with less than $1 for free (tried with $0 and $0.99). Only the ride
+    downstream is refused; taking it by mistake with $1.20 leaves $0.20, the second box in Kannie's house gives $1
+    again, and the ride back is free (410, read from its script).
+  * Food stall on Medabot Island (518, $3, chapter 3): refused with $2.40 (what a Money Drain leaves). The part shop on
+    the same square stays open; one part sold ($6.50) is enough.
+  * Melt head in the ant tunnels (1586, $6, chapter 5): the same shop buys parts; with $0.20, one head sold for $16.50
+    paid for it.
+  * The first Medabot (269) takes $49.80 without a test, and the wallet stops at $0, so an early Money Drain does no harm
+    (read from the ROM, not played).
+
+  The other money tests (`0x4E`: 195-197, 495, 1149, 1258) were not needed in the story playthrough. The money and shop
+  instructions and their objects are the same in all four ROMs. The payments after chapter 5 were not tried.
 * **Not taken on purpose.** 303 and 358 (parts that other scripts test), 534 (a trade), the Docks Warehouse pickups
   (blocked until chapter 9), 1509 (the Periscope) and the Rubberobo pickup 1503 (chapter 7 onward, stage 2). Script 1549
   (Rubberobo medal room chest 2, $100) needs a closer look first: the step scene 1552 takes the $100 back.
