@@ -5,9 +5,10 @@ updates:
     schedule:
       interval: weekly
 
-  # Development requirements (requirements-dev.txt). Only the project's own tools get version
-  # updates; every other line must match Archipelago's requirements.txt (setuptools: its
-  # ModuleUpdate.py) and is changed by hand when the minimum Archipelago version moves.
+  # Development requirements (requirements-dev.txt). Only the project's own tools (pytest, ruff) get
+  # version updates. Every other line must match Archipelago's pins (requirements.txt; docutils:
+  # WebHostLib/requirements.txt; setuptools: ModuleUpdate.py) and is changed by hand when the
+  # minimum Archipelago version moves.
   - package-ecosystem: pip
     directory: /
     schedule:
@@ -15,7 +16,6 @@ updates:
     allow:
       - dependency-name: pytest
       - dependency-name: ruff
-      - dependency-name: docutils
     groups:
       minor-and-patch:
         update-types: [minor, patch]

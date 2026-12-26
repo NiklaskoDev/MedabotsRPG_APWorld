@@ -1,6 +1,8 @@
 # 006 — Dependabot scope and secret-scan push trigger
 
 Status: implemented, GitHub checks pending (approved 2026-12-26: D1 A allow list, D2 A all branches with `workflow_dispatch`, D3 a CLAUDE.md)
+Correction (plan 008): docutils is not one of the project's own tools. It must match Archipelago's
+`WebHostLib/requirements.txt`, so it was pinned and removed from the `allow` list; only pytest and ruff remain.
 Type: fix
 Version impact: none — repository configuration only, nothing in the `.apworld` changes; no release.
 
