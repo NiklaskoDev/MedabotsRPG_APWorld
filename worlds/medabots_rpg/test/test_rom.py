@@ -177,7 +177,8 @@ class TestScriptRewrites(unittest.TestCase):
         rewrites = collect_rewrites(list(SHIPPED.locations))
         verified = {int(n) for loc in SHIPPED.locations if loc.verified for n in loc.neutralize["scripts"]}
         self.assertEqual({r["script"] for r in rewrites}, verified)
-        self.assertGreaterEqual({r["script"] for r in rewrites}, {267, 304, 349, 1509})
+        self.assertGreaterEqual({r["script"] for r in rewrites},
+                                {267, 304, 349, 1804, 2032, 2034, 865, 866, 875, 878, 879, 880, 881})
 
     def test_no_rewrites_means_no_script_lookup(self):
         """ROMs without a findable script bank can still be patched when nothing needs rewriting."""

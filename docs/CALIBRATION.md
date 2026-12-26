@@ -14,8 +14,8 @@ You are done when:
 * `tools/dev.sh test` passes, and a two-player test multiworld plays through (step 5).
 
 **Where things stand** (calibration of 2026-11-02, see [CALIBRATION_NOTES.md](CALIBRATION_NOTES.md) for every
-finding and how it was confirmed): the memory map is verified on Metabee (USA) and Rokusho (Europe); all 15 existing
-locations are verified (8 of them missable) and 11 are absent; the story order is confirmed; the goal is the ending's
+finding and how it was confirmed): the memory map is verified on Metabee (USA) and Rokusho (Europe); all 24 existing
+locations are verified (9 of them missable) and 11 are absent; the story order is confirmed; the goal is the ending's
 event 147, seen set after the staff roll. The world therefore counts as verified and seeds generate without
 `allow_unverified_build`.
 Rusty Armor and Medal Nap have no address to poke and stay unavailable. Step 5, the multiworld play-test, has passed
@@ -125,12 +125,18 @@ every reward opcode a row blanks occurs in its script. A reward script becomes a
 * it tests nothing before the reward: a trade (an item or part that the script tests and takes) is no free spot, and a
   part that some other script tests, such as a door that needs it, must not be removed;
 * the player can get to it from the chapter its object first exists in. The chapter mask alone is not enough: the map
-  must be reachable too (a character that blocks the door until chapter 9 makes the spot an after-ending spot).
+  must be reachable too (a character that blocks the door until chapter 9 makes the spot an after-ending spot), and
+  someone must have reached the spot in the game (walked to it, or its flag done in a natural playthrough).
 
 **Missable spots.** An object exists only in the chapters of its mask, and chapter 9 starts only after the ending. If
 the mask has a gap or stops before chapter 9 and the story does not force the spot (the script itself sets the next
 chapter, or a play-test shows it is the only way on), the row gets `"missable": true` and only holds filler unless
 `include_missable_locations` is on. A spot that exists in chapter 9 only gets `"requires": "Story Complete"`.
+
+**Regions.** A location sits in the area of its map unless its row names a later area with `"region"`: the map of a
+spot may be entered early while the object exists only from a later chapter on (Fort Fiyun and the Castle have objects
+from chapter 7 and 8). Two areas without maps, "Fort Fiyun Return" and "Castle Finale", hold those spots; a region
+before the area of the map is refused by the loader.
 
 New locations are added as new rows with a **new ID** (continue the numbering, never reuse or change an ID). Locations
 that turn out not to exist stay in the file with `"status": "absent"`; removing a row breaks existing seeds only if it

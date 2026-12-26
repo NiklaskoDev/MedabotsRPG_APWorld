@@ -116,7 +116,7 @@ class MedabotsRPGWorld(World):
         for note in self.pool.notes:
             logging.warning("Medabots RPG (%s): %s", self.player_name, note)
 
-        per_area = Counter(loc.area for loc in self.active_locations)
+        per_area = Counter(loc.region for loc in self.active_locations)
         # Only parts Ikki can fit on his first Tinpet count (all parts while their genders are not known).
         self.gates = part_gate_thresholds(self.data, self.options.battle_logic.current_key,
                                           self.pool.count_group(self.data, GROUP_USABLE_PARTS), per_area)

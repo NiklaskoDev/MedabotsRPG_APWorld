@@ -312,7 +312,7 @@ class TestLocationReport(unittest.TestCase):
         wanted = analyze_rom.location_scripts(DATA)
         self.assertEqual(wanted[1971], {0x3A, 0x38})
         self.assertEqual({n: wanted[n] for n in range(236, 242)}, dict.fromkeys(range(236, 242), {0x3C}))
-        self.assertTrue({267, 304, 349, 1509} <= wanted.keys())
+        self.assertTrue({267, 304, 349, 1804, 2032, 2034, 865, 866, 875, 878, 879, 880, 881} <= wanted.keys())
 
 
 class TestLocationReportCommandLine(unittest.TestCase):

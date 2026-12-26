@@ -82,6 +82,6 @@ item pool unless you enable **Include Version-Exclusive Items**.
 
 Item names and IDs come from documented game tables. The check locations, the memory addresses the client reads and
 the end of the story have been confirmed in BizHawk on Metabee (USA), and the addresses also on Rokusho (Europe). There
-are only 15 checks so far, and 8 of them can be missed (they only hold filler unless you turn on **Include Missable
+are only 24 checks so far, and 9 of them can be missed (they only hold filler unless you turn on **Include Missable
 Locations**). A first multiworld play-test, with all four ROM versions, has passed. Progress is tracked in the
 [project repository](https://github.com/NiklaskoDev/MedabotsRPG_APWorld).

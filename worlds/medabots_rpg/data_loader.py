@@ -166,6 +166,10 @@ class LocationDef:
     name: str
     map_name: str
     area: str
+    """The area that owns the map."""
+    region: str
+    """The area the location is placed in: ``area``, or the later story area its row names with ``"region"`` (the
+    object only exists from that chapter on, while its map lies in an earlier area)."""
     category: str
     status: str
     missable: bool = False
@@ -504,6 +508,7 @@ def _build_locations(areas: tuple[Area, ...], raw: Mapping[str, Any]) -> tuple[L
             name=entry["name"],
             map_name=entry["map"],
             area=area.name,
+            region=entry.get("region", area.name),
             category=entry["category"],
             status=entry.get("status", STATUS_CANDIDATE),
             missable=entry.get("missable", False),
@@ -575,6 +580,15 @@ def _neutralize_problems(loc: LocationDef, tables: GameTables) -> list[str]:
         return [f"location {loc.name!r}: 'neutralize' script numbers must be between 0 and {MAX_EVENT_FLAG}"]
     if any(not 0 <= op < len(tables.opcode_lengths) or op == tables.variable_length_opcode for op in opcodes):
         return [f"location {loc.name!r}: 'neutralize' opcodes must be fixed-length script opcodes"]
+    return []
+
+
+def _region_problems(loc: LocationDef, areas: tuple[Area, ...]) -> list[str]:
+    by_name = {area.name: area for area in areas}
+    if loc.region not in by_name:
+        return [f"location {loc.name!r} has unknown region {loc.region!r}"]
+    if loc.area in by_name and by_name[loc.region].index < by_name[loc.area].index:
+        return [f"location {loc.name!r}: region {loc.region!r} lies before the area {loc.area!r} of its map"]
     return []
 
 
@@ -711,6 +725,7 @@ def validate(data: WorldData) -> list[str]:
     for loc in data.locations:
         if loc.map_name not in tables.maps:
             problems.append(f"location {loc.name!r} references unknown map {loc.map_name!r}")
+        problems += _region_problems(loc, data.areas)
         if loc.category not in categories:
             problems.append(f"location {loc.name!r} has unknown category {loc.category!r}")
         if loc.status not in (STATUS_CANDIDATE, STATUS_VERIFIED, STATUS_ABSENT):

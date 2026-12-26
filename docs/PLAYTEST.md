@@ -155,7 +155,7 @@ if time allows.
 |---|---|---|---|---|
 | PF-1 | P0 | `tools/dev.sh lint` and `tools/dev.sh test` | Both pass. | |
 | PF-2 | P0 | Build the apworld, install it into a clean Archipelago 0.6.8 (`custom_worlds`), open the WebHost or launcher options page and the game page. | The world loads, the options page shows six groups, the game page and setup guide render. | |
-| PF-3 | P0 | Generate from the unmodified default YAML (no `allow_unverified_build`). | Generates. 13 locations (15 with mini-game prizes). The spoiler lists no Rusty Armor or Medal Nap, even with the default trap weights. | |
+| PF-3 | P0 | Generate from the unmodified default YAML (no `allow_unverified_build`). | Generates. 22 locations (24 with mini-game prizes). The spoiler lists no Rusty Armor or Medal Nap, even with the default trap weights. | |
 
 ## 2. Generating and patching
 
@@ -253,10 +253,10 @@ Make a savestate right before each.
 | LC-9 | P0 | 20013 Ninja Park, warehouse job | After the ending (chapter 9), examine the Rubberobo in front of the warehouse (map 173, from (3,7)), do the warehouse job and finish it. | Nothing sent on waking up in Ikki's room after the ending or when the job starts; sent once at the end whatever the result; neither money nor Repair Spring received. The Rubberobo stays gone after leaving the map and after reloading a save. | |
 | LC-10 | P1 | The absent rows | Look at the Rosewood medal-room display, the left surprise-site locker, buy something in each shop. | Nothing is sent and nothing odd happens. | |
 | LC-11 | P1 | Items from checks | Each check holds an item for someone; find items for `Bee` itself and for `Roku`. | Own items arrive as `Found …`; items for `Roku` do not appear in `Bee`'s game. | |
-| LC-12 | P0 | 20014, 20020, 20021, 20024 Old Factory medal, Mt. Odori right side, Odoro Marsh lower floor, Rubberobo base entrance | Walk to each spot in natural play (savestate nearest in the story) and take it. | One check each, sent once; the vanilla reward (the Tortoise or Snake medal, $1, $10, the Full Moused part) is not received; the object is gone afterwards and stays gone after a reload. | |
-| LC-14 | P1 | A missable spot holds filler | Generate with the default options; check the spoiler for 20002, 20004, 20006 and 20008 to 20012 (20004 needs mini-game prizes on). | Each of the eight holds a money pouch or a trap, never a part, medal or the Spreader. With `include_missable_locations` on they may hold anything. | |
+| LC-12 | P0 | 20014, 20020, 20021 Old Factory medal, Mt. Odori right side (treasure island), Odoro Marsh lower floor | Walk to each spot in natural play (savestate nearest in the story) and take it. | One check each, sent once; the vanilla reward (the Tortoise or Snake medal, $1, $10) is not received; the object is gone afterwards and stays gone after a reload. | |
+| LC-13 | P0 | 20026-20028 Fort Fiyun (factory, maze) and 20030-20036 Castle deep cellar | Visit the maps in chapter 5 and 3 and again in chapter 7 and 8. | The objects are absent before chapter 7 and 8 and there afterwards; each is taken once with one check and no vanilla reward (two give a Medabot, which must not arrive); the money boxes give no money. | |
+| LC-14 | P1 | A missable spot holds filler | Generate with the default options; check the spoiler for 20002, 20004, 20006, 20008 to 20012 and 20020 (20004 needs mini-game prizes on). | Each of the nine holds a money pouch or a trap, never a part, medal or the Spreader. With `include_missable_locations` on they may hold anything. | |
 
-LC-13 is kept for stage 2 of plan 010: the objects of chapters 7 and 8 must be absent before their chapter.
 
 ## 8. Traps
 

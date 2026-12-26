@@ -48,6 +48,6 @@ def location_name_groups(data: WorldData) -> dict[str, set[str]]:
     """Locations grouped by area and by category, for hints and ``exclude_locations``."""
     groups: dict[str, set[str]] = {}
     for loc in data.locations:
-        groups.setdefault(loc.area, set()).add(loc.name)
+        groups.setdefault(loc.region, set()).add(loc.name)
         groups.setdefault(data.location_categories[loc.category], set()).add(loc.name)
     return groups

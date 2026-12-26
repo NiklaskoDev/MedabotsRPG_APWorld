@@ -203,15 +203,29 @@ old are missable), stage 3 adds up to 17, stage 4 adds 9.
   reserved. This is why the Persistent rule now also asks for a free way to the map. The three trainer Robattles in the
   same warehouse (289, 290, 291) are after-goal as well, so stage 4 has 6 persistent fights, not 9 (63, 183, 324, 326,
   328, 407).
-- **Counts.** Stage 1 is **4 new locations** (20014, 20020, 20021, 20024), **15 in total**, plus the eight existing rows
-  that become missable (20002, 20004, 20006, 20008-20012). Stage 2 is 18 (33 in total). Every count in this plan that
-  assumes 11 or 20 or 22 is reduced accordingly; the stage 1 table above lists 11 candidates, of which 303, 358, 534 and
-  286, 284, 287, 285 are not taken. The npc_gift category stays without locations for now.
+- **Walking results (Metabee USA, 2026-12-26).**
+  - 20014 (267) and 20021 (349) were walked to and taken in chapter 4. 349 is reached by the back entrance of the cave
+    (map 34 (2,16), map 38, map 36); the water taxi is closed after chapter 2.
+  - 20020 (304) lies on the treasure island. The ferry is a chapter 2 scene (299/301); afterwards only the Periscope
+    (chapter 8) gets there. The row stays, but `missable`.
+  - 20024 (1509) is behind the sewage canal and needs the Periscope (chapter 8). It leaves stage 1 and stays in stage
+    2 with region Castle Finale; ID 20024 stays reserved.
+  - The ten late-game spots (20026-20028, 20030-20036) were taken in the natural story playthrough. They enter stage 1
+    together with the region rule of stage 2 (D1 = B), by the programmer's decision.
+- **A spot becomes a check only after someone reached it in the game** (walked to it, or its flag was done in a natural
+  playthrough). The chapter mask alone was wrong for most of the first candidates (the warehouse sailor, the ferry, the
+  Periscope), and a static test cannot see a blocked way.
+- **1549 (20039)** needs a closer look before its stage: the step scene 1552 takes the $100 back.
+- **Counts.** Stage 1 is the missable fix (eight existing rows) plus **13 new locations**: 20014, 20020 (missable),
+  20021 and the ten late-game rows (20026-20028 region Fort Fiyun Return, 20030-20036 region Castle Finale). That
+  gives **24 checks in total** (22 in the default categories). Stage 2 is the rest: 20024, 20025, 20038-20044 and what
+  the closer looks clear. Every count above that assumes 11, 20, 22 or 33 is superseded by this. The npc_gift category
+  stays without locations for now.
 - **Object word.** The 16-bit word of an object keeps the script number in its low 12 bits; bits 13 and 14 are object
   flags (the Nae medals 236-241 carry `0x2000`), bit 15 is the step trigger. (The plan's `flags<<14` was wrong.)
 - **V1 done.** `analyze_rom.py --locations --scripts ...` on the four ROMs: 190 lists with pointers inside the ROM, 2177
   objects of 2089 scripts, identical in all four, chapters 0 to 9 only. The `object_table_offset` values of this plan
-  are confirmed. The four stage-1 scripts and 534 and the warehouse four parse, hold the expected reward opcode and set
+  are confirmed. The 13 stage-1 scripts, 1509, 534 and the warehouse four parse, hold the expected reward opcode and set
   their own flag; only 534 tests something before its reward.
 
 ## Missing measurements
@@ -279,7 +293,7 @@ old are missable), stage 3 adds up to 17, stage 4 adds 9.
 None. Never commit ROMs, saves or savestates, and never put local paths or user names into location names or docs.
 
 ## Steps
-**Stage 1 (missable fix + 11 locations, target 0.3.0)**
+**Stage 1 (missable fix + 13 locations with the region rule, target 0.3.0; see "Measured after approval")**
 0. M6 for 384, then `"missable": true` on the existing rows per D2, with the `missable` ID test and a CHANGELOG "Fixed"
    entry. If D2 = a, this step is independent of the rest and can ship on its own.
 1. M2: find the part-test opcode in scripts 868/870 and list the tested part ids on all four ROMs. Add the result to

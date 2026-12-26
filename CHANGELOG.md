@@ -9,10 +9,15 @@ a first multiworld play-test, but it has few checks so far.
 
 ### Added
 
-- **BREAKING** (seeds and patches of an earlier version are refused, generate and patch again): four new checks, so the
-  world has 15. Riverview - Old Factory Medal, Mt. Odori - Right Side Pickup ($1), Odoro Marsh - Lower Floor Pickup
-  ($10) and Rubberobo Base - Entrance Pickup 1. Their scripts and map objects are the same in all four ROMs (only the
-  Old Factory medal differs).
+- **BREAKING** (seeds and patches of an earlier version are refused, generate and patch again): 13 new checks, so the
+  world has 24. Riverview - Old Factory Medal, Mt. Odori - Right Side Pickup ($1, only until the ferry scene of
+  chapter 2 is over, so missable), Odoro Marsh - Lower Floor Pickup ($10), the Fort Fiyun factory and maze pickups
+  (a Medabot and two parts) and seven pickups in the Castle's deep cellar (a part, a Medabot and five money boxes).
+  Their scripts and map objects are the same in all four ROMs (only the Old Factory medal differs).
+- **BREAKING:** two new story areas without maps, Fort Fiyun Return and Castle Finale, between the Kodine Kingdom and
+  the Ninja Park (13 areas). The pickups that exist only from chapter 7 or 8 on belong to them (new optional
+  `region` of a location row), so they cannot hold what an earlier area needs. With Battle Logic, the share of
+  medaparts an area asks for is a little smaller than before, because the share grows with the area's position.
 - `tools/analyze_rom.py` reads the map objects (position, chapters, step trigger) and reports, for chosen scripts or all
   scripts a location blanks, what they give, who else sets their flag and what they test before the reward
   (`--scripts`, `--locations`). `rom_versions.json` holds the object table offset of each version.

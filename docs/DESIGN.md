@@ -90,8 +90,11 @@ Every effect is also lifted after five minutes even if the game never reports th
 entries are unknown in a verified memory map is dropped from the pool at generation (and fizzles in the client).
 
 ### Logic
-* A linear chain of eleven story areas collapsed from the documented map table. Each area has a *Cleared* event that
-  opens the next; the last area's event is the goal. The order is provisional and lives in `data/regions.json`.
+* A linear chain of thirteen story areas collapsed from the documented map table. Each area has a *Cleared* event that
+  opens the next; the last area's event is the goal. The order lives in `data/regions.json`. A location sits in the
+  area of its map, unless its row has a `region`: the maps of Fort Fiyun and the Castle are entered early, but some of
+  their objects exist only in chapter 7 and 8, so those spots sit in the two areas without maps (Fort Fiyun Return,
+  Castle Finale) between the Kodine Kingdom and the Ninja Park. The gate counts use the region.
 * `battle_logic` (off / relaxed / standard) additionally gates each area behind a growing share of the medaparts in the
   pool (0 in the first area up to 15 % / 30 % in the last), **capped at half the number of locations in the earlier
   areas**, so the parts a gate needs can always be found before it. Only *usable* medaparts count, the ones of the
