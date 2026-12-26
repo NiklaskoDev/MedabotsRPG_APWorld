@@ -11,7 +11,7 @@ platformdirs>=4.0
 certifi>=2024.0
 cymem>=2.0.8
 orjson>=3.10
-typing_extensions>=4.12
+typing_extensions>=4.16.0
 pathspec>=0.12
 setuptools<81
 
