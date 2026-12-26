@@ -44,7 +44,7 @@ jobs:
       tag: ${{ steps.tag.outputs.tag }}
       prerelease: ${{ steps.notes.outputs.prerelease }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: actions/setup-python@v5
@@ -108,7 +108,7 @@ jobs:
     permissions:
       contents: write # needed to push the tag
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Create the annotated tag and push it
         env:
           TAG: ${{ needs.verify.outputs.tag }}
