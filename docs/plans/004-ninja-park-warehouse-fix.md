@@ -1,6 +1,6 @@
 # 004 — Repair the Ninja Park warehouse, so location 20013 can be reached
 
-Status: approved (2026-12-26: all three decisions as recommended: (a) `bug_fixes` section, (a) always, (a) rename to "Ninja Park - Warehouse Rubberobo Chase Reward")
+Status: implemented (fix/ninja-park-warehouse), BizHawk check passed; approved (2026-12-26: all three decisions as recommended: (a) `bug_fixes` section, (a) always, (a) rename to "Ninja Park - Warehouse Rubberobo Chase Reward")
 Type: fix
 Version impact: none. This is a fix under `[Unreleased]`, and the world stays `0.1.0` (no bump or tag without the
 programmer's word). `rom_versions.json` changes, and `locations.json` too if decision 3 is (a) or (b). Either way

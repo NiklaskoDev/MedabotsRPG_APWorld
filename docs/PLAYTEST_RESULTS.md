@@ -37,11 +37,21 @@ filler, but with a collection goal it can be an item somebody needs.
 
 *A repair works.* The Rubberobo's own record (`03 06 AB 47`, found once in each ROM) names script 1963. Changed to
 `03 06 AC 47` in a copy of the patched ROM, he stays until examined with A; then the missing scene plays and the
-warehouse opens. Checked on Metabee (USA) up to the open door. The alternative is to mark 20013 `absent`. Not decided.
+warehouse opens. Checked on Metabee (USA) up to the open door.
 
 *Fixed by plan 004:* the patch now repairs this record in every patch (patch format 3, `bug_fixes` in
-`rom_versions.json`), and 20013 is renamed "Ninja Park - Warehouse Rubberobo Chase Reward". The BizHawk check (plan 004,
-Verification) is still pending.
+`rom_versions.json`), and 20013 is renamed "Ninja Park - Warehouse Rubberobo Chase Reward". **Checked, all pass** (new seed,
+patched with the frozen Archipelago 0.6.8 client, BizHawk 2.9.1, Metabee USA, no script started by hand):
+
+| Check | Observed |
+|---|---|
+| Patching the four clean ROMs | Each changes the one record byte, 59 bytes of reward no-ops and the identity block, nothing else. A second patch is refused. |
+| The scene | The Rubberobo waits until examined from (3,7), then script 1964 plays; events 1963 and 1964 done, warehouse open. |
+| The job | Nothing sent when it starts. One Rubberobo caught, then out: `Money Drain Trap to Bee (Ninja Park - Warehouse Rubberobo Chase Reward)`, once. No prize money ($247.80 → $185.85 is the trap). |
+| Staying gone | After leaving and re-entering the park, and after an in-game save, a full reboot and re-entering: no Rubberobo, no scene, nothing sent again. |
+
+The best result (all four caught, no Repair Spring) was played in the eighth run; its ROM differs from this one only in
+the repaired byte. Rokusho and the European versions were checked by their patched bytes only, not played.
 
 *Name.* The game calls the contest inside the Ninja House the "Hide & Seek House Tour". Location 20013 is a different
 job: chasing the Rubberobos out of the souvenir shop owner's warehouse.
