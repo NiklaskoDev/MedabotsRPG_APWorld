@@ -178,7 +178,14 @@ class TestScriptRewrites(unittest.TestCase):
         verified = {int(n) for loc in SHIPPED.locations if loc.verified for n in loc.neutralize["scripts"]}
         self.assertEqual({r["script"] for r in rewrites}, verified)
         self.assertGreaterEqual({r["script"] for r in rewrites},
-                                {267, 304, 349, 1804, 2032, 2034, 865, 866, 875, 878, 879, 880, 881})
+                                {267, 304, 349, 1804, 2032, 2034, 865, 866, 875, 878, 879, 880, 881,
+                                 893, 1503, 1509, 1549, 1550, 1552, 1736, 1766, 1767, 1768})
+
+    def test_the_medal_room_chest_and_the_scene_that_takes_its_money_back_are_both_blanked(self):
+        """1549 gives $100 (3A) and 1552 takes it back (3B); blanking only the gift would cost the player $100."""
+        rewrites = {r["script"]: r["opcodes"] for r in collect_rewrites(list(SHIPPED.locations))}
+        self.assertEqual(rewrites[1549], [0x3A, 0x3B])
+        self.assertEqual(rewrites[1552], [0x3A, 0x3B])
 
     def test_no_rewrites_means_no_script_lookup(self):
         """ROMs without a findable script bank can still be patched when nothing needs rewriting."""

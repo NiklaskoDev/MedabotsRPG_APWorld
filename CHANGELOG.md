@@ -7,6 +7,19 @@ a first multiworld play-test, but it has few checks so far.
 
 ## [Unreleased]
 
+### Added
+
+- **BREAKING** (seeds and patches of an earlier version are refused, generate and patch again): 9 new checks, so the
+  world has 33 (31 with the default options). The Rubberobo base entrance chests (two parts), the Kodine Kingdom flower
+  garden (a Medabot) and water maze (three parts), the Castle's deep cellar medal, and two money chests of the base's
+  medal room ($100 and $50). Three are missable (the castle medal, chapter 8 only, and the two medal room chests,
+  chapter 5 only), and five exist only after the ending, so with the story goal they only hold filler (with a medal or
+  medapart goal they are real checks, like the Ninja Park prize). In all, 12 checks are missable and 6 are after the
+  ending. The $100 chest also blanks the step scene that takes the $100 back, so the player does not lose their own
+  money. Their scripts and map objects are the same in all four ROMs (only the castle medal differs). Every
+  script was started on the patched ROMs of all four versions, and every spot was collected by hand with the client
+  connected on Metabee USA.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

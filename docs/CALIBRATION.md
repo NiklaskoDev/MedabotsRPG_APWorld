@@ -14,8 +14,8 @@ You are done when:
 * `tools/dev.sh test` passes, and a two-player test multiworld plays through (step 5).
 
 **Where things stand** (calibration of 2026-11-02, see [CALIBRATION_NOTES.md](CALIBRATION_NOTES.md) for every
-finding and how it was confirmed): the memory map is verified on Metabee (USA) and Rokusho (Europe); all 24 existing
-locations are verified (9 of them missable) and 11 are absent; the story order is confirmed; the goal is the ending's
+finding and how it was confirmed): the memory map is verified on Metabee (USA) and Rokusho (Europe); all 33 existing
+locations are verified (12 of them missable, 6 only after the ending) and 11 are absent; the story order is confirmed; the goal is the ending's
 event 147, seen set after the staff roll. The world therefore counts as verified and seeds generate without
 `allow_unverified_build`.
 Rusty Armor and Medal Nap have no address to poke and stay unavailable. Step 5, the multiworld play-test, has passed
@@ -109,7 +109,9 @@ For each location in `data/locations.json`:
    if a script does not parse or holds no such instruction. Reward opcodes: `36` item, `38` part, `3A` money, `3C`
    medal, `3D` Medabot. Scripts are addressed by number because a script's position in the ROM differs between
    Metabee and Rokusho, while its number does not. Apply the patch, trigger the event and confirm that the vanilla
-   reward is gone, the flag is still set and the story continues.
+   reward is gone, the flag is still set and the story continues. A reward that a later scene takes back (the medal room
+   chest 1549 gives $100 and the step scene 1552 takes $100, opcode `3B`) is blanked in both scripts, otherwise the
+   scene would take the player's own money.
 3. Check the name (`Area - Place Reward`), the `map` (it decides the area) and whether the spot can be missed
    (`"missable": true`). Set `"status": "verified"`. A spot that holds no reward or cannot be detected gets
    `"status": "absent"`: its row (and ID) stays, but it is never selected.
@@ -125,8 +127,10 @@ every reward opcode a row blanks occurs in its script. A reward script becomes a
 * it tests nothing before the reward: a trade (an item or part that the script tests and takes) is no free spot, and a
   part that some other script tests, such as a door that needs it, must not be removed;
 * the player can get to it from the chapter its object first exists in. The chapter mask alone is not enough: the map
-  must be reachable too (a character that blocks the door until chapter 9 makes the spot an after-ending spot), and
-  someone must have reached the spot in the game (walked to it, or its flag done in a natural playthrough).
+  must be reachable too (a character that blocks the door until chapter 9 makes the spot an after-ending spot, so do a
+  statue that stays shut, a guard who wants an item of chapter 9, or a shore that lies across open water until the
+  Periscope), and someone must have reached the spot in the game (walked to it, or its flag done in a natural
+  playthrough).
 
 **Missable spots.** An object exists only in the chapters of its mask, and chapter 9 starts only after the ending. If
 the mask has a gap or stops before chapter 9 and the story does not force the spot (the script itself sets the next

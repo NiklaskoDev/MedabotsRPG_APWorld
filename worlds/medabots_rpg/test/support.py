@@ -60,6 +60,11 @@ CHAPTER_BYTE = 2047
 SMALL_POUCH, MEDIUM_POUCH, LARGE_POUCH = 1000, 5000, 20000
 """What the money pouches add, in cents ($10, $50, $200); test_data checks them against items.json."""
 
+MISSABLE_IDS = frozenset({20002, 20004, 20006, 20008, 20009, 20010, 20011, 20012, 20020, 20038, 20039, 20040})
+"""The locations that can be left behind (plan 010, chapter masks of the map objects). One set for every test."""
+AFTER_ENDING_IDS = frozenset({20013, 20024, 20025, 20042, 20043, 20044})
+"""The locations that exist only after the ending (``requires: "Story Complete"``)."""
+
 
 def medal_table() -> bytes:
     """An invented ROM medal table (30 entries of 16 bytes) shaped like the game's."""

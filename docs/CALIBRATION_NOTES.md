@@ -101,8 +101,8 @@ Useful for trying a reward without playing to it (all addresses Metabee USA, sam
 ## What is left
 
 1. **Rusty Armor and Medal Nap** need client code that edits the battle part records; no single address exists.
-2. **More locations.** `analyze_rom.py` lists 180 reward scripts; the world uses 35 rows (24 verified, 11 absent). The
-   fourth pass below added thirteen; plan 010 (`docs/plans/010-more-checks.md`) lists the next ones.
+2. **More locations.** `analyze_rom.py` lists 180 reward scripts; the world uses 44 rows (33 verified, 11 absent). The
+   fourth pass below added thirteen and the fifth nine; plan 010 (`docs/plans/010-more-checks.md`) lists the next ones.
 3. **Step 5**, the two-player play-test, including a real playthrough to the ending.
 
 The goal and the money pouches, listed here before, were done in the third pass.
@@ -351,3 +351,59 @@ in a natural playthrough). The chapter mask alone was wrong for most of the firs
 * **Not taken on purpose.** 303 and 358 (parts that other scripts test), 534 (a trade), the Docks Warehouse pickups
   (blocked until chapter 9), 1509 (the Periscope) and the Rubberobo pickup 1503 (chapter 7 onward, stage 2). Script 1549
   (Rubberobo medal room chest 2, $100) needs a closer look first: the step scene 1552 takes the $100 back.
+
+## Fifth pass: stage 2 of plan 010
+
+Nine more locations (20024, 20025 and 20038-20044), which makes 33 verified rows: medal 3, chest 27, boss 1, mini-game
+2. 12 of them are missable and 6 exist only after the ending. V1 was run on all four original ROMs and every spot was
+walked to and taken by hand on the original Metabee USA ROM, from savestates of the natural story playthrough (random
+encounters off), in BizHawk 2.9.1.
+
+* **V1, static.** All nine scripts parse and are the same in the four ROMs (only the medal of 893 differs: Dragon in
+  Metabee, Ninja in Rokusho). Nothing else sets or clears their flags, none tests anything before its reward, and no
+  part is on the M2 list.
+* **1766 and 1767 set no done flag,** only the event's value to 1, so their rows detect `event_value` with value 1. The
+  other seven set the done flag (1736 also the value 1).
+* **1549 and 1552.** Script 1549 gives $100 and arms the step scene 1552 at (5,7), which takes the $100 back (`3B`).
+  Blanking only the gift would let the scene take $100 of the player's own money, so the row blanks `3A` and `3B` in
+  both scripts. Measured: $14.20 before, $114.20 after 1549, $164.20 after 1550, $64.20 after the scene, so only the
+  $100 goes back.
+* **The medal room chests** (1549 at (3,6), 1550 at (2,9)) are closed when the player first comes in and open later in
+  chapter 5. Their objects exist in chapter 5 only, so both are missable (1548 already was).
+* **The base entrance (1503, 1509) is after the ending.** The masks (7 to 9 and 5 to 9) promise more than the game gives:
+  the statue in Medaropolis Area 2 is the only door to the base. It stays shut in chapter 8 (walked right after getting
+  the Periscope), and in chapter 7 its script is text only. In chapter 9 a guard (1518) turns the player away without
+  the rally badge (item `0x2C`), which only the Partsun Rally opening (1034, chapter 9) hands out. With the badge and the
+  Periscope both chests were taken from the sewage canal. In chapter 5 there is no Periscope. Both rows have
+  `"requires": "Story Complete"`.
+* **The water maze (1766, 1767, 1768) is after the ending.** In chapter 6 all three lie across open water and the player
+  has no Periscope. In chapter 9 the Silver Locket flies to the Kodine Kingdom from outdoors; Babonera (1780) blocks the
+  shore until the player, badge in hand, has talked to Margarita in the flower garden (1750). Then all three were taken.
+* **The flower garden (1736) is a normal row.** It was taken in chapter 6 in the natural playthrough, and in chapter 9
+  (flag cleared in RAM first) the chest is closed, reachable and gives its Medabot.
+* **The castle medal (893)** exists in chapter 8 only (a step trigger at (18,23)) and can be passed by, so it is
+  missable, in region Castle Finale.
+
+| Script | ID | Reward | Object (map, x, y) | Kind | Detect | Blanked |
+|---|---|---|---|---|---|---|
+| 1509 | 20024 | part Full Moused | Rubberobo Secret Base - Entrance (4,3) | after the ending | event | `38` |
+| 1503 | 20025 | part Reza-Rector | same (17,3) | after the ending | event | `38` |
+| 893 | 20038 | medal (Dragon / Ninja) | Castle - Downstairs even further (18,23), step | missable | event | `3C` |
+| 1549 | 20039 | money $100 | Rubberobo Secret Base - Medal Room (3,6) | missable | event | `3A`, `3B` (also in 1552) |
+| 1550 | 20040 | money $50 | same (2,9) | missable | event | `3A` |
+| 1736 | 20041 | Medabot | Kodine Kingdom - Flower Garden (13,11) | normal | event | `3D` |
+| 1766 | 20042 | part Pop-N-Eye | Kodine Kingdom - Water Maze (21,3), step | after the ending | event_value 1 | `38` |
+| 1768 | 20043 | part Purple Fins | same (14,9) | after the ending | event | `38` |
+| 1767 | 20044 | part Reflect Mirror | same (4,15) | after the ending | event_value 1 | `38` |
+
+* **V2, patched ROMs** (build of commit 8355e7d, one generated four-player seed with one slot per game version). The
+  nine scripts and 1552, started twice each on all four versions: the first start sets the own flag (value 8; 1736 ends
+  at 9; 1766 and 1767 at 1) and gives no part, medal, Tinpet or money, the second changes nothing. 1552 takes nothing
+  from a wallet with $2. In one batch on Metabee Europe four runs (1503, 1509, 1736, 1766) did not come to rest and the
+  Tinpet table changed. It did not happen again in the repeats (1503 five times, 1766 four times, 1509 and 1736
+  twice each; also after a fresh start and in the same order), so those repeats count. The cause was not found; the test emulator's
+  window takes the keyboard focus when it starts.
+* **V3, live with the client** (same seed, Metabee USA, local server without automatic release): all nine spots
+  collected by hand, each sent exactly once and nothing received from the game. After 1549 the step scene 1552 left the
+  wallet alone, and 893 opened no medal name entry. 1736 was opened in chapter 6 on a fresh server, because a later save
+  had already reported it. The other three versions were not tried live.

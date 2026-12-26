@@ -5,7 +5,7 @@ from collections import Counter
 
 from ..data_loader import DataError, DictDataSource, get_world_data, load_world_data
 from ..items import item_name_groups
-from .support import LARGE_POUCH, MEDIUM_POUCH, SMALL_POUCH, genderless_data, raw_data
+from .support import AFTER_ENDING_IDS, LARGE_POUCH, MEDIUM_POUCH, MISSABLE_IDS, SMALL_POUCH, genderless_data, raw_data
 
 
 class TestShippedData(unittest.TestCase):
@@ -35,7 +35,14 @@ class TestShippedData(unittest.TestCase):
                                                               {"type": "event", "flag": 1971}]})
         self.assertEqual(prize.requires, "Story Complete")
         self.assertTrue(prize.after_goal)
-        self.assertEqual([loc.id for loc in self.data.locations if loc.after_goal], [20013])
+
+    def test_the_spots_after_the_ending_are_exactly_those_the_story_opens_late(self):
+        """20013 (the park exists in chapter 9 only) and the five spots of stage 2: the base entrance (a guard wants the
+        rally badge of chapter 9, the statue stays shut before) and the water maze (open water, no Periscope before)."""
+        after = {loc.id for loc in self.data.locations if loc.after_goal}
+        self.assertEqual(after, AFTER_ENDING_IDS)
+        for loc in self.data.locations:
+            self.assertEqual(loc.after_goal, loc.requires == "Story Complete", loc.name)
 
     def test_item_counts(self):
         kinds = [item.kind for item in self.data.items]
@@ -55,37 +62,56 @@ class TestShippedData(unittest.TestCase):
         self.assertEqual(self.data.location_by_name["Odoro Marsh - Squidguts Battle Reward"].id, 20003)
         self.assertEqual(self.data.location_by_name["Riverview - Old Factory Medal"].id, 20014)
         self.assertEqual(self.data.location_by_name["Castle - Deep Cellar Pickup 1"].id, 20030)
+        self.assertEqual(self.data.location_by_name["Rubberobo Base - Entrance Pickup 1"].id, 20024)
+        self.assertEqual(self.data.location_by_name["Castle - Deep Cellar Medal"].id, 20038)
+        self.assertEqual(self.data.location_by_name["Kodine Kingdom - Water Maze Pickup 3"].id, 20044)
 
     def test_ids_of_dropped_candidates_stay_unused(self):
         """20019 and 20022 hold parts that other scripts test, 20015-20018 lie behind a sailor who leaves in chapter 9,
-        20023 is a trade for a chapter 9 item, 20024 needs the Periscope of chapter 8, 20025 waits for stage 2 and
-        20029 holds the Slipper part that doors test (plan 010)."""
+        20023 is a trade for a chapter 9 item and 20029 holds the Slipper part that doors test (plan 010)."""
         used = {loc.id for loc in self.data.locations}
-        reserved = {*range(20015, 20020), 20022, 20023, 20024, 20025, 20029}
+        reserved = {*range(20015, 20020), 20022, 20023, 20029}
         self.assertEqual(used & reserved, set())
 
     def test_verified_locations_per_category(self):
         """Fails when a row silently moves category or a verified row is added without updating the count."""
         verified = Counter(loc.category for loc in self.data.locations if loc.verified)
-        self.assertEqual(dict(verified), {"medal": 2, "chest": 19, "boss": 1, "minigame": 2})
+        self.assertEqual(dict(verified), {"medal": 3, "chest": 27, "boss": 1, "minigame": 2})
 
     def test_the_missable_locations_are_exactly_those_that_can_be_left_behind(self):
         """Chapter mask of the map object (analyze_rom.py --locations): 20002 chapter 2, 20004 chapters 3 and 9, 20006
         chapter 3, 20008-20012 chapter 5. 20020 is reached by a ferry of chapter 2 (later only with the Periscope of
-        chapter 8). The rest exist until the ending or are forced by the story."""
+        chapter 8). 20038 exists in chapter 8 only (a step trigger that can be passed by), 20039 and 20040 in chapter
+        5 only (the medal room chests). The rest exist until the ending or are forced by the story."""
         missable = {loc.id for loc in self.data.locations if loc.missable}
-        self.assertEqual(missable, {20002, 20004, 20006, 20008, 20009, 20010, 20011, 20012, 20020})
+        self.assertEqual(missable, MISSABLE_IDS)
+        self.assertEqual(len(missable), 12)
 
     def test_the_late_game_spots_sit_in_the_areas_of_their_chapter(self):
         """Their maps lie in the Fort Fiyun and Castle areas, but the objects exist from chapter 7 and 8 on."""
         regions = {loc.id: (loc.area, loc.region) for loc in self.data.locations if loc.region != loc.area}
         fort = ("Fort Fiyun", "Fort Fiyun Return")
         castle = ("Castle", "Castle Finale")
-        self.assertEqual(regions, {20026: fort, 20027: fort, 20028: fort, **dict.fromkeys(range(20030, 20037), castle)})
+        self.assertEqual(regions, {20026: fort, 20027: fort, 20028: fort, **dict.fromkeys(range(20030, 20037), castle),
+                                   20038: castle})
 
     def test_a_location_without_a_region_sits_in_the_area_of_its_map(self):
         locker = self.data.location_by_name["Medabot Island - Surprise Site Right Locker"]
         self.assertEqual((locker.area, locker.region), ("Medabot Island", "Medabot Island"))
+
+    def test_the_water_maze_spots_without_a_done_flag_are_detected_by_the_events_value(self):
+        """Scripts 1766 and 1767 set no done flag, only the value 1 of their event (measured, plan 010 stage 2)."""
+        for location_id, script in ((20042, 1766), (20044, 1767)):
+            loc = next(loc for loc in self.data.locations if loc.id == location_id)
+            self.assertEqual(loc.detect, {"type": "event_value", "flag": script, "value": 1})
+            self.assertEqual(loc.neutralize, {"scripts": [script], "opcodes": ["38"]})
+
+    def test_the_medal_room_chest_is_blanked_with_the_scene_that_takes_its_money_back(self):
+        """Script 1549 gives $100 and arms the step scene 1552, which takes $100 back (opcode 3B). Blanking only the
+        gift would let the scene take $100 of the player's own money."""
+        chest = next(loc for loc in self.data.locations if loc.id == 20039)
+        self.assertEqual(chest.neutralize, {"scripts": [1549, 1552], "opcodes": ["3A", "3B"]})
+        self.assertEqual(chest.detect, {"type": "event", "flag": 1549})
 
     def test_an_event_detection_names_the_script_that_sets_the_flag(self):
         """Script n owns event n. Exception: 20001 (six medals share event 230)."""
