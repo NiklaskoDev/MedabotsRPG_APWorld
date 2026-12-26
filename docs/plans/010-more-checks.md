@@ -1,6 +1,7 @@
 # 010 — More checks
 
-Status: approved (2026-12-26: all decisions D1 to D8 as recommended); stage 1 amended, see "Measured after approval"
+Status: approved (2026-12-26: all decisions D1 to D8 as recommended); stage 1 amended, see "Measured after approval";
+stage 2 amendment approved on 2026-12-26, see "Stage 2, measured"
 Type: feature
 Version impact: minor per stage (`0.3.0` for stage 1, `0.4.0` for stage 2, …) — new locations change the data hash, so
 seeds and patches of an earlier version are refused (pre-1.0, so minor, marked **BREAKING** in the changelog). No
@@ -100,24 +101,21 @@ that become missable (D2) are 20002, 20004, 20006 and 20008-20012; with 20020 th
 | 20029 | 803 | its part (Slipper) is tested by doors (M2); ID unused |
 | 20037 | 405 | its part (Heavyweighter) is tested by another script (M2); ID unused |
 
-**Stage 2: persistent from chapter 7, needs the region rule (2 rows)**
+**Stage 2 as measured (9 rows; replaces the two stage 2 tables of the first draft)**
 
-| ID | Script | Name | Map (x,y) | Chapters | Reward | Region |
-|---|---|---|---|---|---|---|
-| 20024 | 1509 | Rubberobo Base - Entrance Pickup 1 | Rubberobo Secret Base - Entrance (4,3) | 5-9 (Periscope) | part | Castle Finale |
-| 20025 | 1503 | Rubberobo Base - Entrance Pickup 2 | Rubberobo Secret Base - Entrance (17,3) | 7-9 | part | Fort Fiyun Return |
+| ID | Script | Name | Map (x,y) | Reward | Kind | Region | Detect | Blanked |
+|---|---|---|---|---|---|---|---|---|
+| 20024 | 1509 | Rubberobo Base - Entrance Pickup 1 | Rubberobo Secret Base - Entrance (4,3) | part (Full Moused) | after the ending | map | event | `38` |
+| 20025 | 1503 | Rubberobo Base - Entrance Pickup 2 | same (17,3) | part (Reza-Rector) | after the ending | map | event | `38` |
+| 20038 | 893 | Castle - Deep Cellar Medal | Castle - Downstairs even further (18,23), step | medal (Dragon; Ninja in Rokusho) | missable (ch8) | Castle Finale | event | `3C` |
+| 20039 | 1549 | Rubberobo Base - Medal Room Chest 2 | Rubberobo Secret Base - Medal Room (3,6) | money $100 | missable (ch5) | map | event | `3A` and `3B` in 1549 and 1552 |
+| 20040 | 1550 | Rubberobo Base - Medal Room Chest 3 | same (2,9) | money $50 | missable (ch5) | map | event | `3A` |
+| 20041 | 1736 | Kodine Kingdom - Flower Garden Pickup | Kodine Kingdom - Flower Garden (13,11) | Medabot (D3) | normal | map | event | `3D` |
+| 20042 | 1766 | Kodine Kingdom - Water Maze Pickup 1 | Kodine Kingdom - Water Maze (21,3), step | part (Pop-N-Eye) | after the ending | map | event_value 1 | `38` |
+| 20043 | 1768 | Kodine Kingdom - Water Maze Pickup 2 | same (14,9) | part (Purple Fins) | after the ending | map | event | `38` |
+| 20044 | 1767 | Kodine Kingdom - Water Maze Pickup 3 | same (4,15) | part (Reflect Mirror) | after the ending | map | event_value 1 | `38` |
 
-**Stage 2: missable (7)**, all `"missable": true`
-
-| ID | Script | Name | Map (x,y) | Chapters | Reward |
-|---|---|---|---|---|---|
-| 20038 | 893 | Castle - Deep Cellar Medal | Castle - Downstairs even further (18,23), step | 8 | medal (differs in Rokusho) |
-| 20039 | 1549 | Rubberobo Base - Medal Room Chest 2 | Rubberobo Secret Base - Medal Room (3,6) | 5 | money $100 (closer look: step scene 1552 takes it back) |
-| 20040 | 1550 | Rubberobo Base - Medal Room Chest 3 | same (2,9) | 5 | money $50 |
-| 20041 | 1736 | Kodine Kingdom - Flower Garden Pickup | Kodine Kingdom - Flower Garden (13,11) | 6, 9 | Medabot (D3) |
-| 20042 | 1766 | Kodine Kingdom - Water Maze Pickup 1 | Kodine Kingdom - Water Maze (21,3), step | 6, 9 | part |
-| 20043 | 1768 | Kodine Kingdom - Water Maze Pickup 2 | same (14,9) | 6, 9 | part |
-| 20044 | 1767 | Kodine Kingdom - Water Maze Pickup 3 | same (4,15) | 6, 9 | part |
+"After the ending" is `"requires": "Story Complete"`, as for 20013. Reasons under "Stage 2, measured".
 
 **Stage 3 (wait for measurements): items, chapter 9 (11)**
 
@@ -253,6 +251,34 @@ are missable). Stage 3 adds up to 17, stage 4 adds 6.
   are confirmed. The 13 stage-1 scripts, 1509, 534 and the warehouse four parse, hold the expected reward opcode and set
   their own flag; only 534 tests something before its reward.
 
+## Stage 2, measured (2026-12-26, amendment)
+V1 on all four original ROMs; the ways walked in BizHawk 2.9.1 on the original Metabee USA ROM, all nine spots taken by
+hand from savestates of the natural story playthrough (random encounters off).
+- **V1:** all nine scripts parse and are the same in the four ROMs (only the medal of 893 differs). Nothing else sets
+  or clears their flags, and none tests anything before its reward. No part is on the M2 list.
+- **1766 and 1767 set no done flag,** only the event's value to 1. They need `event_value`. The other seven set the
+  done flag (1736 also the value 1).
+- **1549 and 1552:** 1549 gives $100 and arms the step scene 1552 at (5,7), which takes $100 back (`3B`). If only the
+  gift were blanked, the scene would take $100 of the player's own money. So the row blanks `3A` and `3B` in both
+  scripts. Measured: $14.20, after 1549 $114.20, after 1550 $164.20, after the scene $64.20. Only the $100 goes back.
+- **The chest side of the medal room** is closed when the player first comes in and open later in chapter 5, before
+  LC-6. Both objects exist in chapter 5 only, so 1549 and 1550 stay missable.
+- **The base entrance (1503, 1509) is after the ending.** The masks (7-9 and 5-9) promise more than the game gives: the
+  statue in Medaropolis Area 2 is the only door to the base, and it stays shut in chapter 8 (walked, right after
+  getting the Periscope); in chapter 7 its script is text only. In chapter 9 a guard (1518) turns the player away
+  without the rally badge (item 0x2C), which only the Partsun Rally opening (1034, chapter 9) hands out. With the badge
+  and the Periscope both chests were taken from the canal. In chapter 5 there is no Periscope.
+- **The water maze (1766-1768) is after the ending.** In chapter 6 all three lie across open water and there is no
+  Periscope. In chapter 9 the Silver Locket flies to the Kodine Kingdom from outdoors. Babonera (1780) blocks the shore
+  until the player, badge in hand, has talked to Margarita in the flower garden (1750); then all three were taken.
+- **The flower garden (1736) is not missable.** It was taken in chapter 6 in the natural playthrough, and in chapter 9
+  (flag cleared in RAM first) the chest is closed, reachable and gives its Medabot.
+- **893** exists in chapter 8 only and can be passed by: missable.
+- **Effect.** 33 checks: medal 3, chest 27, boss 1, minigame 2. 12 are missable and 6 are after the ending. With the
+  default options 15 spots can hold an important item (14 in 0.3.0); the other new spots hold filler. With
+  `include_missable_locations` it is three more. With a collection goal the after-ending spots count like 20013.
+- **Not measured yet:** V2 on the patched ROMs of all four versions and V3 with the client. Both follow the code.
+
 ## Missing measurements
 - **M1 (before stage 3):** item names for ids 0x00-0x36 (the game's item name text), plus the opcodes that test or take
   an item. Assumption to check: `0x37` takes an item (give/take pairs: `0x3A`/`0x3B`). The test opcode can be found in a
@@ -351,10 +377,15 @@ None. Never commit ROMs, saves or savestates, and never put local paths or user 
 7. Tests (below), docs, CHANGELOG `[Unreleased]` (Added, **BREAKING** data).
 
 **Stage 2 (9 locations, target 0.4.0)**
-1. V1-V3 for 1509, 1503, 893, 1549, 1550, 1736, 1766-1768; 1549 needs a closer look first (step scene 1552 takes the
-   $100
-   back). In V3, check that the ch7/ch8 objects are absent in earlier chapters (load a ch5 savestate and visit the map).
-2. Rows 20024, 20025 and 20038-20044 (region and missable as in the tables). Tests, docs, CHANGELOG.
+1. V1 and the walks (done, see "Stage 2, measured").
+2. Rows 20024, 20025 and 20038-20044 exactly as in the stage 2 table, each with a `_note`. No code change is expected:
+   `event_value`, `requires`, `missable`, `region` and two scripts in one `neutralize` all exist.
+3. Tests: counts per category (3, 27, 1, 2), the 12 missable IDs, the `region` override IDs (plus 20038), the 6
+   after-ending IDs, `event_value` for 20042 and 20044, and 1552 blanked together with 1549. From the last review of
+   stage 1: no hard-coded number in `test_goal_fits_the_pool`, and one shared set of the missable IDs.
+4. Docs and CHANGELOG as in "Docs per stage"; PLAYTEST gets the new spots in LC-12 and LC-14 and a case for the spots
+   after the ending (badge, Silver Locket, Periscope).
+5. V2 on the patched ROM of all four versions, V3 with the client on Metabee USA. Results into the docs.
 
 **Stage 3 (up to 17, target 0.5.0)**
 1. M1, M4, M5, M6. Only then V1-V3 for the rows of the stage-3 tables that the measurements clear. Rows that fail get
