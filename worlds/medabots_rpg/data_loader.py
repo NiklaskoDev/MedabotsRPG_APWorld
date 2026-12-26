@@ -86,6 +86,8 @@ class RomVersion:
     text_offset: int
     medal_table_offset: int
     """File offset of the 16-byte-per-medal base table the game builds new medal records from."""
+    object_table_offset: int
+    """File offset of the 190 pointers (one per map) to the lists of 8-byte map objects."""
 
 
 @dataclass(frozen=True)
@@ -349,6 +351,7 @@ def _parse_rom(raw: Mapping[str, Any]) -> RomInfo:
             starter_offset=_int(v["starter_offset"], f"{v['id']}.starter_offset"),
             text_offset=_int(v["text_offset"], f"{v['id']}.text_offset"),
             medal_table_offset=_int(v["medal_table_offset"], f"{v['id']}.medal_table_offset"),
+            object_table_offset=_int(v.get("object_table_offset"), f"{v['id']}.object_table_offset"),
         )
         for v in raw["versions"]
     )

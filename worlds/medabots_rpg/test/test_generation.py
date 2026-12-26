@@ -43,7 +43,7 @@ class TestDefaults(MedabotsTestBase):
     def test_one_item_per_location(self):
         real = [loc for loc in self.multiworld.get_locations(self.player) if loc.address is not None]
         self.assertEqual(len(self.multiworld.itempool), len(real))
-        self.assertEqual(len(real), 9)  # the default categories hold 11 rows, two of them absent from the game
+        self.assertEqual(len(real), 13)  # the default categories: 9 rows of the first calibration, 4 of the fourth
 
     def test_the_story_chain_is_beatable_only_with_everything(self):
         self.assertBeatable(False)
@@ -244,7 +244,8 @@ class TestImpossibleCollectionGoalIsLowered(MedabotsTestBase):
     options = {**MedabotsTestBase.options, "goal": "collect_medals", "goal_medal_count": 28}
 
     def test_goal_fits_the_pool(self):
-        self.assertEqual(self.world.pool.goal_medal_count, 8)
+        # Every slot but the Spreader's (13 locations, the Spreader is reserved) is a goal medal.
+        self.assertEqual(self.world.pool.goal_medal_count, 12)
         self.collect_all_but([])
         self.assertBeatable(True)
 
@@ -337,6 +338,42 @@ class TestLocationProgressTypes(MedabotsTestBase):
         both = dataclasses.replace(after, missable=True)
         self.assertIs(progress_type(both, make_options(include_missable_locations=True)),
                       LocationProgressType.EXCLUDED)
+
+
+class TestOnlyMedalPickups(MedabotsTestBase):
+    options = {**MedabotsTestBase.options, **NO_LOCATIONS, "shuffle_medal_pickups": True}
+
+    def test_both_medal_spots_exist_and_none_is_missable(self):
+        spots = [loc for loc in self.multiworld.get_locations(self.player) if loc.address is not None]
+        self.assertEqual(sorted(loc.name for loc in spots),
+                         ["Research Center - Nae's Medal Room Medal", "Riverview - Old Factory Medal"])
+        self.assertTrue(all(loc.progress_type is LocationProgressType.DEFAULT for loc in spots))
+
+
+class TestMissableSpotsHoldFiller(MedabotsTestBase):
+    """With the default option a spot that can be left behind never holds anything that is needed."""
+
+    options = {**ALL_LOCATIONS, "include_missable_locations": False}
+    run_default_tests = False  # the excluded right locker trade is not reserved a Spreader, so it may be unreachable
+
+    def test_exactly_the_missable_and_after_goal_spots_are_excluded(self):
+        excluded = {loc.address for loc in self.multiworld.get_locations(self.player)
+                    if loc.address is not None and loc.progress_type is LocationProgressType.EXCLUDED}
+        ids = {loc.id for loc in self.world.data.locations if loc.missable or loc.after_goal}
+        self.assertEqual(excluded, ids)
+        self.assertEqual(ids, {20002, 20004, 20006, 20008, 20009, 20010, 20011, 20012, 20013})
+
+    def test_they_only_receive_filler_in_a_real_fill(self):
+        for seed in range(3):
+            with self.subTest(seed=seed):
+                self.world_setup(seed=seed)
+                distribute_items_restrictive(self.multiworld)
+                for loc in self.multiworld.get_locations(self.player):
+                    if loc.progress_type is LocationProgressType.EXCLUDED:
+                        self.assertFalse(loc.item.advancement, loc.name)
+
+    def test_the_trade_reserves_no_spreader(self):
+        self.assertEqual(self.world.required_items, frozenset())
 
 
 class TestNinjaParkWithStoryGoal(MedabotsTestBase):

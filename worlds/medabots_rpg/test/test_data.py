@@ -1,6 +1,7 @@
 """The shipped game data must be consistent and its permanent IDs must never change."""
 import copy
 import unittest
+from collections import Counter
 
 from ..data_loader import DataError, DictDataSource, get_world_data, load_world_data
 from ..items import item_name_groups
@@ -52,6 +53,31 @@ class TestShippedData(unittest.TestCase):
         self.assertEqual(by_name["Money Drain Trap"].id, 13001)
         self.assertEqual(self.data.location_by_name["Research Center - Nae's Medal Room Medal"].id, 20001)
         self.assertEqual(self.data.location_by_name["Odoro Marsh - Squidguts Battle Reward"].id, 20003)
+        self.assertEqual(self.data.location_by_name["Riverview - Old Factory Medal"].id, 20014)
+        self.assertEqual(self.data.location_by_name["Rubberobo Base - Entrance Pickup 1"].id, 20024)
+
+    def test_ids_of_dropped_candidates_stay_unused(self):
+        """20019 and 20022 hold parts that other scripts test, 20015-20018 lie behind a sailor who leaves in chapter 9,
+        20023 is a trade for a chapter 9 item (plan 010)."""
+        used = {loc.id for loc in self.data.locations}
+        self.assertFalse(used & {20015, 20016, 20017, 20018, 20019, 20022, 20023})
+
+    def test_verified_locations_per_category(self):
+        """Fails when a row silently moves category or a verified row is added without updating the count."""
+        verified = Counter(loc.category for loc in self.data.locations if loc.verified)
+        self.assertEqual(dict(verified), {"medal": 2, "chest": 10, "boss": 1, "minigame": 2})
+
+    def test_the_missable_locations_are_exactly_those_that_can_be_left_behind(self):
+        """Chapter mask of the map object (analyze_rom.py --locations): 20002 chapter 2, 20004 chapters 3 and 9, 20006
+        chapter 3, 20008-20012 chapter 5. The rest exist until the ending or are forced by the story."""
+        missable = {loc.id for loc in self.data.locations if loc.missable}
+        self.assertEqual(missable, {20002, 20004, 20006, 20008, 20009, 20010, 20011, 20012})
+
+    def test_an_event_detection_names_the_script_that_sets_the_flag(self):
+        """Script n owns event n. Exception: 20001 (six medals share event 230)."""
+        for loc in self.data.locations:
+            if loc.verified and loc.id != 20001 and loc.detect["type"] == "event":
+                self.assertIn(loc.detect["flag"], loc.neutralize["scripts"], loc.name)
 
     def test_every_map_belongs_to_exactly_one_area(self):
         for map_name in self.data.tables.maps:
@@ -289,10 +315,15 @@ class TestValidation(unittest.TestCase):
             raw["memory_map"]["tables"]["parts_owned"]["size"] = 961
         self.assertRejected(mutate, "multiple of a stride")
 
+    def test_every_rom_version_needs_an_object_table_offset(self):
+        def mutate(raw):
+            raw["rom_versions"]["versions"][0].pop("object_table_offset")
+        self.assertRejected(mutate, "metabee_us.object_table_offset: expected an integer or hex string")
+
     def test_unowned_map(self):
         def mutate(raw):
-            raw["regions"]["areas"][0]["map_prefixes"].remove("Old Factory")
-        self.assertRejected(mutate, "'Old Factory' is owned by 0 areas")
+            raw["regions"]["areas"][0]["map_prefixes"].remove("Medabots Museum")
+        self.assertRejected(mutate, "'Medabots Museum' is owned by 0 areas")
 
     def test_area_declared_before_its_parent(self):
         def mutate(raw):
