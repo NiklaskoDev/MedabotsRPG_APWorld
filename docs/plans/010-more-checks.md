@@ -277,7 +277,9 @@ hand from savestates of the natural story playthrough (random encounters off).
 - **Effect.** 33 checks: medal 3, chest 27, boss 1, minigame 2. 12 are missable and 6 are after the ending. With the
   default options 15 spots can hold an important item (14 in 0.3.0); the other new spots hold filler. With
   `include_missable_locations` it is three more. With a collection goal the after-ending spots count like 20013.
-- **Not measured yet:** V2 on the patched ROMs of all four versions and V3 with the client. Both follow the code.
+- **V2 and V3 done** (build of commit 8355e7d): every script on the patched ROMs of all four versions, and all nine
+  spots collected by hand with the client on Metabee USA, each sent once. One batch on Metabee Europe misbehaved once
+  and could not be reproduced. Details in CALIBRATION_NOTES, "Fifth pass".
 
 ## Missing measurements
 - **M1 (before stage 3):** item names for ids 0x00-0x36 (the game's item name text), plus the opcodes that test or take

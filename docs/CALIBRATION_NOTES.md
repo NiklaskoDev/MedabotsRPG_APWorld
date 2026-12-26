@@ -396,5 +396,14 @@ encounters off), in BizHawk 2.9.1.
 | 1768 | 20043 | part Purple Fins | same (14,9) | after the ending | event | `38` |
 | 1767 | 20044 | part Reflect Mirror | same (4,15) | after the ending | event_value 1 | `38` |
 
-* **Not done yet:** V2 (every script started twice on the patched ROM of all four versions) and V3 (live with the client
-  on Metabee USA). Their results go here once they are made.
+* **V2, patched ROMs** (build of commit 8355e7d, one generated four-player seed with one slot per game version). The
+  nine scripts and 1552, started twice each on all four versions: the first start sets the own flag (value 8; 1736 ends
+  at 9; 1766 and 1767 at 1) and gives no part, medal, Tinpet or money, the second changes nothing. 1552 takes nothing
+  from a wallet with $2. In one batch on Metabee Europe four runs (1503, 1509, 1736, 1766) did not come to rest and the
+  Tinpet table changed. It did not happen again in the repeats (1503 five times, 1766 four times, 1509 and 1736
+  twice each; also after a fresh start and in the same order), so those repeats count. The cause was not found; the test emulator's
+  window takes the keyboard focus when it starts.
+* **V3, live with the client** (same seed, Metabee USA, local server without automatic release): all nine spots
+  collected by hand, each sent exactly once and nothing received from the game. After 1549 the step scene 1552 left the
+  wallet alone, and 893 opened no medal name entry. 1736 was opened in chapter 6 on a fresh server, because a later save
+  had already reported it. The other three versions were not tried live.

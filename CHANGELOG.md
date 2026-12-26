@@ -16,9 +16,9 @@ a first multiworld play-test, but it has few checks so far.
   chapter 5 only), and five exist only after the ending, so with the story goal they only hold filler (with a medal or
   medapart goal they are real checks, like the Ninja Park prize). In all, 12 checks are missable and 6 are after the
   ending. The $100 chest also blanks the step scene that takes the $100 back, so the player does not lose their own
-  money. Their scripts and map objects are the same in all four ROMs (only the castle medal differs). Checked statically
-  on all four ROMs and walked to on Metabee USA; running the scripts on the patched ROMs and playing with the client
-  are still to do.
+  money. Their scripts and map objects are the same in all four ROMs (only the castle medal differs). Every
+  script was started on the patched ROMs of all four versions, and every spot was collected by hand with the client
+  connected on Metabee USA.
 
 ## [0.3.0] - 2026-12-26
 
