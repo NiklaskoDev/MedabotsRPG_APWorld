@@ -354,6 +354,14 @@ Script facts from all four original ROMs; ways walked in BizHawk on the original
 - **Effect.** 48 checks: medal 5, chest 34, boss 4, minigame 2, npc_gift 3. 16 missable, 14 after the ending. With the
   default options 46 are active (minigame off) and 18 can hold an important item (15 in 0.4.0: the 3 boss rewards are
   new); with `include_missable_locations` 33. Trainer Robattles stay stage 4.
+- **Deviation (code): the part gates.** `per_area` in `worlds/medabots_rpg/__init__.py` now leaves out spots after the
+  ending. With a medal or medapart goal those spots are open, but they need the goal event, which needs every gate. The
+  four warehouse spots lie in the first area, so the gates asked for parts that could not be found in time and
+  `test_every_goal_small_and_large` (medapart goal 300, standard logic) failed to fill. Pinned by
+  `TestGatesIgnoreSpotsAfterTheEnding`. `test_goal_fits_the_pool` now uses chests only, its premise no longer held with
+  every category on.
+- **V2 and V3 done** (build of commit a5e74bd): all 18 scripts on the patched ROMs of all four versions, and all 15
+  spots collected by hand with the client on Metabee USA, each sent once. Details in CALIBRATION_NOTES, "Sixth pass".
 
 ## Missing measurements
 - **M1 (answered for the stage 3 rows, see "Stage 3, measured"; a full name list is not needed):** item names for ids

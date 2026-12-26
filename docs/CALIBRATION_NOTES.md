@@ -463,7 +463,21 @@ behind the rows are in the plan (`docs/plans/010-more-checks.md`, "Stage 3, meas
   every gate; the four Docks Warehouse spots lie in the first area, so the gates asked for parts that could not be
   found in time (a medapart goal of 300 failed to fill). The gates now count only the spots that do not require the
   ending.
-* **Not done yet:** V2 (every script started twice on the patched ROM of all four versions, with the preconditions set
-  first: chapter 4, event 171 at 0 and the giver's own event at 2 for 218-221; event 399 at 3 and events 402 and 403 at 0
-  for the boxes; the Fiyun Stone for 1705) and V3 (live with the client on Metabee USA, each spot sent once, no vanilla
-  reward). Their results go here once they are made.
+* **V2, patched ROMs** (build of commit a5e74bd, one generated four-player seed with one slot per game version). All 18
+  scripts, started twice each on all four versions, with the preconditions set first (218-221: chapter 4, event 171 at 0,
+  the giver's own event at 2; 402 and 403: both events 0, event 399 at 3; 1705: a Fiyun Stone in the bag). The first
+  start sets what the row detects and gives no part, medal, Tinpet, item or money; 1705 takes the stone; the second
+  start changes nothing. 219 in Metabee and 218 in Rokusho do nothing at all, they are not offered there. The original
+  Metabee USA ROM as the baseline gave the vanilla reward for 284, 402, 1705, 1779, 1992, 1994, 2101, 218 and the three
+  fights. The fight scripts 780, 877 and 1627 ran in test copies whose scripts keep only the fights, the rewards, the
+  flags and the chapter change, because their scenes need the right map; for 877 only the last of its Robattles was
+  kept. They were won once each, not started twice. Each won Robattle also gives the usual random part, on the original
+  too; the fixed parts (Tail End, Death Grin, Grade Hammer and Gold Hammer on Metabee USA) came from the original only.
+  877 won a Gold Hammer as its one random part on Metabee Europe and Rokusho USA, never both fixed ones.
+* **V3, live with the client** (same seed, Metabee USA, local server without automatic release): all fifteen spots
+  collected by hand from savestates, each sent exactly once and nothing received from the game except the random part of
+  each won Robattle (with the armor cheat). The first box sent only its own check, although it marks the other one as
+  shown; the second box sent the other check after the water taxi. The Ball Room took the Fiyun Stone and gave no medal.
+  1627 set chapter 6 as before. The slot's own pouch from the Ninja House arrived right after the pickup. 780 and
+  the last of 877's five Robattles were repeated on a server that did not know them, because a later save had already
+  reported both. The other three versions were not tried live.

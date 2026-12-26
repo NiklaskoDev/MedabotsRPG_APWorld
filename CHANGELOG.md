@@ -17,9 +17,9 @@ a first multiworld play-test, but it has few checks so far.
   pickups, a fourth Kodine Kingdom water maze pickup, the Ball Room medal (the Fiyun Stone trade stays as it is) and the
   two pickups of the Ninja House. 16 checks are missable (Kannie's boxes, Nae's gift and the right side medal are new)
   and 14 exist only after the ending, so with the story goal they only hold filler. The Medabots and parts those gifts
-  gave are replaced by your items. Nae's second offer in chapter 8 gives nothing, because the gift is one check. Their
-  scripts and map objects are the same in all four ROMs, checked statically; running the scripts on the patched ROMs
-  and playing with the client are still to do.
+  gave are replaced by your items. Nae's second offer in chapter 8 gives nothing, because the gift is one check. All
+  scripts were run on the patched ROMs of all four versions, and every spot was collected with the client on Metabee
+  USA; the other three versions were not tried live.
 - A `neutralize` entry in `locations.json` may list `by_version` scripts, which the patch blanks on one game version
   only (Nae's gift: one giver is empty in Metabee, another in Rokusho). `tools/analyze_rom.py` checks each ROM against
   its own version's scripts.

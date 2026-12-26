@@ -261,9 +261,11 @@ Make a savestate right before each.
 | LC-17 | P0 | 20059 and 20062 Kannie's two boxes (Mt. Odori, chapter 2), 20060 Nae's Medabot gift (Research Center, chapter 4) | Take the first box, finish the scene outside, take the water taxi downstream, talk to Kannie and take the other box. In chapter 4 win against Nae and pick a Medabot (try the first and the fourth choice); in chapter 8 let her offer the second one. | One check each: the first box sends only its own check (not the other one's), the second sends the other. Neither gives a Medabot, a part or money; Nae's gift sends once, gives no part, and the offer of chapter 8 gives nothing and sends nothing new. Nothing is sent early in chapter 2 while the scene has not run. | |
 | LC-18 | P0 | 20015-20018 Docks Warehouse, 20051 Kodine Kingdom water maze, 20053 Ball Room medal, 20054 and 20055 Ninja House, after the ending | In chapter 9: take the four warehouse pickups (the sailor is gone), the fourth water maze pickup after the talk with Margarita, the Ball Room medal (trade the Fiyun Stone from the Hexagon Room, script 1948) and the two pickups in the left room of the Ninja House. | One check each, sent once, nothing received from the game. The Fiyun Stone is still taken for the medal. Generated with the story goal, each of the eight holds a money pouch or a trap; with a medal or medapart goal they may hold anything. | |
 
-Stage 3 (fifteen more spots, 48 in all): V1 is done (all four original ROMs, see `docs/CALIBRATION_NOTES.md`, sixth pass),
-and so are the walks on the original Metabee USA ROM. LC-17, LC-18 and the new spots of LC-12 and LC-14 are not run
-yet; V2 (all four versions) and V3 (the client) are still open.
+Stage 3 (fifteen more spots, 48 in all): V1, the walks on the original Metabee USA ROM, V2 (all four versions) and V3
+(the client, Metabee USA) are done, see `docs/CALIBRATION_NOTES.md`, sixth pass. V3 covers LC-18 and the new spots of
+LC-12, collected by hand from savestates, not in one continuous game; LC-14 was checked in the spoilers of 14 default
+seeds. Of LC-17, Kannie's two boxes and Nae's third choice (script 220) were played; her first and fourth choice were
+only started by number, and her offer of chapter 8 was not played.
 
 Stage 2 (nine more spots, 33 in all): V1 and the walks on the original Metabee USA ROM are done (see
 `docs/CALIBRATION_NOTES.md`, fifth pass), and so are V2 (all four versions) and V3 (the client, Metabee USA). V3 covers
