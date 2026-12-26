@@ -7,7 +7,13 @@ yet been through a full multiworld play-test.
 
 ## [Unreleased]
 
-Calibration against Medabots: Metabee Version (USA) in BizHawk; see `docs/CALIBRATION_NOTES.md`.
+## [0.2.0] - 2026-12-26
+
+The first version that can be played on a real ROM: every memory address and location is confirmed in BizHawk, and the
+story was played through to the credits on Medabots: Metabee Version (USA).
+
+**BREAKING:** seeds and patches made with an earlier version are refused. Generate and patch them again, and check your
+YAML for the two renamed locations below.
 
 ### Added
 
@@ -87,11 +93,18 @@ Calibration against Medabots: Metabee Version (USA) in BizHawk; see `docs/CALIBR
   reached (found in the play-test). The patch now points him at the missing scene (script 1964), and examining him
   starts it. Patching stops if the ROM does not hold the expected bytes exactly once. This changes the data, so seeds
   and patches made before it are refused: generate and patch them again.
+- The notes of a pre-release no longer say that the game data is unverified and needs `allow_unverified_build`.
 
 ### Removed
 
 - The two lockers and medal room that hold no reward and all shop purchases (buying records nothing) are `absent`;
   their IDs stay reserved. The Shop Purchases option currently adds nothing.
+
+### Known limitations
+
+- The medals Nae offers after her first one, later in the story, are lost: taking one gives neither a medal nor a check.
+- Rokusho and the European versions had shorter tests than Metabee (USA). Their Ninja Park repair was checked by the
+  patched bytes, not played.
 
 ## [0.1.0] - 2026-11-02
 
