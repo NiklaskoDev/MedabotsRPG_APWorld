@@ -27,7 +27,8 @@ a first multiworld play-test, but it has few checks so far.
 - **Missable checks are marked as missable.** The Broken Parts salvage, the arcade prize, the right locker trade and the
   Rubberobo medal room and Fort Fiyun chests (eight checks) exist only in some chapters, but any of them could hold a
   progression item, which is lost for good if the chapter is left. They now hold only filler unless **Include Missable
-  Locations** is on.
+  Locations** is on. The Spreader the right locker trade needs is always in the pool, also while that spot only holds
+  filler, so a YAML with only default options generates; battle gates count only the spots that can hold parts.
 - The secret scan now also runs on every push, and Dependabot no longer proposes updates for development packages
   that must match Archipelago's versions.
 - A generation test that sometimes failed at random now gives the same result on every run.

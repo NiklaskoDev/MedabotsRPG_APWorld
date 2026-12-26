@@ -59,7 +59,8 @@ passes, is not.
 A location that always requires the goal event exists only after the ending (the Ninja Park prize) and holds only
 filler when Story Complete is the goal.
 A location may `require` items (a rule expression); every item a location always needs is put in the pool as
-progression. The Medabot Island right locker trade needs a Spreader.
+progression, also when the location only holds filler (every spot must stay reachable), and it needs an open spot.
+The Medabot Island right locker trade needs a Spreader.
 
 ### Items
 * **Medaparts** (480): `Head: Psycho Missile (Noctobat)`, item ID `10000 + model * 4 + slot`.
@@ -95,12 +96,12 @@ entries are unknown in a verified memory map is dropped from the pool at generat
   area of its map, unless its row has a `region`: the maps of Fort Fiyun and the Castle are entered early, but some of
   their objects exist only in chapter 7 and 8, so those spots sit in the two areas without maps (Fort Fiyun Return,
   Castle Finale) between the Kodine Kingdom and the Ninja Park. The gate counts use the region.
-* `battle_logic` (off / relaxed / standard) additionally gates each area behind a growing share of the medaparts in the
-  pool (0 in the first area up to 15 % / 30 % in the last), **capped at half the number of locations in the earlier
-  areas**, so the parts a gate needs can always be found before it. Only *usable* medaparts count, the ones of the
-  gender of Ikki's first Tinpet (male), because a Tinpet cannot fit parts of the other gender; of the 480 parts, 376
-  count (a `null` `bot_genders` would make every part count). Parts are progression items only while they count for it
-  (or while the goal is *Collect Medaparts*, which counts every part).
+* `battle_logic` (off / relaxed / standard) additionally gates each area behind a growing share of the medaparts in
+  the pool (0 in the first area up to 15 % / 30 % in the last), **capped at half the number of open locations (those
+  that can hold progression) in the earlier areas**, so the parts a gate needs can always be found before it. Only
+  *usable* medaparts count, the ones of the gender of Ikki's first Tinpet (male), because a Tinpet cannot fit parts of
+  the other gender; of the 480 parts, 376 count (a `null` `bot_genders` would make every part count). Parts are
+  progression items only while they count for it (or while the goal is *Collect Medaparts*, which counts every part).
 * Rules are JSON expressions (`rules.py`) compiled to Archipelago's rule builder, which gives serialization and
   human-readable explanations.
 
