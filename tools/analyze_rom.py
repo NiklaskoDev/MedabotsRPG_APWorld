@@ -5,6 +5,7 @@ Run it through the developer script so that the world and Archipelago are import
 
     tools/dev.sh run tools/analyze_rom.py path/to/rom.gba
     tools/dev.sh run tools/analyze_rom.py path/to/rom.gba --json report.json --opcode 0x3C
+    tools/dev.sh run tools/analyze_rom.py path/to/rom.gba --locations --scripts 267,284
 
 The tool never modifies the ROM and writes nothing but the optional JSON report. What it produces:
 
@@ -16,6 +17,9 @@ The tool never modifies the ROM and writes nothing but the optional JSON report.
   Script n is also map object n and owns event flag n, so these are the candidates for locations;
 * whether the memory map's identity-block region is still blank, plus the largest blank runs of the ROM as
   alternatives;
+* where every map object stands and in which chapters it exists, and for chosen scripts (or every script a location
+  row blanks) what they give, which flags they set, who else sets or clears their flag, and which tests come before the
+  reward: ``--locations`` and ``--scripts 267,284``;
 * the gender of every Medabot model, read from the part table, ready to paste into game_tables.json's
   ``bot_genders``. See docs/CALIBRATION.md for what to do with the results.
 """
@@ -25,13 +29,15 @@ import argparse
 import json
 import sys
 from collections import Counter
+from collections.abc import Collection, Mapping
 from pathlib import Path
 from typing import Any
 
 from worlds.medabots_rpg.constants import PART_SLOTS
-from worlds.medabots_rpg.data_loader import WorldData, get_world_data
+from worlds.medabots_rpg.data_loader import RomVersion, WorldData, get_world_data
 from worlds.medabots_rpg.rom_info import RomError, identify_rom
 from worlds.medabots_rpg.rom_scripts import (
+    ScriptBank,
     ScriptError,
     find_signature,
     iter_instructions,
@@ -45,6 +51,23 @@ ROM_BASE = 0x08000000
 REWARD_OPCODES = {0x36: "item", 0x38: "part", 0x3A: "money", 0x3C: "medal", 0x3D: "medabot"}
 """Script opcodes that hand the player something; 'neutralize' entries in locations.json name these."""
 SET_FLAG_OPCODE = 0x13
+CLEAR_FLAG_OPCODE = 0x12
+SET_VALUE_OPCODE = 0x17
+"""Sets the 3-bit value next to an event flag (operands: flag u16 big endian, value u8)."""
+SET_CHAPTER_OPCODE = 0x6B
+TAKE_MONEY_OPCODE = 0x3B
+TEST_OPCODES = {0x4B: "item", 0x2E: "part", 0x4C: "part"}
+"""Opcodes that test what the player owns (item count jump, part owned jump, part jump of the field-tool spots). A
+reward behind one of them is a trade or a tool check, not a free pickup."""
+OBJECT_LISTS = 190
+"""Number of maps that have a list of map objects (map n is list n)."""
+OBJECT_SIZE = 8
+OBJECT_END = 0xFF
+OBJECT_STEP_BIT = 0x8000
+OBJECT_SCRIPT_MASK = 0x0FFF
+"""Bits 13 and 14 of the word are object flags (0x2000 and 0x4000 occur, 0x1000 never); the Nae medals 236-241 carry
+0x2000, so they must not count as part of the script number."""
+MAX_CHAPTER = 9
 MONEY_SCALE = 10
 """Opcode 0x3A adds ten times its operand to the money."""
 BLANK = 0x00  # the four ROMs pad their unused space with 0x00
@@ -184,6 +207,126 @@ def reward_scripts(rom: bytes, data: WorldData) -> dict[str, Any]:
     return {"bank": hex_offset(bank.base), "count": len(bank.starts), "unparsed": unparsed, "scripts": found}
 
 
+def map_objects(rom: bytes, data: WorldData, version: RomVersion) -> dict[int, list[dict[str, Any]]]:
+    """Every map object by script number: the map, the position, whether a step fires it and the chapters it exists in.
+
+    The table at ``object_table_offset`` holds one pointer per map to that map's list of 8-byte records (x, y, a 16-bit
+    word with the step bit on top, two object flags and the 12-bit script number below, graphics, chapter mask). A list
+    ends with a record that starts with 0xFF. A script is also the id of the object that starts it.
+    """
+    found: dict[int, list[dict[str, Any]]] = {}
+    base = version.object_table_offset
+    for map_index in range(OBJECT_LISTS):
+        pointer = int.from_bytes(rom[base + 4 * map_index: base + 4 * map_index + 4], "little") - ROM_BASE
+        if not 0 <= pointer < len(rom):
+            raise RomError(f"The object list of map {map_index} is not where it was expected: the object table "
+                           f"offset of {version.id} looks wrong.")
+        position = pointer
+        while True:
+            if position >= len(rom):
+                raise RomError(f"The object list of map {map_index} runs past the end of the file.")
+            if rom[position] == OBJECT_END:
+                break
+            record = rom[position: position + OBJECT_SIZE]
+            if len(record) < OBJECT_SIZE:
+                raise RomError(f"The object list of map {map_index} runs past the end of the file.")
+            word, mask = int.from_bytes(record[2:4], "little"), int.from_bytes(record[6:8], "little")
+            found.setdefault(word & OBJECT_SCRIPT_MASK, []).append({
+                "map": map_index,
+                "map_name": _name(data.tables.maps, map_index, "?"),
+                "x": record[0],
+                "y": record[1],
+                "step": bool(word & OBJECT_STEP_BIT),
+                "chapters": [chapter for chapter in range(16) if mask >> chapter & 1],
+            })
+            position += OBJECT_SIZE
+    return found
+
+
+def _script_facts(rom: bytes, bank: ScriptBank, number: int, data: WorldData) -> dict[str, Any]:
+    """What one script gives, sets, clears and tests (all flag sets are event numbers)."""
+    facts: dict[str, Any] = {"parses": True, "rewards": [], "conditions": [], "sets": set(), "values": {},
+                             "clears": set(), "sets_chapter": False, "takes_money": False}
+    try:
+        for _, instruction in iter_script(rom, bank, number, data.tables):
+            opcode, operands = instruction.opcode, instruction.operands
+            if opcode in REWARD_OPCODES:
+                facts["rewards"].append({"opcode": f"0x{opcode:02X}", "operands": operands.hex(),
+                                         "description": describe_reward(opcode, operands, data)})
+            elif opcode in TEST_OPCODES and not facts["rewards"]:
+                facts["conditions"].append({"kind": TEST_OPCODES[opcode], "opcode": f"0x{opcode:02X}",
+                                            "raw": instruction.raw.hex()})
+            elif opcode == SET_FLAG_OPCODE:
+                facts["sets"].add(int.from_bytes(operands[:2], "big"))
+            elif opcode == SET_VALUE_OPCODE:
+                facts["values"].setdefault(int.from_bytes(operands[:2], "big"), []).append(operands[2])
+            elif opcode == CLEAR_FLAG_OPCODE:
+                facts["clears"].add(int.from_bytes(operands[:2], "big"))
+            elif opcode == SET_CHAPTER_OPCODE:
+                facts["sets_chapter"] = True
+            elif opcode == TAKE_MONEY_OPCODE:
+                facts["takes_money"] = True
+    except ScriptError:
+        facts["parses"] = False
+    return facts
+
+
+def location_report(rom: bytes, data: WorldData, scripts: Collection[int],
+                    expected: Mapping[int, Collection[int]] | None = None) -> list[dict[str, Any]]:
+    """For each script: does it parse, what it gives, where its map objects stand and when they exist, which other
+    scripts set or clear its flag, which other flags it sets and what it tests before its first reward.
+
+    ``expected`` maps a script to the reward opcodes a location row blanks in it; one that does not occur is reported
+    as ``missing reward opcode`` under ``problems``. A reward that comes after a test (``conditions``) is a trade or a
+    tool check and no unconditional pickup.
+    """
+    if not scripts:
+        return []
+    version = identify_rom(rom, data)
+    objects = map_objects(rom, data, version)
+    bank = locate_script_bank(rom, data.rom)
+    facts = {number: _script_facts(rom, bank, number, data) for number in range(len(bank.starts))}
+
+    def setters(flag: int) -> list[int]:
+        return [n for n, f in facts.items() if n != flag and (flag in f["sets"] or flag in f["values"])]
+
+    report = []
+    for number in sorted(scripts):
+        own = facts.get(number)
+        if own is None:
+            report.append({"script": number, "parses": False, "problems": [f"there is no script {number}"]})
+            continue
+        problems = [] if own["parses"] else ["the script does not parse"]
+        given = {int(reward["opcode"], 16) for reward in own["rewards"]}
+        wanted = set((expected or {}).get(number, ()))
+        problems += [f"missing reward opcode 0x{op:02X}" for op in sorted(wanted - given)]
+        report.append({
+            "script": number,
+            "parses": own["parses"],
+            "rewards": own["rewards"],
+            "conditions": own["conditions"],
+            "objects": objects.get(number, []),
+            "sets_own_flag": number in own["sets"],
+            "own_values": own["values"].get(number, []),
+            "set_by": setters(number),
+            "cleared_by": [n for n, f in facts.items() if n != number and number in f["clears"]],
+            "other_flags": sorted((own["sets"] | own["values"].keys()) - {number}),
+            "sets_chapter": own["sets_chapter"],
+            "takes_money": own["takes_money"],
+            "problems": problems,
+        })
+    return report
+
+
+def location_scripts(data: WorldData) -> dict[int, set[int]]:
+    """Every script that a location row blanks, with the reward opcodes the rows expect in it."""
+    wanted: dict[int, set[int]] = {}
+    for location in data.locations:
+        for script in (location.neutralize or {}).get("scripts", ()):
+            wanted.setdefault(int(script), set()).update(int(op, 16) for op in location.neutralize["opcodes"])
+    return wanted
+
+
 def part_genders(rom: bytes, data: WorldData) -> dict[str, Any]:
     """The gender of every bot model, from the gender byte of its four part records.
 
@@ -256,9 +399,13 @@ def check_identity_block(rom: bytes, data: WorldData) -> dict[str, Any]:
     }
 
 
-def analyze(rom: bytes, data: WorldData | None = None, watch_opcodes: tuple[int, ...] = ()) -> dict[str, Any]:
+def analyze(rom: bytes, data: WorldData | None = None, watch_opcodes: tuple[int, ...] = (),
+            scripts: Collection[int] = (), locations: bool = False) -> dict[str, Any]:
+    """The full report. ``scripts`` are extra script numbers for the location report; ``locations`` adds every script
+    that a location row blanks, with its expected reward opcodes."""
     data = data or get_world_data()
     version = identify_rom(rom, data)
+    expected = location_scripts(data) if locations else {}
     return {
         "rom": {"label": version.label, "id": version.id, "size": hex_offset(len(rom))},
         "tables": locate_tables(rom, data),
@@ -267,6 +414,7 @@ def analyze(rom: bytes, data: WorldData | None = None, watch_opcodes: tuple[int,
         "battles": decode_battles(rom, data, version.battles_offset),
         "scripts": analyze_scripts(rom, data, watch_opcodes),
         "reward_scripts": reward_scripts(rom, data),
+        "locations": location_report(rom, data, set(scripts) | expected.keys(), expected),
         "part_genders": part_genders(rom, data),
     }
 
@@ -276,6 +424,36 @@ def _describe_block(block: dict[str, Any]) -> str:
         return "not configured"
     verdict = "blank, usable" if block["blank"] else "NOT blank, choose another"
     return f"{block['offset']} +{block['size']}: {verdict}"
+
+
+def _chapters(chapters: list[int]) -> str:
+    """Chapter numbers as ranges, for example ``[1, 2, 3, 9]`` as ``1-3, 9``."""
+    parts: list[str] = []
+    for chapter in chapters:
+        if parts and parts[-1][1] == chapter - 1:
+            parts[-1][1] = chapter
+        else:
+            parts.append([chapter, chapter])
+    return ", ".join(str(a) if a == b else f"{a}-{b}" for a, b in parts) or "none"
+
+
+def _describe_location(entry: dict[str, Any]) -> list[str]:
+    if "rewards" not in entry:
+        return [f"  script {entry['script']}: {'; '.join(entry['problems'])}"]
+    flag = ("done flag" if entry["sets_own_flag"] else "no done flag") + (
+        f", value {','.join(map(str, entry['own_values']))}" if entry["own_values"] else "")
+    lines = [
+        f"  script {entry['script']}: {'; '.join(r['description'] for r in entry['rewards']) or 'no reward'} "
+        f"({', '.join(r['opcode'] + ' ' + r['operands'] for r in entry['rewards'])})",
+        f"    {flag}; set by {entry['set_by'] or 'nobody else'}; cleared by {entry['cleared_by'] or 'nobody'}; "
+        f"other flags {entry['other_flags'] or 'none'}"
+        + ("; sets the chapter" if entry["sets_chapter"] else "") + ("; takes money" if entry["takes_money"] else ""),
+        "    tests before the reward: " + (", ".join(f"{c['kind']} {c['raw']}" for c in entry["conditions"]) or "none"),
+        *(f"    object on map {o['map']} ({o['map_name']}) at ({o['x']},{o['y']}){' step' if o['step'] else ''}, "
+          f"chapters {_chapters(o['chapters'])}" for o in entry["objects"]),
+        *(f"    PROBLEM: {problem}" for problem in entry["problems"]),
+    ]
+    return lines
 
 
 def _describe_genders(genders: dict[str, Any]) -> list[str]:
@@ -315,6 +493,9 @@ def render_summary(report: dict[str, Any]) -> str:
            f" (script bank not found: {rewards['error']})"),
         *(f"  script {r['script']:<5} {'sets own flag' if r['sets_own_flag'] else '             '} "
           f"{'; '.join(r['rewards'])}" for r in rewards["scripts"]),
+        *(["", f"Script report ({len(report['locations'])} scripts):",
+           *(line for entry in report["locations"] for line in _describe_location(entry))]
+          if report["locations"] else []),
         "",
         "Identity block (memory_map.json ap_block): " + _describe_block(block),
         "Largest blank ROM runs (alternatives):",
@@ -335,16 +516,28 @@ def parse_opcode(text: str) -> int:
     return value
 
 
+def parse_script_numbers(text: str) -> list[int]:
+    try:
+        return [int(part) for part in text.split(",") if part.strip()]
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("script numbers are a comma separated list such as 267,284") from exc
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("rom", type=Path, help="your own Medabots: Metabee or Rokusho ROM (never modified)")
     parser.add_argument("--json", type=Path, metavar="FILE", help="also write the full report as JSON")
     parser.add_argument("--opcode", type=parse_opcode, action="append", default=[], metavar="0xNN",
                         help="list every occurrence of this script opcode with surrounding bytes (repeatable)")
+    parser.add_argument("--scripts", type=parse_script_numbers, default=[], metavar="N,N,...",
+                        help="report these scripts: rewards, flags, tests before the reward, map objects and chapters")
+    parser.add_argument("--locations", action="store_true",
+                        help="report every script a row of locations.json blanks and check its reward opcodes")
     args = parser.parse_args(argv)
 
     try:
-        report = analyze(args.rom.read_bytes(), watch_opcodes=tuple(args.opcode))
+        report = analyze(args.rom.read_bytes(), watch_opcodes=tuple(args.opcode), scripts=args.scripts,
+                         locations=args.locations)
     except (OSError, RomError, ScriptError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

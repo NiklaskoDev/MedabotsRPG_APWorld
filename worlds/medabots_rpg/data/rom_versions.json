@@ -1,5 +1,5 @@
 {
-  "_comment": "ROM identification and table offsets for the four English GBA releases. Source: STulling/Medabots-Randomizer (MIT), see NOTICE. Offsets are file offsets; 'header_id' is the 18 bytes at header_offset (12-byte title + 4-byte game code + 2-byte maker code). 'medal_table_offset' (30 entries of 16 bytes, the base data of every medal) was found by calibration: the game's add-medal routine at 0x08041D70 (Metabee USA) reads it, and the same 480 bytes sit at the listed offset in each version. 'bug_fixes' are byte patterns the patch replaces to repair bugs of the English releases (measured in all four ROMs).",
+  "_comment": "ROM identification and table offsets for the four English GBA releases. Source: STulling/Medabots-Randomizer (MIT), see NOTICE. Offsets are file offsets; 'header_id' is the 18 bytes at header_offset (12-byte title + 4-byte game code + 2-byte maker code). 'object_table_offset' (190 pointers, one per map, to its list of 8-byte map objects) was derived from the object list pointers of the game and confirmed by tools/analyze_rom.py --locations on all four ROMs. 'medal_table_offset' (30 entries of 16 bytes, the base data of every medal) was found by calibration: the game's add-medal routine at 0x08041D70 (Metabee USA) reads it, and the same 480 bytes sit at the listed offset in each version. 'bug_fixes' are byte patterns the patch replaces to repair bugs of the English releases (measured in all four ROMs).",
   "header_offset": "0xA0",
   "header_length": 18,
   "versions": [
@@ -12,7 +12,8 @@
       "battles_offset": "0x3C19E0",
       "starter_offset": "0x78409B",
       "text_offset": "0x47E43C",
-      "medal_table_offset": "0x3B6138"
+      "medal_table_offset": "0x3B6138",
+      "object_table_offset": "0x483780"
     },
     {
       "id": "metabee_eu",
@@ -23,7 +24,8 @@
       "battles_offset": "0x3C1B80",
       "starter_offset": "0x7852CF",
       "text_offset": "0x47DF24",
-      "medal_table_offset": "0x3B62D8"
+      "medal_table_offset": "0x3B62D8",
+      "object_table_offset": "0x483234"
     },
     {
       "id": "rokusho_us",
@@ -34,7 +36,8 @@
       "battles_offset": "0x3C1A00",
       "starter_offset": "0x7840C0",
       "text_offset": "0x47E45C",
-      "medal_table_offset": "0x3B6158"
+      "medal_table_offset": "0x3B6158",
+      "object_table_offset": "0x4837A0"
     },
     {
       "id": "rokusho_eu",
@@ -45,7 +48,8 @@
       "battles_offset": "0x3C1BA0",
       "starter_offset": "0x7852F4",
       "text_offset": "0x47DF44",
-      "medal_table_offset": "0x3B62F8"
+      "medal_table_offset": "0x3B62F8",
+      "object_table_offset": "0x483254"
     }
   ],
   "unsupported_header_prefixes": {

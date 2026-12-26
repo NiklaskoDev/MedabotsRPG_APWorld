@@ -38,10 +38,10 @@ def create_regions(
         world.create_entrance(regions[parent.name], regions[area.name], rule, name=f"Travel to {area.name}")
 
     for definition in locations:
-        location = MedabotsLocation(player, definition.name, definition.id, regions[definition.area])
+        location = MedabotsLocation(player, definition.name, definition.id, regions[definition.region])
         location.progress_type = progress_type(definition, world.options)
         world.set_rule(location, compile_rule(definition.requires))
-        regions[definition.area].locations.append(location)
+        regions[definition.region].locations.append(location)
 
     for area in data.areas:
         event = MedabotsLocation(player, f"Clear {area.name}", None, regions[area.name])

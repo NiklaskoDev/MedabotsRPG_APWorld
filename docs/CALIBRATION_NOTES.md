@@ -101,7 +101,8 @@ Useful for trying a reward without playing to it (all addresses Metabee USA, sam
 ## What is left
 
 1. **Rusty Armor and Medal Nap** need client code that edits the battle part records; no single address exists.
-2. **More locations.** `analyze_rom.py` lists 180 reward scripts; the world uses 22 rows (11 verified, 11 absent).
+2. **More locations.** `analyze_rom.py` lists 180 reward scripts; the world uses 35 rows (24 verified, 11 absent). The
+   fourth pass below added thirteen; plan 010 (`docs/plans/010-more-checks.md`) lists the next ones.
 3. **Step 5**, the two-player play-test, including a real playthrough to the ending.
 
 The goal and the money pouches, listed here before, were done in the third pass.
@@ -232,3 +233,103 @@ the schoolyard, which confirms `encounter_area` (TR-5). One location check and n
 * The playthrough stopped at Mt. Odori's water taxi (map 34): the sign there is plain text and starts no scene, and the
   scene that follows hangs on a value chain of objects 393, 397 and 399 (event 399 still 0). A walkthrough step, not a world defect; savestate
   `stop_water_taxi` is kept.
+
+## Fourth pass: more locations
+
+Plan 010, stage 1, raises the checks from 11 to 24. A reward script becomes a location only if the rules in
+[CALIBRATION.md](CALIBRATION.md) step 2 hold (own done flag, one map object, no other setter or clearer, no purchase,
+nothing tested before the reward) **and** someone has reached the spot in the game (walked to it, or its flag was done
+in a natural playthrough). The chapter mask alone was wrong for most of the first candidates, see below.
+
+* **Which parts scripts test (M2).** Read from the door scripts 868 and 870 and checked on all four ROMs, with identical
+  results. `0x2E model slot jump` tests whether a part is owned, `0x39 model slot count` takes one, and `0x4C model slot
+  jump` is the test of the field-tool spots; `0x4B item count jump` tests an item and `0x37` takes it. Tested by `0x4C`:
+  Psycho Missile (Noctobat head, script 362), Heavyweighter (Dragonfly right arm, 363), Battle Rifle (Krosserdog left
+  arm, 361), Slipper (Flatstick head, 867 and 869), Plate Beam (868 and 870), Scorpion Dog (1606), Blasto (1618) and
+  Arma-Head (1620). Tested by `0x2E` and taken: Spreader (606), Missile Base (607), Sun-Beam (608), Stonecluster (1812)
+  and the Wonder Angel, Mega-Emperor and Belzelga sets (1026; 1141 also tests Deathcrawler). A pickup that holds one of
+  these parts is no location: removing it could lock a door or a trade. That drops scripts 303 (Mt. Odori, Psycho
+  Missile), 358 (Odoro Marsh entrance, Battle Rifle), 405 (Heavyweighter) and 803 (Slipper); IDs 20019 and 20022 stay
+  unused.
+* **Dropped after walking there.**
+  * Script 534 (the Medabot Island shop's $100, 20023) is a trade: it tests item `0x29` with `0x4B` and takes it with
+    `0x37`, and the only script that gives that item is 526, whose object exists in chapter 9 only.
+  * The four Docks Warehouse pickups (286, 284, 287, 285; 20015-20018) pass every static test, but map 32 is entered
+    only through the door at (3,4) of map 31 (Riverview City Docks), where a sailor (object 283, chapters 0 to 8, no
+    script sets his event) stands; he is gone in chapter 9 only. The three trainer Robattles in the warehouse (289, 290,
+    291) are after the ending as well.
+  * The Rubberobo base chest 1509 (20024) lies behind the sewage canal and needs the Periscope, which the player gets in
+    chapter 8. It stays for stage 2, region Castle Finale.
+  * The Mt. Odori chest 304 (20020) is reached by the ferry to the treasure island, a chapter 2 scene (299 and 301);
+    afterwards only the Periscope gets there. It stays, as a missable spot.
+  * Those spots move to a later stage as spots after the ending (or, for 1509, with the later region). IDs stay
+    reserved.
+* **Which spots can be missed (M6).** A map object exists only in the chapters its mask lists, and chapter 9 starts
+  only after the ending. Script 207 takes four, three, two or one Broken Parts, so the pile 384 is one of four (343,
+  367, 384, 385) and can be skipped. That makes nine rows `missable` (they only hold filler by default): 20002 (chapter
+  2), 20004 (3 and 9), 20006 (3), 20008-20012 (5) and the new 20020. Before, none of the old ones was flagged, although
+  the README promised it.
+* **Object table (D8).** `rom_versions.json` now holds `object_table_offset`, the start of 190 pointers (one per map)
+  to the lists of 8-byte map objects (x, y, a word with the step bit and the script number, graphics, chapter mask).
+  Metabee USA `0x483780`, Metabee Europe `0x483234`, Rokusho USA `0x4837A0`, Rokusho Europe `0x483254`. The word's
+  bits 13 and 14 are object flags (the Nae medals 236-241 carry `0x2000`), so the script number is the low 12 bits.
+  Confirmed by `analyze_rom.py --locations --scripts ...` on all four ROMs: 190 lists with pointers inside the ROM,
+  2177 objects of 2089 scripts and chapters 0 to 9 only, and the same objects in all four versions.
+* **Regions.** The map of a spot is not always where the story puts it: the maps of Fort Fiyun and the Castle are
+  entered in chapter 5 and 3, but some of their objects exist only from chapter 7 and 8 on. A location row can name a
+  `region` (an area that comes later), and two areas without maps, **Fort Fiyun Return** and **Castle Finale**, sit
+  between the Kodine Kingdom and the Ninja Park. The chain has 13 areas now, so the battle-logic gates of the earlier
+  areas are a little smaller than before (the share grows with the area's position).
+* **V1, static check on all four ROMs.** Every script parses, holds the expected reward opcode, sets its own flag, is
+  set by no other script and cleared by none, tests nothing before its reward (`conditions` is empty) and has exactly
+  one map object, the same one in every version. The only difference between versions is the Old Factory medal
+  (Tortoise in Metabee, Snake in Rokusho). The ten late-game scripts set one more flag each in 2240-2245 (the opened
+  box, no other script touches it), 349 and 2032 also set the event's value to 1. The same run finds every reward
+  opcode of the verified rows (20001-20013) in their scripts.
+
+| Script | ID | Reward | Object (map, x, y) | Chapters | Region | Metabee USA | Metabee EU | Rokusho USA | Rokusho EU |
+|---|---|---|---|---|---|---|---|---|---|
+| 267 | 20014 | medal (Tortoise / Snake) | Old Factory (7,7) | 1-9 | Riverview | pass | pass | pass | pass |
+| 304 | 20020 | money $1 | Mt. Odori - Right side (18,17) | 2-9 | Mt. Odori and Odoro Marsh | pass | pass | pass | pass |
+| 349 | 20021 | money $10 | Odoro Marsh - Down one floor (16,11) | 2-9 | Mt. Odori and Odoro Marsh | pass | pass | pass | pass |
+| 1804 | 20026 | Medabot | Fort Fiyun - Factory (12,10) | 7-9 | Fort Fiyun Return | pass | pass | pass | pass |
+| 2032 | 20027 | part Spydertrap (Spidar) | Fort Fiyun - Maze, map 184 (3,17) | 7-9 | Fort Fiyun Return | pass | pass | pass | pass |
+| 2034 | 20028 | part Hat Trick (Redlace) | Fort Fiyun - Maze, map 185 (12,9) | 7-9 | Fort Fiyun Return | pass | pass | pass | pass |
+| 879 | 20030 | part Left Armor (Armorparadeen) | Castle - Downstairs even further (13,2) | 8-9 | Castle Finale | pass | pass | pass | pass |
+| 865 | 20031 | money $30 | same (18,2) | 8-9 | Castle Finale | pass | pass | pass | pass |
+| 881 | 20032 | money $30 | same (16,4) | 8-9 | Castle Finale | pass | pass | pass | pass |
+| 878 | 20033 | Medabot | same (17,5) | 8-9 | Castle Finale | pass | pass | pass | pass |
+| 880 | 20034 | money $30 | same (17,7) | 8-9 | Castle Finale | pass | pass | pass | pass |
+| 866 | 20035 | money $30 | same (16,8) | 8-9 | Castle Finale | pass | pass | pass | pass |
+| 875 | 20036 | money $59.60 | same (7,18) | 8-9 | Castle Finale | pass | pass | pass | pass |
+
+* **V2, script runs in BizHawk (all four versions).** Tested build: commit a744a95, one generated four-player seed
+  (one slot per game version, missable checks on), Archipelago 0.6.8, BizHawk 2.9.1. All 13 new scripts were started
+  twice each on the patched ROM of every version (52 cases). First start: the script's own event flag is set (value 8;
+  349 and 2032 end at 9), and no vanilla part, medal, money or Tinpet is given. The only other changes are the lid and
+  box events: 304 clears 2100 and 349 clears 356 (seen on Metabee USA, where those were set beforehand), and 879, 865,
+  881, 878, 880 and 866 set 2240 to 2245 in that order. Second start: nothing at all, on every version. Baseline on
+  the unpatched ROMs: on Metabee USA all 13 gave the reward of their row (267 Tortoise medal, 304 $1, 349 $10, 1804
+  and 878 one Tinpet, 2032 Spydertrap, 2034 Hat Trick, 879 Left Armor, 865, 881, 880 and 866 $30, 875 $59.60); on the
+  other three versions only 267 was run unpatched (Tortoise on Metabee Europe, Snake on both Rokusho versions).
+* **V3, live with the BizHawk client and a local server (Metabee USA only, same build).** Collected by hand on foot:
+  20014, 20021 and the six chests of the castle cellar's treasure room (20030-20035); each was sent exactly once and
+  gave nothing from the vanilla game. 20014 and 20021 had been walked to in chapter 4 before (349 through the back
+  entrance of the cave, map 34 (2,16), map 38, map 36: the water taxi is closed after chapter 2). Sent when the client
+  connected or a later save was loaded, from saves of the story playthrough: 20020, 20026, 20027, 20028 and 20036;
+  these were not opened by hand with the client connected. The three other versions were not tried live (V2 only).
+  M3 was measured afterwards on Metabee USA, from chapter 9 saves (after the credits, the latest chapter) with the
+  patched ROM of build a744a95, BizHawk 2.9.1, no client: walked from Riverview, 20014 (267) and 20021 (349, back
+  entrance of the cave) were reachable and taken; the seven castle chests (20030-20036) were reachable by the Periscope
+  from the Riverview docks to Medabot Island (no ship in chapter 9), through the castle, both cellar floors, both arrow
+  floors and the treasure room, and taken; the three Fort Fiyun spots (20026-20028) were reachable by Wings of Wind
+  (factory and both mazes open) and taken. The save had already emptied the castle chests and the Fort Fiyun spots, so
+  their event flags (and the castle box flags 2240-2245) were cleared in RAM before entering the maps, to see that the
+  closed objects are present in chapter 9; the way itself was walked with the unmodified save for six castle chests
+  (20030-20035). Limits: Metabee USA only (the chapter masks are the same in all four ROMs, V1); going back in the
+  middle of chapter 8 was not walked. 20020 stays missable, so no missable flag changes and nine rows stay missable.
+  M7 (where money comes from before the $6 Melt head in chapter 5; the two money rows before it blank $11) is still
+  open.
+* **Not taken on purpose.** 303 and 358 (parts that other scripts test), 534 (a trade), the Docks Warehouse pickups
+  (blocked until chapter 9), 1509 (the Periscope) and the Rubberobo pickup 1503 (chapter 7 onward, stage 2). Script 1549
+  (Rubberobo medal room chest 2, $100) needs a closer look first: the step scene 1552 takes the $100 back.

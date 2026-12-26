@@ -52,11 +52,15 @@ that must occur exactly once in the ROM.
 ### Locations
 Seven categories, each a YAML toggle: medal pickups, chests and pickups, gifts from characters, boss rewards,
 mini-game prizes, shop purchases and trainer Robattles. A category without known locations contributes nothing.
-Locations flagged `missable` only hold filler unless `include_missable_locations` is on.
+Locations flagged `missable` only hold filler unless `include_missable_locations` is on. A spot is missable when its
+map object exists only in some chapters (the chapter mask of the object table, read by `tools/analyze_rom.py`) and the
+story does not force the player to it; a spot whose script sets the next chapter itself, or that every path of the story
+passes, is not.
 A location that always requires the goal event exists only after the ending (the Ninja Park prize) and holds only
 filler when Story Complete is the goal.
 A location may `require` items (a rule expression); every item a location always needs is put in the pool as
-progression. The Medabot Island right locker trade needs a Spreader.
+progression, also when the location only holds filler (every spot must stay reachable), and it needs an open spot.
+The Medabot Island right locker trade needs a Spreader.
 
 ### Items
 * **Medaparts** (480): `Head: Psycho Missile (Noctobat)`, item ID `10000 + model * 4 + slot`.
@@ -87,14 +91,17 @@ Every effect is also lifted after five minutes even if the game never reports th
 entries are unknown in a verified memory map is dropped from the pool at generation (and fizzles in the client).
 
 ### Logic
-* A linear chain of eleven story areas collapsed from the documented map table. Each area has a *Cleared* event that
-  opens the next; the last area's event is the goal. The order is provisional and lives in `data/regions.json`.
-* `battle_logic` (off / relaxed / standard) additionally gates each area behind a growing share of the medaparts in the
-  pool (0 in the first area up to 15 % / 30 % in the last), **capped at half the number of locations in the earlier
-  areas**, so the parts a gate needs can always be found before it. Only *usable* medaparts count, the ones of the
-  gender of Ikki's first Tinpet (male), because a Tinpet cannot fit parts of the other gender; of the 480 parts, 376
-  count (a `null` `bot_genders` would make every part count). Parts are progression items only while they count for it
-  (or while the goal is *Collect Medaparts*, which counts every part).
+* A linear chain of thirteen story areas collapsed from the documented map table. Each area has a *Cleared* event that
+  opens the next; the last area's event is the goal. The order lives in `data/regions.json`. A location sits in the
+  area of its map, unless its row has a `region`: the maps of Fort Fiyun and the Castle are entered early, but some of
+  their objects exist only in chapter 7 and 8, so those spots sit in the two areas without maps (Fort Fiyun Return,
+  Castle Finale) between the Kodine Kingdom and the Ninja Park. The gate counts use the region.
+* `battle_logic` (off / relaxed / standard) additionally gates each area behind a growing share of the medaparts in
+  the pool (0 in the first area up to 15 % / 30 % in the last), **capped at half the number of open locations (those
+  that can hold progression) in the earlier areas**, so the parts a gate needs can always be found before it. Only
+  *usable* medaparts count, the ones of the gender of Ikki's first Tinpet (male), because a Tinpet cannot fit parts of
+  the other gender; of the 480 parts, 376 count (a `null` `bot_genders` would make every part count). Parts are
+  progression items only while they count for it (or while the goal is *Collect Medaparts*, which counts every part).
 * Rules are JSON expressions (`rules.py`) compiled to Archipelago's rule builder, which gives serialization and
   human-readable explanations.
 
@@ -106,7 +113,7 @@ entries are unknown in a verified memory map is dropped from the pool at generat
 | G2 | Data is consistent. | `data_loader.validate` (unique IDs and names, every map owned by exactly one area, rule references, trap requirements, verified entries complete). |
 | G3 | The pool always has exactly one item per location. | `build_item_pool` asserts it; a randomized test covers 200 cases. |
 | G4 | Seeds are beatable and the first sphere is not empty. | Core's `WorldTestBase` suite for every goal and logic setting, plus gate-feasibility property tests. |
-| G5 | Missable spots, and spots after the story goal, never hold progression. | `LocationProgressType.EXCLUDED`. |
+| G5 | Missable spots, and spots after the story goal, never hold progression. | `LocationProgressType.EXCLUDED`; a test pins which rows are missable (their chapter masks are in `docs/CALIBRATION_NOTES.md`). |
 | G6 | Story scripts are never damaged. | A rewrite carries the expected original bytes and aborts on any mismatch; overlapping rewrites are refused. |
 | G7 | The player always has a complete bot. | Archipelago items only ever add parts or medals; nothing is removed. |
 | G8 | Delivery is safe and idempotent. | Parts and medals are *state based* (ensured to be owned, so repeating or loading an older save is harmless). Money and traps use a counter kept on the server. Nothing is delivered unless the game is in a verified safe state and not in a battle; every write is guarded by the bytes that were read; four deliveries per tick at most. |

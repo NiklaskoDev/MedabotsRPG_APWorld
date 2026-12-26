@@ -2,13 +2,33 @@
 
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
-[Semantic Versioning](https://semver.org/). Versions below `1.0.0` are **pre-releases**: the world works, but has not
-yet been through a full multiworld play-test.
+[Semantic Versioning](https://semver.org/). Versions below `1.0.0` are **pre-releases**: the world works and has passed
+a first multiworld play-test, but it has few checks so far.
 
 ## [Unreleased]
 
+### Added
+
+- **BREAKING** (seeds and patches of an earlier version are refused, generate and patch again): 13 new checks, so the
+  world has 24. Riverview - Old Factory Medal, Mt. Odori - Right Side Pickup ($1, only until the ferry scene of
+  chapter 2 is over, so missable), Odoro Marsh - Lower Floor Pickup ($10), the Fort Fiyun factory and maze pickups
+  (a Medabot and two parts) and seven pickups in the Castle's deep cellar (a part, a Medabot and five money boxes).
+  Their scripts and map objects are the same in all four ROMs (only the Old Factory medal differs).
+- **BREAKING:** two new story areas without maps, Fort Fiyun Return and Castle Finale, between the Kodine Kingdom and
+  the Ninja Park (13 areas). The pickups that exist only from chapter 7 or 8 on belong to them (new optional
+  `region` of a location row), so they cannot hold what an earlier area needs. With Battle Logic, the share of
+  medaparts an area asks for is a little smaller than before, because the share grows with the area's position.
+- `tools/analyze_rom.py` reads the map objects (position, chapters, step trigger) and reports, for chosen scripts or all
+  scripts a location blanks, what they give, who else sets their flag and what they test before the reward
+  (`--scripts`, `--locations`). `rom_versions.json` holds the object table offset of each version.
+
 ### Fixed
 
+- **Missable checks are marked as missable.** The Broken Parts salvage, the arcade prize, the right locker trade and the
+  Rubberobo medal room and Fort Fiyun chests (eight checks) exist only in some chapters, but any of them could hold a
+  progression item, which is lost for good if the chapter is left. They now hold only filler unless **Include Missable
+  Locations** is on. The Spreader the right locker trade needs is always in the pool, also while that spot only holds
+  filler, so a YAML with only default options generates; battle gates count only the spots that can hold parts.
 - The secret scan now also runs on every push, and Dependabot no longer proposes updates for development packages
   that must match Archipelago's versions.
 - A generation test that sometimes failed at random now gives the same result on every run.

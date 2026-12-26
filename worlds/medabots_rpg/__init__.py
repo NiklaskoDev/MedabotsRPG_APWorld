@@ -98,10 +98,11 @@ class MedabotsRPGWorld(World):
         open_locations = [loc for loc in self.active_locations
                           if progress_type(loc, self.options) is not LocationProgressType.EXCLUDED]
         excluded = len(self.active_locations) - len(open_locations)
-        # Only open locations count: an excluded one only holds filler, so what it requires needs no place in the pool.
+        # Every active location counts, also an excluded one that only holds filler: it still has to be reachable in
+        # logic (accessibility "full"), so the item its rule needs is always in the pool, on an open location.
         # Story events (area clears) are not items, so only names in the item table count.
         self.required_items = frozenset(
-            name for loc in open_locations for name in items_always_required(loc.requires)
+            name for loc in self.active_locations for name in items_always_required(loc.requires)
             if name in self.data.item_by_name
         )
         # Counts every open location, so a lone open location that itself requires the item slips through here and is
@@ -116,7 +117,8 @@ class MedabotsRPGWorld(World):
         for note in self.pool.notes:
             logging.warning("Medabots RPG (%s): %s", self.player_name, note)
 
-        per_area = Counter(loc.area for loc in self.active_locations)
+        # Only open locations can hold the parts a gate asks for; a filler-only spot would make the gate unmeetable.
+        per_area = Counter(loc.region for loc in open_locations)
         # Only parts Ikki can fit on his first Tinpet count (all parts while their genders are not known).
         self.gates = part_gate_thresholds(self.data, self.options.battle_logic.current_key,
                                           self.pool.count_group(self.data, GROUP_USABLE_PARTS), per_area)

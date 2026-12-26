@@ -34,7 +34,9 @@ the multiworld. The story, its order and its cutscenes are left exactly as they 
 **Locations** (each category can be switched on or off in the options): medal pickups, chests and ground pickups,
 gifts from characters, boss Robattles, mini-game prizes, shop purchases and trainer Robattles. Shop purchases cannot
 be checks yet (the game does not record them), so that option currently adds nothing. The Ninja Park prize only exists
-after the ending; with Story Complete it only holds filler. To start the job,
+after the ending; with Story Complete it only holds filler. A spot that exists in only some chapters of the story (a
+chest in the Fort Fiyun four chest room, the Broken Parts salvage, the arcade prize and others) can be missed for good,
+so it only holds filler unless you turn on **Include Missable Locations**. To start the job,
 examine the Rubberobo in front of the warehouse; the patch repairs a bug of the English releases that left him
 standing there for good.
 
@@ -80,5 +82,6 @@ item pool unless you enable **Include Version-Exclusive Items**.
 
 Item names and IDs come from documented game tables. The check locations, the memory addresses the client reads and
 the end of the story have been confirmed in BizHawk on Metabee (USA), and the addresses also on Rokusho (Europe). There
-are only 11 checks so far, and a full multiworld play-test is still to come. Progress is tracked in the
+are only 24 checks so far, and 9 of them can be missed (they only hold filler unless you turn on **Include Missable
+Locations**). A first multiworld play-test, with all four ROM versions, has passed. Progress is tracked in the
 [project repository](https://github.com/NiklaskoDev/MedabotsRPG_APWorld).

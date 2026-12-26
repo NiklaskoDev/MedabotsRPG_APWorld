@@ -1,23 +1,26 @@
 """Whole-world generation for different option sets. Each class also runs Archipelago's standard suite."""
 import dataclasses
 import io
+import itertools
 import json
 import os
 import sys
 import tempfile
+import unittest
 import zipfile
 from collections import Counter
 from unittest import mock
 
-from BaseClasses import ItemClassification, LocationProgressType
+from BaseClasses import CollectionState, ItemClassification, LocationProgressType
 from Fill import distribute_items_restrictive
 from Options import OptionError
 
 from .. import MedabotsRPGWorld
 from ..constants import GAME_NAME
+from ..data_loader import get_world_data
 from ..items import MedabotsItem
 from ..items import item_name_groups as build_item_name_groups
-from ..locations import progress_type
+from ..locations import CATEGORY_OPTIONS, progress_type, select_locations
 from ..options import MedabotsOptions
 from ..rules import part_gate_thresholds
 from . import MedabotsTestBase
@@ -43,7 +46,7 @@ class TestDefaults(MedabotsTestBase):
     def test_one_item_per_location(self):
         real = [loc for loc in self.multiworld.get_locations(self.player) if loc.address is not None]
         self.assertEqual(len(self.multiworld.itempool), len(real))
-        self.assertEqual(len(real), 9)  # the default categories hold 11 rows, two of them absent from the game
+        self.assertEqual(len(real), 22)  # the default categories: 9 rows of the first calibration, 13 of the fourth
 
     def test_the_story_chain_is_beatable_only_with_everything(self):
         self.assertBeatable(False)
@@ -161,7 +164,9 @@ class TestBattleLogicCountsOnlyUsableParts(MedabotsTestBase):
 
     def test_gates_are_sized_by_the_usable_parts_in_the_pool(self):
         usable = sum(1 for i in self.multiworld.itempool if i.name in self.world.item_name_groups["Usable Medaparts"])
-        per_area = Counter(loc.area for loc in self.world.active_locations)
+        open_locations = [loc for loc in self.world.active_locations
+                          if progress_type(loc, self.world.options) is not LocationProgressType.EXCLUDED]
+        per_area = Counter(loc.region for loc in open_locations)
         self.assertEqual(self.world.gates, part_gate_thresholds(self.world.data, "standard", usable, per_area))
 
     def test_parts_of_the_other_gender_do_not_open_an_area(self):
@@ -244,7 +249,8 @@ class TestImpossibleCollectionGoalIsLowered(MedabotsTestBase):
     options = {**MedabotsTestBase.options, "goal": "collect_medals", "goal_medal_count": 28}
 
     def test_goal_fits_the_pool(self):
-        self.assertEqual(self.world.pool.goal_medal_count, 8)
+        # 22 locations, 8 of them only take filler (missable) and one slot is the Spreader's: the rest are goal medals.
+        self.assertEqual(self.world.pool.goal_medal_count, 13)
         self.collect_all_but([])
         self.assertBeatable(True)
 
@@ -337,6 +343,176 @@ class TestLocationProgressTypes(MedabotsTestBase):
         both = dataclasses.replace(after, missable=True)
         self.assertIs(progress_type(both, make_options(include_missable_locations=True)),
                       LocationProgressType.EXCLUDED)
+
+
+class TestOnlyMedalPickups(MedabotsTestBase):
+    options = {**MedabotsTestBase.options, **NO_LOCATIONS, "shuffle_medal_pickups": True}
+
+    def test_both_medal_spots_exist_and_none_is_missable(self):
+        spots = [loc for loc in self.multiworld.get_locations(self.player) if loc.address is not None]
+        self.assertEqual(sorted(loc.name for loc in spots),
+                         ["Research Center - Nae's Medal Room Medal", "Riverview - Old Factory Medal"])
+        self.assertTrue(all(loc.progress_type is LocationProgressType.DEFAULT for loc in spots))
+
+
+class AccessibilityMixin:
+    """After a real fill every location is reachable ("full" accessibility, as Generate.py checks) and the game is
+    beatable. AP's ``fulfills_accessibility`` raises a ``FillError`` naming what could not be reached."""
+
+    def assertFillsAndBeatable(self, seed):
+        self.world_setup(seed=seed)
+        distribute_items_restrictive(self.multiworld)
+        self.multiworld.fulfills_accessibility()
+        self.assertTrue(self.multiworld.can_beat_game(CollectionState(self.multiworld)))
+
+
+class TestDefaultOptionsFillCompletely(AccessibilityMixin, MedabotsTestBase):
+    """A YAML with only default options: the right locker trade is missable (filler only) but must stay reachable."""
+
+    def test_several_seeds(self):
+        for seed in range(1, 6):
+            with self.subTest(seed=seed):
+                self.assertFillsAndBeatable(seed)
+
+    def test_every_goal_small_and_large(self):
+        goals = ({"goal": "story_complete"},
+                 {"goal": "collect_medals", "goal_medal_count": 2}, {"goal": "collect_medals", "goal_medal_count": 28},
+                 {"goal": "collect_medaparts", "goal_part_count": 8},
+                 {"goal": "collect_medaparts", "goal_part_count": 300})
+        for goal in goals:
+            for logic in ("off", "standard"):
+                with self.subTest(goal=goal, battle_logic=logic):
+                    self.options = {**goal, "battle_logic": logic}
+                    self.assertFillsAndBeatable(7)
+
+
+class TestEveryCategorySelectionFills(AccessibilityMixin, MedabotsTestBase):
+    auto_construct = False
+    run_default_tests = False
+
+    def test_with_missable_spots_closed_and_open(self):
+        names = list(CATEGORY_OPTIONS.values())
+        for missable in (False, True):
+            for chosen in itertools.product((False, True), repeat=len(names)):
+                selection = dict(zip(names, chosen, strict=True))
+                self.options = {**selection, "include_missable_locations": missable, "battle_logic": "standard"}
+                with self.subTest(missable=missable, **selection):
+                    if not select_locations(get_world_data(), make_options(**self.options)):
+                        with self.assertRaisesRegex(OptionError, "no locations"):
+                            self.world_setup(seed=3)
+                        continue
+                    self.assertFillsAndBeatable(3)
+
+
+class TestMissableSpotsHoldFiller(MedabotsTestBase):
+    """With the default option a spot that can be left behind never holds anything that is needed."""
+
+    options = {**ALL_LOCATIONS, "include_missable_locations": False}
+
+    def test_exactly_the_missable_and_after_goal_spots_are_excluded(self):
+        excluded = {loc.address for loc in self.multiworld.get_locations(self.player)
+                    if loc.address is not None and loc.progress_type is LocationProgressType.EXCLUDED}
+        ids = {loc.id for loc in self.world.data.locations if loc.missable or loc.after_goal}
+        self.assertEqual(excluded, ids)
+        self.assertEqual(ids, {20002, 20004, 20006, 20008, 20009, 20010, 20011, 20012, 20013, 20020})
+
+    def test_they_only_receive_filler_in_a_real_fill(self):
+        for seed in range(3):
+            with self.subTest(seed=seed):
+                self.world_setup(seed=seed)
+                distribute_items_restrictive(self.multiworld)
+                for loc in self.multiworld.get_locations(self.player):
+                    if loc.progress_type is LocationProgressType.EXCLUDED:
+                        self.assertFalse(loc.item.advancement, loc.name)
+
+    def test_the_excluded_trade_still_gets_its_spreader_on_an_open_spot(self):
+        """The trade only holds filler, but its rule needs the Spreader and "full" accessibility reaches every spot."""
+        self.assertEqual(self.world.required_items, frozenset({SPREADER}))
+        self.assertEqual(item_names(self).count(SPREADER), 1)
+        trade = self.multiworld.get_location(SPREADER_LOCATION, self.player)
+        self.assertIs(trade.progress_type, LocationProgressType.EXCLUDED)
+        distribute_items_restrictive(self.multiworld)
+        self.assertEqual(sum(1 for loc in self.multiworld.get_locations(self.player)
+                             if loc.item and loc.item.name == SPREADER and loc.progress_type is
+                             LocationProgressType.DEFAULT), 1)
+
+
+class TestLateSpotsHaveTheirOwnAreas(MedabotsTestBase):
+    """Fort Fiyun's and the Castle's maps are entered early, but some spots there exist only in chapter 7 and 8 (plan
+    010), so they sit in the map-less areas that come after the Kodine Kingdom."""
+
+    options = {**MedabotsTestBase.options, **ALL_LOCATIONS, "battle_logic": "standard"}
+    spots = {"Fort Fiyun - Factory Pickup": "Fort Fiyun Return", "Fort Fiyun - Maze Pickup 2": "Fort Fiyun Return",
+             "Castle - Deep Cellar Pickup 1": "Castle Finale", "Castle - Deep Cellar Pickup 7": "Castle Finale",
+             "Fort Fiyun - Four Chest Room Chest 1": "Fort Fiyun", "Ninja Park - Warehouse Rubberobo Chase Reward":
+             "Ninja Park"}
+
+    def test_every_spot_is_placed_in_its_region(self):
+        for name, region in self.spots.items():
+            with self.subTest(name=name):
+                self.assertEqual(self.multiworld.get_location(name, self.player).parent_region.name, region)
+
+    def test_the_areas_are_entered_in_story_order(self):
+        order = [area.name for area in self.world.data.areas]
+        self.assertEqual(order[-3:], ["Fort Fiyun Return", "Castle Finale", "Ninja Park"])
+        for name, parent in zip(order[1:], order, strict=False):
+            entrance = self.multiworld.get_entrance(f"Travel to {name}", self.player)
+            self.assertEqual(entrance.parent_region.name, parent)
+
+    def test_the_late_areas_need_the_story_and_the_parts_of_the_gate(self):
+        late = ["Fort Fiyun Return", "Castle Finale"]
+        parts = [i.name for i in self.multiworld.itempool if i.name in self.world.item_name_groups["Medaparts"]]
+        self.collect_all_but(parts)
+        for region in late:
+            self.assertFalse(self.can_reach_region(region), region)
+        self.collect_by_name(parts)
+        for region in late:
+            self.assertTrue(self.can_reach_region(region), region)
+
+
+class TestSmallSeedsWithBattleLogic(MedabotsTestBase):
+    """A seed with few locations must not get a gate its earlier areas cannot fill."""
+
+    options = {**MedabotsTestBase.options, **NO_LOCATIONS, "shuffle_medal_pickups": True, "battle_logic": "standard"}
+
+
+class TestChestsOnlyWithBattleLogic(MedabotsTestBase):
+    options = {**MedabotsTestBase.options, **NO_LOCATIONS, "shuffle_chests_and_pickups": True,
+               "battle_logic": "standard"}
+
+
+class TestSmallSeedsWithCollectionGoals(MedabotsTestBase):
+    options = {**MedabotsTestBase.options, **NO_LOCATIONS, "shuffle_medal_pickups": True, "battle_logic": "relaxed",
+               "goal": "collect_medaparts", "goal_part_count": 8}
+
+
+class TestGateSizes(unittest.TestCase):
+    def test_no_gate_exceeds_half_the_open_locations_of_the_earlier_areas_for_any_category_choice(self):
+        data = get_world_data()
+        share = data.rules["max_gate_share_of_prior_locations"]
+        options = list(CATEGORY_OPTIONS.values())
+        for chosen in itertools.product((False, True), repeat=len(options)):
+            settings = make_options(**dict(zip(options, chosen, strict=True)))
+            open_locations = [loc for loc in select_locations(data, settings)
+                              if progress_type(loc, settings) is not LocationProgressType.EXCLUDED]
+            per_area = Counter(loc.region for loc in open_locations)
+            for mode in data.rules["battle_logic"]:
+                gates = part_gate_thresholds(data, mode, 376, per_area)
+                earlier = 0
+                for area in data.areas:
+                    if area.name in gates:
+                        self.assertLessEqual(gates[area.name], int(earlier * share), (chosen, mode, area.name))
+                    earlier += per_area.get(area.name, 0)
+
+    def test_a_spot_counts_toward_its_region_and_not_toward_the_area_of_its_map(self):
+        data = get_world_data()
+        active = select_locations(data, make_options(**dict.fromkeys(CATEGORY_OPTIONS.values(), True)))
+        by_region = Counter(loc.region for loc in active)
+        by_map = Counter(loc.area for loc in active)
+        self.assertEqual(by_region["Castle Finale"], 7)
+        self.assertEqual(by_region["Fort Fiyun Return"], 3)
+        self.assertEqual(by_map["Castle Finale"], 0)
+        self.assertEqual(by_map["Castle"] - by_region["Castle"], 7)
 
 
 class TestNinjaParkWithStoryGoal(MedabotsTestBase):
@@ -435,11 +611,11 @@ class TestRequiredItemWithNoRoom(MedabotsTestBase):
             self.world_setup()
 
 
-class TestExcludedLocationsRequireNothing(MedabotsTestBase):
+class TestExcludedLocationsStillReserveWhatTheyNeed(MedabotsTestBase):
     auto_construct = False
     run_default_tests = False
 
-    def test_an_excluded_trade_reserves_no_spreader(self):
+    def test_an_excluded_trade_still_reserves_the_spreader(self):
         """Checks what the world reserves, not the pool: the pool is drawn at random and may hold a Spreader."""
         module = sys.modules[MedabotsRPGWorld.__module__]
         only_the_trade = lambda loc, options: (  # noqa: E731
@@ -447,6 +623,6 @@ class TestExcludedLocationsRequireNothing(MedabotsTestBase):
         with mock.patch.object(module, "progress_type", side_effect=only_the_trade), \
                 mock.patch.object(module, "build_item_pool", wraps=module.build_item_pool) as build_pool:
             self.world_setup()
-        self.assertEqual(self.world.required_items, frozenset())
+        self.assertEqual(self.world.required_items, frozenset({SPREADER}))
         build_pool.assert_called_once()
-        self.assertNotIn(SPREADER, build_pool.call_args.kwargs["required"])
+        self.assertIn(SPREADER, build_pool.call_args.kwargs["required"])

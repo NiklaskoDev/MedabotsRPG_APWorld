@@ -172,6 +172,14 @@ class TestScriptRewrites(unittest.TestCase):
         with self.assertRaisesRegex(RomError, "Two locations rewrite event script 1"):
             collect_rewrites([self.location(), self.location(name="other")])
 
+    def test_the_shipped_locations_rewrite_each_script_once(self):
+        """No script is blanked by two rows, and every verified row names the scripts it blanks."""
+        rewrites = collect_rewrites(list(SHIPPED.locations))
+        verified = {int(n) for loc in SHIPPED.locations if loc.verified for n in loc.neutralize["scripts"]}
+        self.assertEqual({r["script"] for r in rewrites}, verified)
+        self.assertGreaterEqual({r["script"] for r in rewrites},
+                                {267, 304, 349, 1804, 2032, 2034, 865, 866, 875, 878, 879, 880, 881})
+
     def test_no_rewrites_means_no_script_lookup(self):
         """ROMs without a findable script bank can still be patched when nothing needs rewriting."""
         rom = bytearray(build_rom())

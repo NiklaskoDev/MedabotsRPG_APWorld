@@ -200,14 +200,15 @@ class FakeMemory:
 
 
 def build_rom(header_id: str = "MEDABOTSMTBVA8BEE9", scripts: bytes = b"", size: int = ROM_SIZE,
-              bug_fixes: bool = True) -> bytes:
+              bug_fixes: bool = True, extra_scripts: tuple[bytes, ...] = ()) -> bytes:
     """A blank (0x00, like the real ROMs' free space) ROM image with a valid header and an event-script bank.
 
     The script region starts with the documented signature, which is itself a 28-byte multi-way-jump instruction
     (script 0), followed by ``scripts`` (script ``TEST_SCRIPT``), an end instruction (script 2) and then one-byte
     no-ops up to the documented region length, so the whole region parses. The bank header and index tables sit
     0x8000 before the region, as in the real ROMs. It also holds the original bytes of every shipped bug fix (at
-    ``BUG_FIX_AREA``), as the real ROMs do, unless ``bug_fixes`` is false.
+    ``BUG_FIX_AREA``), as the real ROMs do, unless ``bug_fixes`` is false. ``extra_scripts`` become scripts 3, 4, ...
+    (each should end in ``0x06``).
     """
     rom = bytearray(size)  # 0x00 is also the one-byte no-op of the script language
     rom[0xA0:0xA0 + len(header_id)] = header_id.encode("ascii")
@@ -217,9 +218,13 @@ def build_rom(header_id: str = "MEDABOTSMTBVA8BEE9", scripts: bytes = b"", size:
             rom[start:start + len(fix.pattern)] = fix.pattern
     signature = bytes.fromhex("2F1B031134008601010A")
     first_instruction = signature + bytes(28 - len(signature))
-    content = (first_instruction + scripts + b"\x06")[:size - SCRIPT_START]
-    rom[SCRIPT_START:SCRIPT_START + len(content)] = content
+    content = first_instruction + scripts + b"\x06"
     starts = [SCRIPT_START, SCRIPT_START + len(first_instruction), SCRIPT_START + len(content) - 1]
+    for script in extra_scripts:
+        starts.append(SCRIPT_START + len(content))
+        content += script
+    content = content[:size - SCRIPT_START]
+    rom[SCRIPT_START:SCRIPT_START + len(content)] = content
     table_b = 0x4000 + 2 * len(starts)
     rom[SCRIPT_BANK:SCRIPT_BANK + 4] = (0x4000).to_bytes(2, "little") + table_b.to_bytes(2, "little")
     for number, start in enumerate(starts):

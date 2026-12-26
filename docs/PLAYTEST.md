@@ -5,8 +5,10 @@ This is the plan for it. Calibration ([CALIBRATION_NOTES.md](CALIBRATION_NOTES.m
 verified location works *when triggered from a savestate by a Lua script*. This plan shows that the whole thing works
 for a person playing the game, from the first minute to the ending, over a real server.
 
-Status: **three runs so far**, recorded in [PLAYTEST_RESULTS.md](PLAYTEST_RESULTS.md); the story has been played to
-chapter 2. Record further runs there, not in this plan, and never commit savestates, saves or ROMs.
+Status: **nine runs so far**, recorded in [PLAYTEST_RESULTS.md](PLAYTEST_RESULTS.md). The story has been played to the
+credits (eighth run), and the ninth was the first real multiworld: three games on one server, all four ROM versions. One
+finding is open (missable checks, below). Record further runs there, not in this plan, and never commit savestates, saves
+or ROMs.
 
 ## What the play-test has to settle
 
@@ -45,7 +47,8 @@ starting-Medabot choice.
 | **P1.** An Ambush received away from random encounters was lost: the next map load resets the counter (TR-5). | **Fixed and confirmed** in the third run: received in town the counter stayed 0 and `0x03006409` read 0; in the schoolyard it read 1, the Ambush armed and fired once. |
 | Game page: "loading an older save gives you everything again" (money received since is lost) and "a trap waits" (an Ambush did not). | Game page corrected; the Ambush now does wait. |
 | **Low.** A plain "inspect" text box ("It's a closed tool box.") leaves the script engine at 0 in the field, so the client delivers while it is open (DG-2, third run). | **Accepted for now:** no harm was seen, and such a box neither reads nor writes money, parts or medals. To close it, find a byte that marks an open text box (snapshots with a box open and closed, `ramdiff.py`) and add it as a third condition of `safe_to_deliver`. |
-| **Risk.** The B menu's Medabots and Medaparts screens show sub-scenes 3 and 5, which `in_battle` shares with a Robattle, so closing them read as the end of a battle and could use up a harsh Ambush's second fight (third run, from the values). | Fixed in code with tests: a trap counts a battle only after a sub-scene only a Robattle uses (6 to 9, new optional entry `battle_scene`). Retest **TR-9**. |
+| **Risk.** The B menu's Medabots and Medaparts screens show sub-scenes 3 and 5, which `in_battle` shares with a Robattle, so closing them read as the end of a battle and could use up a harsh Ambush's second fight (third run, from the values). | Fixed in code with tests: a trap counts a battle only after a sub-scene only a Robattle uses (6 to 9, new optional entry `battle_scene`). **Confirmed** in the ninth run (TR-9). |
+| **P1.** Eight of the eleven checks exist only in one or two chapters, but none is marked `missable`, so they can hold progression (D5, ninth run). | Fixed in code (plan 010, stage 1): the eight rows are `missable` and only hold filler by default. Retest **LC-14**. |
 
 Seeds and patches made before a data change are refused by the fixed client (the data hash changed); generate and patch
 again after every update of the world.
@@ -152,7 +155,7 @@ if time allows.
 |---|---|---|---|---|
 | PF-1 | P0 | `tools/dev.sh lint` and `tools/dev.sh test` | Both pass. | |
 | PF-2 | P0 | Build the apworld, install it into a clean Archipelago 0.6.8 (`custom_worlds`), open the WebHost or launcher options page and the game page. | The world loads, the options page shows six groups, the game page and setup guide render. | |
-| PF-3 | P0 | Generate from the unmodified default YAML (no `allow_unverified_build`). | Generates. 9 locations (11 with mini-game prizes). The spoiler lists no Rusty Armor or Medal Nap, even with the default trap weights. | |
+| PF-3 | P0 | Generate from the unmodified default YAML (no `allow_unverified_build`). | Generates. 22 locations (24 with mini-game prizes). The spoiler lists no Rusty Armor or Medal Nap, even with the default trap weights. | |
 
 ## 2. Generating and patching
 
@@ -250,6 +253,15 @@ Make a savestate right before each.
 | LC-9 | P0 | 20013 Ninja Park, warehouse job | After the ending (chapter 9), examine the Rubberobo in front of the warehouse (map 173, from (3,7)), do the warehouse job and finish it. | Nothing sent on waking up in Ikki's room after the ending or when the job starts; sent once at the end whatever the result; neither money nor Repair Spring received. The Rubberobo stays gone after leaving the map and after reloading a save. | |
 | LC-10 | P1 | The absent rows | Look at the Rosewood medal-room display, the left surprise-site locker, buy something in each shop. | Nothing is sent and nothing odd happens. | |
 | LC-11 | P1 | Items from checks | Each check holds an item for someone; find items for `Bee` itself and for `Roku`. | Own items arrive as `Found …`; items for `Roku` do not appear in `Bee`'s game. | |
+| LC-12 | P0 | 20014, 20020, 20021 Old Factory medal, Mt. Odori right side (treasure island), Odoro Marsh lower floor | Walk to each spot in natural play (savestate nearest in the story) and take it. | One check each, sent once; the vanilla reward (the Tortoise or Snake medal, $1, $10) is not received; the object is gone afterwards and stays gone after a reload. | |
+| LC-13 | P0 | 20026-20028 Fort Fiyun (factory, maze) and 20030-20036 Castle deep cellar | Visit the maps in chapter 5 and 3 and again in chapter 7 and 8. | The objects are absent before chapter 7 and 8 and there afterwards; each is taken once with one check and no vanilla reward (two give a Medabot, which must not arrive); the money boxes give no money. | |
+| LC-14 | P1 | A missable spot holds filler | Generate with the default options; check the spoiler for 20002, 20004, 20006, 20008 to 20012 and 20020 (20004 needs mini-game prizes on). | Each of the nine holds a money pouch or a trap, never a part, medal or the Spreader. With `include_missable_locations` on they may hold anything. | |
+
+Open points of the first run (stage 1): 20020 and 20026-20028 and 20036 were only seen sent on connecting or loading a
+story save, not opened by hand with the client connected; the live test was on Metabee USA only. M3 is answered for
+the stage-1 rows: from chapter 9 saves each spot was reachable from Riverview and its object present (see
+`docs/CALIBRATION_NOTES.md`); going back in the middle of chapter 8 was not walked. M7 (the blanked money chests before
+chapter 5 lower the income before the Melt head) is not done.
 
 ## 8. Traps
 
@@ -293,6 +305,20 @@ Inject with `/send Bee "<name>"`. Strength comes from the seed: normal on Seed A
 | NG-3 | P1 | Cut the server for a few minutes while you open a chest, then restore it (a fresh server process from its save, as in the second run). | The client reconnects and sends the check; waiting items arrive. | |
 | NG-4 | P1 | Generate a YAML with every location category off except `shuffle_npc_gifts`. | Generation stops with "the selected options leave no locations to randomize…". | |
 | NG-5 | P2 | Turn BizHawk's fast-forward on during deliveries. | Items still arrive once. | |
+
+## 12. Multiworld
+
+At least two real games connected at once, one of them not Medabots (plan 009).
+
+| ID | Pri | Case | Expected | Result |
+|---|---|---|---|---|
+| MW-1 | P1 | Two Medabots clients (two EmuHawks) and the other game online at once. | Each client has its own slot; no item or check shows up in the wrong game. | |
+| MW-2 | P0 | An item found in Medabots for the other game. | Arrives in the other game once. | |
+| MW-3 | P0 | An item for Medabots found in the other game. | Arrives once, as `Received … from <player>`. | |
+| MW-4 | P0 | Progression crossing games in both directions. | Each side has to wait until the other sends, then goes on. | |
+| MW-5 | P1 | Release and collect: automatic on a goal, and by hand. | Each item arrives once; playing on sends nothing again. | |
+| MW-6 | P1 | `!hint` from a Medabots client and from the other game. | Item and location names are right in every client. | |
+| MW-7 | P0 | Two goals reached. | *Goal Complete* once per slot, also after a restart or a reload. | |
 
 ## Running it
 
