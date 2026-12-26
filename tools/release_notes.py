@@ -25,9 +25,9 @@ SUFFIX = re.compile(r"^[0-9A-Za-z][0-9A-Za-z.]*$")
 TAG = re.compile(r"^v(?P<version>(?P<major>\d+)\.\d+\.\d+)(?P<suffix>-[0-9A-Za-z][0-9A-Za-z.]*)?$")
 
 PRERELEASE_NOTICE = (
-    "> **Pre-release.** Generation, the patcher and the client are implemented and tested, but the game's memory "
-    "layout and check locations have not been verified against a real ROM yet. Generating a seed requires "
-    "`allow_unverified_build: true`."
+    "> **Pre-release.** Generation, the patcher and the client are implemented and tested, and the game data (memory "
+    "addresses, check locations, the story goal) has been confirmed in BizHawk. A full multiworld play-test is still "
+    "to come."
 )
 
 

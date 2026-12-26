@@ -87,6 +87,12 @@ class TestPrepareRelease(unittest.TestCase):
         self.assertIn("0.6.8", release.notes)
         self.assertNotIn("First release", release.notes)
 
+    def test_the_prerelease_notice_is_current(self):
+        notes = prepare_release("v0.2.0", MANIFEST, CHANGELOG).notes
+        self.assertIn("Pre-release", notes)
+        self.assertNotIn("allow_unverified_build", notes)
+        self.assertNotIn("not been verified", notes)
+
     def test_a_stable_release_has_no_notice(self):
         manifest = {**MANIFEST, "world_version": "1.0.0"}
         release = prepare_release("v1.0.0", manifest, CHANGELOG + "\n## [1.0.0] - 2026-03-01\n\n- Verified.\n")
