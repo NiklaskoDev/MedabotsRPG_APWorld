@@ -20,6 +20,12 @@ patch-format or slot-data change. IDs from 20209 stay free.
   and 407). The random part a won Robattle gives is not a script reward and stays.
 - 407: the land part of map 42 is reached only by water (the water taxi in chapter 2, the Periscope from chapter 8), so
   it is missable like 20020. Plan 010 calls it persistent; that is wrong.
+- 2026-12-27 (found while preparing V2; no change to the design): the three warehouse fights (289, 290, 291) are
+  against Rubberobos. After each win the battle engine also gives one Rubberobo Medal (item 0x32), every time, besides
+  the random part (measured on the original Metabee USA for all three and on Rokusho USA for 289). The five other
+  fights give only the random part. The scripts have no item opcode, so there is nothing to blank and the medal
+  stays, exactly like the random part. It is an ordinary collectible that Rubberobo fights give elsewhere too, and
+  one is sold in the Medabot Island arcade (script 495).
 - Step events are set up when the map is entered. This matters only for test recipes that clear flags by hand: re-enter
   the map after clearing.
 - No scripted reward means no `neutralize`. `rom.collect_rewrites` already skips rows without one, and so does

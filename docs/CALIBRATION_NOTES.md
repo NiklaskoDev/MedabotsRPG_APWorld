@@ -101,8 +101,9 @@ Useful for trying a reward without playing to it (all addresses Metabee USA, sam
 ## What is left
 
 1. **Rusty Armor and Medal Nap** need client code that edits the battle part records; no single address exists.
-2. **More locations.** `analyze_rom.py` lists 180 reward scripts; the world uses 59 rows (48 verified, 11 absent). The
-   fourth pass below added thirteen, the fifth nine and the sixth fifteen; plan 010 (`docs/plans/010-more-checks.md`) lists the next ones.
+2. **More locations.** `analyze_rom.py` lists 180 reward scripts; the world uses 67 rows (56 verified, 11 absent). The
+   fourth pass below added thirteen, the fifth nine, the sixth fifteen and the seventh eight trainer Robattles; plan 010
+   (`docs/plans/010-more-checks.md`) lists the next ones.
 3. **Step 5**, the two-player play-test, including a real playthrough to the ending.
 
 The goal and the money pouches, listed here before, were done in the third pass.
@@ -481,3 +482,48 @@ behind the rows are in the plan (`docs/plans/010-more-checks.md`, "Stage 3, meas
   1627 set chapter 6 as before. The slot's own pouch from the Ninja House arrived right after the pickup. 780 and
   the last of 877's five Robattles were repeated on a server that did not know them, because a later save had already
   reported both. The other three versions were not tried live.
+
+## Seventh pass: stage 4 of plan 010
+
+Eight trainer Robattles (20201-20208, category `battle`, option `trainer_robattles`), which makes 56 verified rows: medal
+5, chest 34, boss 4, mini-game 2, gift 3, battle 8. 17 of them are missable and 17 exist only after the ending. Plan:
+`docs/plans/011-trainer-robattles.md`. The measurements below were made on all four original ROMs (V1, static) and on the
+original Metabee USA ROM on foot (the fights); V2 and V3 of these eight fights are **still open**.
+
+* **V1, static (all four original ROMs, identical).** 200 scripts are pure Robattles (opcode `33`, no reward opcode).
+  65 of them set their own event after the last fight, have exactly one map object, and no other script writes that
+  event. Script 183 is out: it sets its event to value 1 on the first talk, before the fight.
+* **A won fight sets the event after the fight; a loss is a game over and the event stays 0** (tested for 63, 324 and
+  407). The random part a won Robattle gives is not a script reward and stays, so no row has a `neutralize` entry:
+  `rom.collect_rewrites` skips such rows and `analyze_rom.py --locations` has no reward opcode to check for them.
+* **Rubberobo Medal (289-291).** The three warehouse fights are against Rubberobos. After each win the battle engine also
+  gives one Rubberobo Medal (item 0x32), every time, besides the random part (measured on the original Metabee USA for
+  all three and on Rokusho USA for 289; the five other fights give only the random part). The scripts have no item
+  opcode, so there is nothing to blank and the medal stays, like the random part. It is an ordinary collectible that
+  Rubberobo fights give elsewhere too, and one is sold in the Medabot Island arcade (script 495).
+* **Won and lost on foot (original Metabee USA).** 63 was won and lost in chapter 4. 324 was won in chapters 4 and 9 and
+  lost. 326 and 328 were won in chapter 9. 407 was won and lost in chapter 2. 289, 290 and 291 were won in chapter 9.
+* **407.** The land part of map 42 is reached only by water (the water taxi in chapter 2, the Periscope from chapter 8),
+  so it is missable, like 20020. Plan 010 called it persistent; that was wrong.
+* **Step events** (324, 326, 328) are set up when the map is entered. This matters only for recipes that clear a flag by
+  hand: re-enter the map afterwards.
+* **63 and 407** set no done bit after the fight, only the event's value 1, so their rows detect `event_value` 1. The
+  other six set their done bit.
+
+| Script | ID | Object (map, x, y) | Chapters | Kind | Detect |
+|---|---|---|---|---|---|
+| 63 | 20201 | Riverview Public School - Ground Left Classroom (5,3) | 0-9 | always reachable | event_value 1 |
+| 324 | 20202 | Mt. Odori - Left side (14,19), step | 2-9 | always reachable | event |
+| 326 | 20203 | same (13,24), step | 2-9 | always reachable | event |
+| 328 | 20204 | same (5,23), step | 2-9 | always reachable | event |
+| 289 | 20205 | Docks Warehouse (1,5) | after the ending | after the ending | event |
+| 290 | 20206 | same (5,3) | after the ending | after the ending | event |
+| 291 | 20207 | same (8,1) | after the ending | after the ending | event |
+| 407 | 20208 | Mt. Odori - Up from old woman house (5,1) | 2-9 | missable (water only) | event_value 1 |
+
+* **V2, patched ROMs: open.** To do on the patched ROM of each of the four versions: first confirm that
+  `analyze_rom.py --scripts 63,289,290,291,324,326,328,407` gives the same result on the patched and the original ROM
+  (the patch does not touch these scripts); then start each of the eight scripts by number with its event cleared first
+  (and the map re-entered for 324, 326 and 328); a win must set the detected flag or value and give the random part (and a Rubberobo Medal for 289-291);
+  lose one fight per detection kind (63 and 324): game over, event 0.
+* **V3, live with the client: open.** LC-19 in `docs/PLAYTEST.md`, Metabee USA.

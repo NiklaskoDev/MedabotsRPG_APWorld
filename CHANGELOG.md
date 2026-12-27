@@ -7,6 +7,23 @@ a first multiworld play-test, but it has few checks so far.
 
 ## [Unreleased]
 
+### Added
+
+- **BREAKING** (the data hash changes: seeds and patches of an earlier version are refused, generate and patch again,
+  also if you leave the option off): 8 trainer Robattle checks behind `trainer_robattles`, so the world has 56 checks
+  (46 with the default options): a classmate in Riverview Public School, three trainers on Mt. Odori's left side, one up
+  from the old woman's house (missable, reached only by water) and three in the Docks Warehouse (only after the ending).
+  17 checks are now missable and 17 exist only after the ending. Only a win counts; a loss is a game over, as in the
+  game, and sends nothing. The usual spoils of a won Robattle stay as they are: a random medapart, and a Rubberobo Medal
+  after each warehouse fight. A YAML or the Chaos preset with the option on now gets these checks (the Chaos medapart
+  goal of 80 is lowered to 55 instead of 47). The V2 test on the patched ROMs and the live test with the client of
+  these eight fights are still open.
+
+### Changed
+
+- A verified location row of category `battle` has no `neutralize` entry (a trainer Robattle has no scripted reward),
+  and every other verified row must have one: the data check rejects both mistakes.
+
 ## [0.5.0] - 2026-12-26
 
 ### Added
