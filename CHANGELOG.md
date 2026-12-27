@@ -7,6 +7,8 @@ a first multiworld play-test, but it has few checks so far.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-27
+
 ### Added
 
 - **BREAKING** (the data hash changes: seeds and patches of an earlier version are refused, generate and patch again,
