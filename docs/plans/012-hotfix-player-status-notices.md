@@ -1,6 +1,6 @@
 # 012 — hotfix: outdated status notices for players
 
-Status: approved
+Status: implemented
 Version: no own bump; ships with the next release. Wording only: no file of `DATA_FILES` (`data_loader.py:39`) changes
 and the game page is not part of `content_hash` (`data_loader.py:820`), so seeds and patches of 0.6.0 stay compatible.
 Gate (fix only · no API/format change · no migration or new dependency · ≤ 3 source files · no critical decision): holds

@@ -26,8 +26,9 @@ TAG = re.compile(r"^v(?P<version>(?P<major>\d+)\.\d+\.\d+)(?P<suffix>-[0-9A-Za-z
 
 PRERELEASE_NOTICE = (
     "> **Pre-release.** Generation, the patcher and the client are implemented and tested, and the game data (memory "
-    "addresses, check locations, the story goal) has been confirmed in BizHawk. A full multiworld play-test is still "
-    "to come."
+    "addresses, check locations, the story goal) has been confirmed in BizHawk. A first multiworld play-test (three "
+    "games on one server, all four ROM versions) has passed, but the world has not yet been played by several people "
+    "on their own machines."
 )
 
 

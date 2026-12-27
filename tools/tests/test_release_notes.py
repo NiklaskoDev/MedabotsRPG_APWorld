@@ -92,6 +92,8 @@ class TestPrepareRelease(unittest.TestCase):
         self.assertIn("Pre-release", notes)
         self.assertNotIn("allow_unverified_build", notes)
         self.assertNotIn("not been verified", notes)
+        self.assertNotIn("still to come", notes)
+        self.assertIn("several people on their own machines", notes)
 
     def test_a_stable_release_has_no_notice(self):
         manifest = {**MANIFEST, "world_version": "1.0.0"}
