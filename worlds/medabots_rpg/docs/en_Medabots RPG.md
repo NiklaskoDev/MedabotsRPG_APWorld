@@ -1,7 +1,7 @@
 # Medabots RPG
 
-> **Pre-release.** The world has been checked in the real game, but not yet played through in a full multiworld, and
-> it has only a few checks so far (see [Status](#status)).
+> **Pre-release.** The world has been checked in the real game and has passed a first multiworld play-test, but it has
+> not yet been played by several people on their own machines (see [Status](#status)).
 
 ## Where is the options page?
 

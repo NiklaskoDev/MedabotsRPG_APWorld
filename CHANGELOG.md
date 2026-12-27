@@ -3,9 +3,15 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/). Versions below `1.0.0` are **pre-releases**: the world works and has passed
-a first multiworld play-test, but it has few checks so far.
+a first multiworld play-test, but it has not yet been played by several people on their own machines.
 
 ## [Unreleased]
+
+### Fixed
+
+- The pre-release notices on the game page, in the release notes and at the top of this changelog no longer say that
+  a multiworld play-test is still to come or that there are only a few checks; they name what is still untested: play
+  by several people on their own machines.
 
 ## [0.6.0] - 2026-12-27
 
