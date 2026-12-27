@@ -517,6 +517,21 @@ class TestCalibratedShapes(unittest.TestCase):
         self.set_event(memory, 2101, value=1, done=False)
         self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), {20061}), {20061})
 
+    def test_a_trainer_robattle_is_found_only_after_the_won_fight(self):
+        """Plan 011: script 63 and 407 set only the value 1 after the win (the done bit alone is no check), 324 sets its
+        done bit after the win. A lost fight is a game over and leaves the event at 0, so nothing is read."""
+        memory = self.field_memory()
+        wanted = {20201, 20202, 20208}
+        self.set_event(memory, 63, value=0, done=True)
+        self.set_event(memory, 407, value=0, done=True)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), set(), "done bit only")
+        self.set_event(memory, 63, value=1, done=False)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), {20201})
+        self.set_event(memory, 324)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), {20201, 20202})
+        self.set_event(memory, 407, value=1, done=False)
+        self.assertEqual(detect_checked_locations(self.data, self.snapshot(memory), wanted), {20201, 20202, 20208})
+
     def test_the_ninja_park_prize_needs_a_finished_tour(self):
         memory = self.field_memory()
         wanted = {20013}

@@ -109,7 +109,13 @@ class Shopsanity(Toggle):
 
 
 class TrainerRobattles(Toggle):
-    """Winning Robattles against ordinary trainers becomes a check."""
+    """Winning Robattles against some ordinary trainers becomes a check.
+
+    That is a classmate in Riverview Public School, three trainers on Mt. Odori's left side, one up from the old
+    woman's house (missable, reached only by water) and three in the Docks Warehouse (only after the ending). Only a
+    win counts; losing is a game over, as always. The random medapart a won Robattle gives stays as it is. Other
+    trainers are not checks.
+    """
 
     display_name = "Trainer Robattles"
 

@@ -38,6 +38,10 @@ from .constants import (
 
 DATA_FILES = ("game_tables", "rom_versions", "items", "locations", "regions", "rules", "memory_map")
 
+CATEGORY_WITHOUT_REWARD = "battle"
+"""A trainer Robattle has no scripted reward, so its rows have no 'neutralize' entry and every other verified row must
+have one (a forgotten entry would ship a check that also hands out its vanilla reward)."""
+
 
 class DataError(ValueError):
     """Raised when the bundled game data is missing or inconsistent."""
@@ -751,6 +755,11 @@ def validate(data: WorldData) -> list[str]:
         problems += detect_problems(loc.detect, data.memory_map, f"location {loc.name!r}")
         if loc.neutralize:
             problems += _neutralize_problems(loc, tables, {v.version for v in data.rom.versions})
+        if loc.category == CATEGORY_WITHOUT_REWARD and loc.neutralize:
+            problems.append(f"location {loc.name!r}: a trainer Robattle has no scripted reward, "
+                            f"so it must not have 'neutralize'")
+        if loc.verified and loc.category != CATEGORY_WITHOUT_REWARD and not loc.neutralize:
+            problems.append(f"location {loc.name!r} is verified but has no 'neutralize' entry")
 
     names_for_rules = {item.name for item in data.items} | {area.clear_event for area in data.areas}
     names_for_rules.add(data.goal_event)
