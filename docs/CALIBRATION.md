@@ -15,9 +15,9 @@ You are done when:
 
 **Where things stand** (calibration of 2026-11-02, see [CALIBRATION_NOTES.md](CALIBRATION_NOTES.md) for every
 finding and how it was confirmed): the memory map is verified on Metabee (USA) and Rokusho (Europe); all 56 existing
-locations are verified (17 of them missable, 17 only after the ending; 8 are trainer Robattles whose play-test V2 and V3 are still open) and 11 are absent; the story order is confirmed; the goal is the ending's
-event 147, seen set after the staff roll. The world therefore counts as verified and seeds generate without
-`allow_unverified_build`.
+locations are verified (17 of them missable, 17 only after the ending; 8 are trainer Robattles) and 11 are absent; the
+story order is confirmed; the goal is the ending's event 147, seen set after the staff roll. The world therefore counts
+as verified and seeds generate without `allow_unverified_build`.
 Rusty Armor and Medal Nap have no address to poke and stay unavailable. Step 5, the multiworld play-test, has passed
 (ninth run, [PLAYTEST_RESULTS.md](PLAYTEST_RESULTS.md)).
 

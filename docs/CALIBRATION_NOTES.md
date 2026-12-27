@@ -488,7 +488,7 @@ behind the rows are in the plan (`docs/plans/010-more-checks.md`, "Stage 3, meas
 Eight trainer Robattles (20201-20208, category `battle`, option `trainer_robattles`), which makes 56 verified rows: medal
 5, chest 34, boss 4, mini-game 2, gift 3, battle 8. 17 of them are missable and 17 exist only after the ending. Plan:
 `docs/plans/011-trainer-robattles.md`. The measurements below were made on all four original ROMs (V1, static) and on the
-original Metabee USA ROM on foot (the fights); V2 and V3 of these eight fights are **still open**.
+original Metabee USA ROM on foot (the fights); V2 and V3 followed on 2026-12-27 and pass.
 
 * **V1, static (all four original ROMs, identical).** 200 scripts are pure Robattles (opcode `33`, no reward opcode).
   65 of them set their own event after the last fight, have exactly one map object, and no other script writes that
@@ -521,9 +521,17 @@ original Metabee USA ROM on foot (the fights); V2 and V3 of these eight fights a
 | 291 | 20207 | same (8,1) | after the ending | after the ending | event |
 | 407 | 20208 | Mt. Odori - Up from old woman house (5,1) | 2-9 | missable (water only) | event_value 1 |
 
-* **V2, patched ROMs: open.** To do on the patched ROM of each of the four versions: first confirm that
-  `analyze_rom.py --scripts 63,289,290,291,324,326,328,407` gives the same result on the patched and the original ROM
-  (the patch does not touch these scripts); then start each of the eight scripts by number with its event cleared first
-  (and the map re-entered for 324, 326 and 328); a win must set the detected flag or value and give the random part (and a Rubberobo Medal for 289-291);
-  lose one fight per detection kind (63 and 324): game over, event 0.
-* **V3, live with the client: open.** LC-19 in `docs/PLAYTEST.md`, Metabee USA.
+* **V2, patched ROMs of all four versions (2026-12-27, build of `1893972`).** `analyze_rom.py --scripts` gives the same
+  report for the eight scripts on the patched and the original ROM. Each script was started by number with its event
+  cleared, not walked to: every win set only its own event (value 1 for 63 and 407, the done bit for the other six) and
+  gave one random part, plus one Rubberobo Medal for 289-291. 63 and 324 were also lost on every version: game over and
+  the event stayed 0. Losing 63 cost Ikki the part the winner takes, as in the game. On Rokusho USA 290 was lost once by
+  chance (event 0) and won in both repeats.
+* **V3, live with the client** (LC-19, same build, Metabee USA, local server without automatic release): all eight fights
+  won by hand from savestates, not in one continuous game, and with the armor cheat. Each check was sent exactly once and
+  only after the win. Losing 324 sent nothing, and neither did entering Mt. Odori's left side without fighting. 407 was
+  won in chapter 2, 63 in chapter 4, the other six in chapter 9 (for 324, 326 and 328 the events had been cleared by
+  hand and the map re-entered). Own items arrived. The three other versions were not tried live (V2 only).
+* **Seeds.** 22 generated without a failure (default options, `trainer_robattles` alone added, medapart goal of 30, two
+  slots with missable spots or the medal goal). In the six with only `trainer_robattles` added, 20205-20208 always held a
+  money pouch or a trap.

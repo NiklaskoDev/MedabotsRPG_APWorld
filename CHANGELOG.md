@@ -16,8 +16,8 @@ a first multiworld play-test, but it has few checks so far.
   17 checks are now missable and 17 exist only after the ending. Only a win counts; a loss is a game over, as in the
   game, and sends nothing. The usual spoils of a won Robattle stay as they are: a random medapart, and a Rubberobo Medal
   after each warehouse fight. A YAML or the Chaos preset with the option on now gets these checks (the Chaos medapart
-  goal of 80 is lowered to 55 instead of 47). The V2 test on the patched ROMs and the live test with the client of
-  these eight fights are still open.
+  goal of 80 is lowered to 55 instead of 47). The fights were won on the patched ROMs of
+  all four versions, and with the client on Metabee USA.
 
 ### Changed
 
