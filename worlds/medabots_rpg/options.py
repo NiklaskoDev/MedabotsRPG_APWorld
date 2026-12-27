@@ -113,8 +113,8 @@ class TrainerRobattles(Toggle):
 
     That is a classmate in Riverview Public School, three trainers on Mt. Odori's left side, one up from the old
     woman's house (missable, reached only by water) and three in the Docks Warehouse (only after the ending). Only a
-    win counts; losing is a game over, as always. The usual spoils of a won Robattle stay as they are: a random medapart,
-    and a Rubberobo Medal in the Docks Warehouse. Other trainers are not checks.
+    win counts; losing is a game over, as always. The usual spoils of a won Robattle stay as they are: a random
+    medapart, and a Rubberobo Medal in the Docks Warehouse. Other trainers are not checks.
     """
 
     display_name = "Trainer Robattles"
