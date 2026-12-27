@@ -57,12 +57,16 @@ map object exists only in some chapters (the chapter mask of the object table, r
 story does not force the player to it; a spot whose script sets the next chapter itself, or that every path of the story
 passes, is not.
 A location that always requires the goal event exists only after the ending (the Ninja Park prize, the Rubberobo base
-entrance, the Kodine Kingdom water maze, the Docks Warehouse, the Ball Room and the Ninja House: 14 in all) and holds
+entrance, the Kodine Kingdom water maze, the Docks Warehouse, the Ball Room and the Ninja House: 17 in all) and holds
 only filler when Story Complete is the goal. A spot counts as after the ending also when its object exists earlier, but
 the way to it stays shut until the ending (a statue, a guard who wants a chapter 9 item, open water without the
 Periscope, a sailor who leaves in chapter 9). The part gates ignore these spots when they count the places for their
-parts, because they need the goal event, which needs every gate. 16 locations are missable and 14 are after the ending;
-48 checks exist in all.
+parts, because they need the goal event, which needs every gate. 17 locations are missable and 17 are after the ending;
+56 checks exist in all (46 with the default options).
+Trainer Robattles (category `battle`, 20201-20208, plan 011) are the one category without a scripted reward: a won
+fight sets an event after the fight and a lost one is a game over, so their rows have no `neutralize` entry (the patch
+changes nothing) and the usual spoils of a won Robattle stay (a random part, and a Rubberobo Medal in the Docks Warehouse). `data_loader.validate` enforces it both ways: a `battle`
+row must not have `neutralize`, and every other verified row must have one.
 The rule that a spot tests nothing before its reward has one exception: a trade whose tested item is always still
 obtainable. The Ball Room medal trades the Fiyun Stone, which script 1948 offers in chapters 7 to 9, so the spot can
 never be missed; only the medal is blanked and the stone stays vanilla. A `neutralize` entry may list `by_version`
@@ -119,10 +123,10 @@ entries are unknown in a verified memory map is dropped from the pool at generat
 | # | Invariant | How it is enforced |
 |---|---|---|
 | G1 | A build whose data is unverified cannot be played by accident. | Generation raises `OptionError` unless `allow_unverified_build` is set; the patcher refuses unless the patch says so; the client warns; the identity block records it. |
-| G2 | Data is consistent. | `data_loader.validate` (unique IDs and names, every map owned by exactly one area, rule references, trap requirements, verified entries complete). |
+| G2 | Data is consistent. | `data_loader.validate` (unique IDs and names, every map owned by exactly one area, rule references, trap requirements, verified entries complete, including the `neutralize` rule above). |
 | G3 | The pool always has exactly one item per location. | `build_item_pool` asserts it; a randomized test covers 200 cases. |
 | G4 | Seeds are beatable and the first sphere is not empty. | Core's `WorldTestBase` suite for every goal and logic setting, plus gate-feasibility property tests. |
-| G5 | Missable spots, and spots after the story goal, never hold progression. | `LocationProgressType.EXCLUDED`; tests pin which rows are missable (16) and which exist after the ending (14); their chapter masks are in `docs/CALIBRATION_NOTES.md`. |
+| G5 | Missable spots, and spots after the story goal, never hold progression. | `LocationProgressType.EXCLUDED`; tests pin which rows are missable (17) and which exist after the ending (17); their chapter masks are in `docs/CALIBRATION_NOTES.md`. |
 | G6 | Story scripts are never damaged. | A rewrite carries the expected original bytes and aborts on any mismatch; overlapping rewrites are refused. |
 | G7 | The player always has a complete bot. | Archipelago items only ever add parts or medals; nothing is removed. |
 | G8 | Delivery is safe and idempotent. | Parts and medals are *state based* (ensured to be owned, so repeating or loading an older save is harmless). Money and traps use a counter kept on the server. Nothing is delivered unless the game is in a verified safe state and not in a battle; every write is guarded by the bytes that were read; four deliveries per tick at most. |

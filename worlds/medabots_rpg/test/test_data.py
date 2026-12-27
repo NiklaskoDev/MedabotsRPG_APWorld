@@ -5,7 +5,16 @@ from collections import Counter
 
 from ..data_loader import DataError, DictDataSource, get_world_data, load_world_data
 from ..items import item_name_groups
-from .support import AFTER_ENDING_IDS, LARGE_POUCH, MEDIUM_POUCH, MISSABLE_IDS, SMALL_POUCH, genderless_data, raw_data
+from .support import (
+    AFTER_ENDING_IDS,
+    LARGE_POUCH,
+    MEDIUM_POUCH,
+    MISSABLE_IDS,
+    SMALL_POUCH,
+    TRAINER_ROBATTLE_IDS,
+    genderless_data,
+    raw_data,
+)
 
 
 class TestShippedData(unittest.TestCase):
@@ -70,6 +79,8 @@ class TestShippedData(unittest.TestCase):
         self.assertEqual(self.data.location_by_name["Fort Fiyun - Big Cave Maze Battle Reward (Gillgirl)"].id, 20056)
         self.assertEqual(self.data.location_by_name["Mt. Odori - Kannie's Big Box"].id, 20059)
         self.assertEqual(self.data.location_by_name["Mt. Odori - Kannie's Small Box"].id, 20062)
+        self.assertEqual(self.data.location_by_name["Riverview - School Ground Left Classroom Robattle"].id, 20201)
+        self.assertEqual(self.data.location_by_name["Mt. Odori - Up From Old Woman House Robattle"].id, 20208)
 
     def test_ids_of_dropped_candidates_stay_unused(self):
         """20019, 20022, 20029 and 20037 hold parts that other scripts test, 20023 is a trade for a chapter 9 item and
@@ -83,18 +94,19 @@ class TestShippedData(unittest.TestCase):
         """Fails when a row silently moves category or a verified row is added without updating the count."""
         verified = Counter(loc.category for loc in self.data.locations if loc.verified)
         self.assertEqual(dict(verified), {"medal": 5, "chest": 34, "boss": 4, "minigame": 2,
-                                    "npc_gift": 3})
+                                    "npc_gift": 3, "battle": 8})
 
     def test_the_missable_locations_are_exactly_those_that_can_be_left_behind(self):
         """Chapter mask of the map object (analyze_rom.py --locations): 20002 chapter 2, 20004 chapters 3 and 9, 20006
         chapter 3, 20008-20012 chapter 5. 20020 is reached by a ferry of chapter 2 (later only with the Periscope of
         chapter 8). 20038 exists in chapter 8 only (a step trigger that can be passed by), 20039 and 20040 in chapter
         5 only (the medal room chests). 20059 and 20062 (Kannie's boxes, chapters 2 to 8) and 20060 (Nae's gift,
-        chapters 4 and 8) cannot be counted on either, and 20061 lies on 20020's island. The rest exist until the
-        ending or are forced by the story."""
+        chapters 4 and 8) cannot be counted on either, and 20061 lies on 20020's island. 20208 (a trainer Robattle)
+        lies on the land part of a map that is reached only by water, like 20020. The rest exist until the ending or
+        are forced by the story."""
         missable = {loc.id for loc in self.data.locations if loc.missable}
         self.assertEqual(missable, MISSABLE_IDS)
-        self.assertEqual(len(missable), 16)
+        self.assertEqual(len(missable), 17)
 
     def test_the_late_game_spots_sit_in_the_areas_of_their_chapter(self):
         """Their maps lie in the Fort Fiyun and Castle areas, but the objects exist from chapter 7 and 8 on. The
@@ -166,10 +178,13 @@ class TestShippedData(unittest.TestCase):
         self.assertEqual(chest.detect, {"type": "event", "flag": 1549})
 
     def test_an_event_detection_names_the_script_that_sets_the_flag(self):
-        """Script n owns event n. Exception: 20001 (six medals share event 230)."""
+        """Script n owns event n. Exception: 20001 (six medals share event 230). A trainer Robattle has no neutralize
+        entry, so it names its own script."""
+        raw_scripts = {row["id"]: row.get("script") for row in raw_data()["locations"]["locations"]}
         for loc in self.data.locations:
             if loc.verified and loc.id != 20001 and loc.detect["type"] == "event":
-                self.assertIn(loc.detect["flag"], loc.neutralize["scripts"], loc.name)
+                scripts = [raw_scripts[loc.id]] if loc.category == "battle" else loc.neutralize["scripts"]
+                self.assertIn(loc.detect["flag"], scripts, loc.name)
 
     def test_every_map_belongs_to_exactly_one_area(self):
         for map_name in self.data.tables.maps:
@@ -206,12 +221,41 @@ class TestShippedData(unittest.TestCase):
         self.assertFalse(load_world_data(DictDataSource(raw)).is_verified)
 
     def test_verified_locations_detect_and_neutralize(self):
-        """Every verified location says how it is seen and which vanilla reward the patch removes."""
+        """Every verified location says how it is seen and which vanilla reward the patch removes. A trainer Robattle
+        has no scripted reward, so it has no neutralize entry (and no other row may lack one)."""
         verified = [loc for loc in self.data.locations if loc.verified]
         self.assertTrue(verified)
         for loc in verified:
             self.assertIsNotNone(loc.detect, loc.name)
-            self.assertIsNotNone(loc.neutralize, loc.name)
+            if loc.category == "battle":
+                self.assertIsNone(loc.neutralize, loc.name)
+            else:
+                self.assertIsNotNone(loc.neutralize, loc.name)
+
+    def test_trainer_robattles_are_detected_by_their_own_event_and_blank_nothing(self):
+        """Measured in plan 011: a won fight sets the event of its own script after the fight (63 and 407 only its value
+        1, with no done bit); a loss is a game over and leaves it at 0."""
+        battles = {loc.id: loc for loc in self.data.locations if loc.category == "battle"}
+        raw_scripts = {row["id"]: row.get("script") for row in raw_data()["locations"]["locations"]}
+        self.assertEqual(set(battles), TRAINER_ROBATTLE_IDS)
+        scripts = {20201: 63, 20202: 324, 20203: 326, 20204: 328, 20205: 289, 20206: 290, 20207: 291, 20208: 407}
+        for location_id, script in scripts.items():
+            loc = battles[location_id]
+            expected = ({"type": "event_value", "flag": script, "value": 1} if script in (63, 407)
+                        else {"type": "event", "flag": script})
+            self.assertEqual(loc.detect, expected, loc.name)
+            self.assertEqual(raw_scripts[location_id], script, loc.name)
+            self.assertIsNone(loc.neutralize, loc.name)
+            self.assertTrue(loc.verified, loc.name)
+
+    def test_the_trainer_robattles_are_open_missable_or_after_the_ending_as_measured(self):
+        """20205-20207 stand behind the warehouse sailor (chapter 9), 20208 on the water-only part of its map; the
+        other four exist from chapter 0 or 2 to the end."""
+        battles = {loc.id: loc for loc in self.data.locations if loc.category == "battle"}
+        self.assertEqual({i for i, loc in battles.items() if loc.after_goal}, {20205, 20206, 20207})
+        self.assertEqual({i for i, loc in battles.items() if loc.missable}, {20208})
+        self.assertEqual({i for i, loc in battles.items() if not loc.after_goal and not loc.missable},
+                         {20201, 20202, 20203, 20204})
 
     def test_the_field_gate_reads_the_same_mode_byte_as_delivery(self):
         """Check detection and item delivery must agree on what "in the field" is."""
@@ -311,6 +355,32 @@ class TestValidation(unittest.TestCase):
         def mutate(raw):
             raw["locations"]["locations"][0]["category"] = "mystery"
         self.assertRejected(mutate, "unknown category")
+
+    def test_a_verified_location_without_neutralize_is_rejected_unless_it_is_a_trainer_robattle(self):
+        def mutate(raw):
+            location = next(loc for loc in raw["locations"]["locations"] if loc["id"] == 20001)
+            del location["neutralize"]
+        self.assertRejected(mutate, "is verified but has no 'neutralize' entry")
+
+    def test_a_candidate_location_may_lack_neutralize(self):
+        def mutate(raw):
+            location = next(loc for loc in raw["locations"]["locations"] if loc["id"] == 20001)
+            location["status"] = "candidate"
+            del location["neutralize"]
+        self.assertEqual(self.load(mutate).location_by_name["Research Center - Nae's Medal Room Medal"].neutralize,
+                         None)
+
+    def test_a_trainer_robattle_with_neutralize_is_rejected(self):
+        def mutate(raw):
+            location = next(loc for loc in raw["locations"]["locations"] if loc["id"] == 20201)
+            location["neutralize"] = {"scripts": [63], "opcodes": ["38"]}
+        self.assertRejected(mutate, "a trainer Robattle has no scripted reward, so it must not have 'neutralize'")
+
+    def test_a_verified_trainer_robattle_without_neutralize_loads(self):
+        data = self.load(lambda raw: None)
+        battle = data.location_by_name["Riverview - School Ground Left Classroom Robattle"]
+        self.assertTrue(battle.verified)
+        self.assertIsNone(battle.neutralize)
 
     def test_verified_location_needs_detect(self):
         def mutate(raw):

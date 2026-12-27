@@ -1,5 +1,11 @@
 # Play-test results (Step 5)
 
+## Trainer Robattles (plan 011, build of `1893972`, 2026-12-27)
+
+**LC-19: pass** on Metabee USA with the client and a local server. All eight fights were won from savestates with the
+armor cheat; each check was sent once, only after the win. A lost fight and walking onto the map without fighting sent
+nothing. Details and the runs on the other versions: [CALIBRATION_NOTES.md](CALIBRATION_NOTES.md), seventh pass.
+
 ## Ninth run: the first real multiworld, and the other versions (`v0.2.0`)
 
 Plan 009. Release asset `medabots_rpg.apworld` of `v0.2.0`, frozen Archipelago 0.6.8, BizHawk 2.9.1. **Result:

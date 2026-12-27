@@ -8,16 +8,16 @@ no programming, only BizHawk, your own ROM and the tools in this repository.
 You are done when:
 
 * `data/memory_map.json` has `"verified": true` and every required entry filled in,
-* every location in `data/locations.json` has `"status": "verified"` with a `detect` entry (and a `neutralize` entry
-  where the vanilla reward must be removed), or `"status": "absent"` when it turned out not to exist,
+* every location in `data/locations.json` has `"status": "verified"` with a `detect` entry and a `neutralize` entry
+  (a trainer Robattle, category `battle`, has no scripted reward and so no `neutralize` entry), or `"status": "absent"` when it turned out not to exist,
 * `data/regions.json` has a `goal_detect` entry and `"goal_status": "verified"`,
 * `tools/dev.sh test` passes, and a two-player test multiworld plays through (step 5).
 
 **Where things stand** (calibration of 2026-11-02, see [CALIBRATION_NOTES.md](CALIBRATION_NOTES.md) for every
-finding and how it was confirmed): the memory map is verified on Metabee (USA) and Rokusho (Europe); all 48 existing
-locations are verified (16 of them missable, 14 only after the ending) and 11 are absent; the story order is confirmed; the goal is the ending's
-event 147, seen set after the staff roll. The world therefore counts as verified and seeds generate without
-`allow_unverified_build`.
+finding and how it was confirmed): the memory map is verified on Metabee (USA) and Rokusho (Europe); all 56 existing
+locations are verified (17 of them missable, 17 only after the ending; 8 are trainer Robattles) and 11 are absent; the
+story order is confirmed; the goal is the ending's event 147, seen set after the staff roll. The world therefore counts
+as verified and seeds generate without `allow_unverified_build`.
 Rusty Armor and Medal Nap have no address to poke and stay unavailable. Step 5, the multiworld play-test, has passed
 (ninth run, [PLAYTEST_RESULTS.md](PLAYTEST_RESULTS.md)).
 
@@ -103,7 +103,9 @@ For each location in `data/locations.json`:
    to it, snapshot before and after receiving the reward, and diff with `--kinds bit_set`. Fill in
    `"detect": {"type": "event", "flag": <n>}` for an event's done flag, or
    `"detect": {"type": "event_value", "flag": <n>, "value": <v>}` when the script only raises the event's 3-bit value
-   (some trades do). `{"type": "flag", "table": "game_flags", "bit": <index>}` still works for a raw bit.
+   (some trades do). `{"type": "flag", "table": "game_flags", "bit": <index>}` still works for a raw bit. For a trainer
+   Robattle (a pure fight, no reward opcode) this is the event the script sets after the won fight; a lost fight is a
+   game over and leaves it at 0, so only a win is a check.
 2. Name the vanilla reward the patch must remove: `"neutralize": {"scripts": [<n>, ...], "opcodes": ["38", ...]}`. The
    patch blanks every instruction with one of those opcodes in those scripts with the one-byte no-op `0x00`, and stops
    if a script does not parse or holds no such instruction. Reward opcodes: `36` item, `38` part, `3A` money, `3C`
@@ -113,7 +115,9 @@ For each location in `data/locations.json`:
    chest 1549 gives $100 and the step scene 1552 takes $100, opcode `3B`) is blanked in both scripts, otherwise the
    scene would take the player's own money. A script that holds the reward in one game version only (Nae's givers: 218
    gives nothing in Rokusho, 219 nothing in Metabee) is listed under `"by_version": {"metabee": [218], "rokusho":
-   [219]}` inside `neutralize`: the patch blanks it on that version and skips it on the other.
+   [219]}` inside `neutralize`: the patch blanks it on that version and skips it on the other. A trainer Robattle
+   (category `battle`) has no reward to remove: its row has no `neutralize` entry, and the loader rejects one (and a
+   verified row of any other category without one).
 3. Check the name (`Area - Place Reward`), the `map` (it decides the area) and whether the spot can be missed
    (`"missable": true`). Set `"status": "verified"`. A spot that holds no reward or cannot be detected gets
    `"status": "absent"`: its row (and ID) stays, but it is never selected.

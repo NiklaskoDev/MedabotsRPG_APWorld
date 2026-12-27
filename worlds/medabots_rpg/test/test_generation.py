@@ -21,10 +21,17 @@ from ..data_loader import get_world_data
 from ..items import MedabotsItem
 from ..items import item_name_groups as build_item_name_groups
 from ..locations import CATEGORY_OPTIONS, progress_type, select_locations
-from ..options import MedabotsOptions
+from ..options import OPTION_PRESETS, MedabotsOptions
 from ..rules import part_gate_thresholds
 from . import MedabotsTestBase
-from .support import AFTER_ENDING_IDS, MISSABLE_IDS, genderless_data, make_options, unverified_data
+from .support import (
+    AFTER_ENDING_IDS,
+    MISSABLE_IDS,
+    TRAINER_ROBATTLE_IDS,
+    genderless_data,
+    make_options,
+    unverified_data,
+)
 
 NO_LOCATIONS = {
     "shuffle_medal_pickups": False, "shuffle_chests_and_pickups": False, "shuffle_npc_gifts": False,
@@ -290,7 +297,6 @@ class TestPresetsGenerate(MedabotsTestBase):
     """Every WebHost preset must produce a playable-looking seed."""
 
     def test_each_preset(self):
-        from ..options import OPTION_PRESETS
         for name, values in OPTION_PRESETS.items():
             with self.subTest(preset=name):
                 self.options = {**MedabotsTestBase.options, **values}
@@ -423,6 +429,64 @@ class TestOnlyGifts(AccessibilityMixin, MedabotsTestBase):
                 self.assertFillsAndBeatable(seed)
 
 
+class TestOnlyTrainerRobattles(AccessibilityMixin, MedabotsTestBase):
+    """Eight fights (plan 011): four always reachable, the one up from the old woman's house missable (water only) and
+    the three in the Docks Warehouse after the ending. Alone they still make a seed."""
+
+    options = {**NO_LOCATIONS, "trainer_robattles": True}
+    names = ["Mt. Odori - Left Side Robattle 1", "Mt. Odori - Left Side Robattle 2", "Mt. Odori - Left Side Robattle 3",
+             "Mt. Odori - Up From Old Woman House Robattle", "Riverview - Docks Warehouse Robattle 1",
+             "Riverview - Docks Warehouse Robattle 2", "Riverview - Docks Warehouse Robattle 3",
+             "Riverview - School Ground Left Classroom Robattle"]
+
+    def spots(self):
+        spots = [loc for loc in self.multiworld.get_locations(self.player) if loc.address is not None]
+        self.assertEqual(sorted(loc.name for loc in spots), self.names)
+        self.assertEqual({loc.address for loc in spots}, TRAINER_ROBATTLE_IDS)
+        return spots
+
+    def excluded(self):
+        return {loc.address for loc in self.spots() if loc.progress_type is LocationProgressType.EXCLUDED}
+
+    def test_by_default_only_the_missable_and_the_after_ending_spots_hold_filler(self):
+        self.assertEqual(self.excluded(), {20205, 20206, 20207, 20208})
+
+    def test_they_fill_and_the_game_is_beatable(self):
+        for seed in range(1, 4):
+            with self.subTest(seed=seed):
+                self.assertFillsAndBeatable(seed)
+
+    def test_with_the_missable_spots_open_only_the_warehouse_stays_closed(self):
+        self.options = {**self.options, "include_missable_locations": True}
+        self.world_setup(seed=2)
+        self.assertEqual(self.excluded(), {20205, 20206, 20207})
+        for seed in range(1, 4):
+            with self.subTest(seed=seed):
+                self.assertFillsAndBeatable(seed)
+
+    def test_a_collection_goal_opens_the_warehouse_and_lowers_the_goal_to_the_open_spots(self):
+        """Seven spots can hold a part (the missable one stays closed), so a goal of eight is lowered to seven."""
+        self.options = {**self.options, "goal": "collect_medaparts", "goal_part_count": 8, "battle_logic": "off"}
+        self.world_setup(seed=2)
+        self.assertEqual(self.excluded(), {20208})
+        self.assertEqual(self.world.pool.goal_part_count, 7)
+        for seed in range(1, 4):
+            with self.subTest(seed=seed):
+                self.assertFillsAndBeatable(seed)
+
+
+class TestChaosPreset(MedabotsTestBase):
+    """The Chaos preset has the option on, so it now holds the eight trainer Robattles (0.5.0: 48 locations)."""
+
+    options = {**MedabotsTestBase.options, **OPTION_PRESETS["Chaos"]}
+
+    def test_every_check_is_open_and_the_part_goal_fits_the_pool(self):
+        real = [loc for loc in self.multiworld.get_locations(self.player) if loc.address is not None]
+        self.assertEqual(len(real), 56)
+        self.assertEqual({loc.progress_type for loc in real}, {LocationProgressType.DEFAULT})
+        self.assertEqual(self.world.pool.goal_part_count, 55, "the Spreader takes one slot")
+
+
 class TestDefaultOptionsFillCompletely(AccessibilityMixin, MedabotsTestBase):
     """A YAML with only default options: the right locker trade is missable (filler only) but must stay reachable."""
 
@@ -472,7 +536,7 @@ class TestMissableSpotsHoldFiller(MedabotsTestBase):
         ids = {loc.id for loc in self.world.data.locations if loc.missable or loc.after_goal}
         self.assertEqual(excluded, ids)
         self.assertEqual(ids, MISSABLE_IDS | AFTER_ENDING_IDS)
-        self.assertEqual((len(MISSABLE_IDS), len(AFTER_ENDING_IDS)), (16, 14))
+        self.assertEqual((len(MISSABLE_IDS), len(AFTER_ENDING_IDS)), (17, 17))
 
     def test_they_only_receive_filler_in_a_real_fill(self):
         for seed in range(3):
@@ -536,8 +600,9 @@ class TestSpotsAfterTheEnding(MedabotsTestBase):
         self.world_setup(seed=1)
         excluded = {loc.address for loc in self.multiworld.get_locations(self.player)
                     if loc.address is not None and loc.progress_type is LocationProgressType.EXCLUDED}
-        self.assertEqual(excluded & AFTER_ENDING_IDS, AFTER_ENDING_IDS - {20013})
-        self.assertEqual(excluded - AFTER_ENDING_IDS, MISSABLE_IDS - {20004})
+        # the trainer Robattles are off by default, so their rows do not exist here
+        self.assertEqual(excluded & AFTER_ENDING_IDS, AFTER_ENDING_IDS - {20013} - TRAINER_ROBATTLE_IDS)
+        self.assertEqual(excluded - AFTER_ENDING_IDS, MISSABLE_IDS - {20004} - TRAINER_ROBATTLE_IDS)
 
 
 class TestLateSpotsHaveTheirOwnAreas(MedabotsTestBase):

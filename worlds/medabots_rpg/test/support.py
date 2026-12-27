@@ -61,11 +61,14 @@ SMALL_POUCH, MEDIUM_POUCH, LARGE_POUCH = 1000, 5000, 20000
 """What the money pouches add, in cents ($10, $50, $200); test_data checks them against items.json."""
 
 MISSABLE_IDS = frozenset({20002, 20004, 20006, 20008, 20009, 20010, 20011, 20012, 20020, 20038, 20039, 20040,
-                          20059, 20060, 20061, 20062})
-"""The locations that can be left behind (plan 010, chapter masks of the map objects). One set for every test."""
+                          20059, 20060, 20061, 20062, 20208})
+"""The locations that can be left behind (plan 010, chapter masks of the map objects; 20208 is plan 011). One set for
+every test."""
 AFTER_ENDING_IDS = frozenset({20013, 20015, 20016, 20017, 20018, 20024, 20025, 20042, 20043, 20044, 20051, 20053,
-                              20054, 20055})
+                              20054, 20055, 20205, 20206, 20207})
 """The locations that exist only after the ending (``requires: "Story Complete"``)."""
+TRAINER_ROBATTLE_IDS = frozenset(range(20201, 20209))
+"""The trainer Robattle checks (plan 011), all of category ``battle``."""
 
 
 def medal_table() -> bytes:

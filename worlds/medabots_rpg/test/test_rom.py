@@ -185,6 +185,16 @@ class TestScriptRewrites(unittest.TestCase):
                                  218, 219, 220, 221, 284, 285, 286, 287, 402, 403, 780, 877, 1627, 1705, 1779, 1992,
                                  1994, 2101})
 
+    def test_the_trainer_robattles_are_never_rewritten(self):
+        """A trainer Robattle has no scripted reward (plan 011): their scripts stay vanilla and a row without
+        'neutralize' adds no rewrite."""
+        rewritten = {r["script"] for r in collect_rewrites(list(SHIPPED.locations))}
+        self.assertEqual(rewritten & {63, 289, 290, 291, 324, 326, 328, 407}, set())
+        battles = [loc for loc in SHIPPED.locations if loc.category == "battle"]
+        self.assertEqual(len(battles), 8)
+        self.assertEqual(collect_rewrites(battles), [])
+        self.assertEqual([loc for loc in battles if loc.neutralized_scripts()], [])
+
     def test_nae_gift_is_blanked_in_each_game_version_where_the_giver_holds_a_reward(self):
         """218 gives nothing in Rokusho and 219 nothing in Metabee; the patch stops on a script without a reward."""
         rewrites = {r["script"]: r for r in collect_rewrites(list(SHIPPED.locations))}

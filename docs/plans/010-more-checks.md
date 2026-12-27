@@ -533,6 +533,8 @@ None. Never commit ROMs, saves or savestates, and never put local paths or user 
 
 **Stage 4 (trainer Robattles, its own plan amendment after stage 3, per D6)**
 
+Done in `docs/plans/011-trainer-robattles.md` (eight fights, 20201-20208; 407 is missable there, not persistent).
+
 ## Tests
 - `test_permanent_ids_do_not_change`: also pin 20014 and 20030 by name; the dropped and reserved IDs stay unused.
 - Verified locations per category (medal 2, chest 19, boss 1, minigame 2 = 24). This fails if a row silently moves
